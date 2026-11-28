@@ -1936,7 +1936,33 @@ body.mobui-onl .explorer__files-body .scroll__body {
 
 .mobui-online__logo.loaded { opacity: 1; }
 
-.mobui-online__badges { position: absolute; left: 16px; top: 16px; z-index: 3; display: flex; gap: 8px; }
+.mobui-online__badges { position: absolute; left: 16px; top: 16px; right: 64px; z-index: 3; display: flex; gap: 8px; overflow: hidden; }
+
+/* Закладка — сверху справа, как рейтинг в слайдере главной */
+.mobui-online__fav {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobui-online__fav:active { background: rgba(255, 255, 255, 0.16); }
+.mobui-online__fav svg { width: 16px; height: 16px; }
+.mobui-online__fav.on path { fill: #fff; }
+.mobui-online--trailer .mobui-online__fav { display: none; }
 
 .mobui-online__bottom {
     position: absolute;
@@ -2283,6 +2309,36 @@ body.mobui .mobui-select--pick .selectbox-item.selected .mobui-dot { display: no
 
 .mobui-off .mobui-dot { background: rgba(255, 255, 255, 0.24); }
 .mobui-off .selectbox-item__title { color: var(--mu-text-2) !important; }
+
+/* Прогресс серии — не на кадре, а в описании: шкала и «осталось», у досмотренных — метка */
+body.mobui-onl .mobui-ep .online-prestige__timeline,
+body.mobui-onl .mobui-ep .online-prestige__viewed { display: none !important; }
+
+.mobui-ep__state { display: flex; align-items: center; gap: 12px; }
+.mobui-ep__state:empty { display: none; }
+
+.mobui-ep__bar {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.24);
+    overflow: hidden;
+}
+
+.mobui-ep__bar > div { height: 100%; background: #fff; border-radius: 4px; }
+.mobui-ep__left { flex-shrink: 0; font: 500 12px/16px var(--mu-sans); color: var(--mu-text-3); }
+
+.mobui-ep__seen {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 12px/16px var(--mu-sans);
+    color: var(--mu-text-2);
+}
+
+.mobui-ep__seen svg { width: 14px; height: 14px; }
+.mobui-ep--seen .online-prestige__img > img { opacity: 0.56; }
 
 /* Прогресс серии — только если её начинали смотреть */
 body.mobui-onl .mobui-ep .online-prestige__timeline:not(.mobui-started) { display: none; }
