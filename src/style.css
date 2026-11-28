@@ -2830,3 +2830,6 @@ body.mobui-onl .mobui-related .scroll__content {
 }
 body.mobui-onl .mobui-related .scroll__content::-webkit-scrollbar { display: none; }
 body.mobui-onl .mobui-related .scroll__body { padding: 0 16px !important; flex-direction: row !important; gap: 16px !important; }
+
+/* Разделитель между описанием и выбором источника */
+.mobui-online__sep { height: 1px; flex: none; background: rgba(255, 255, 255, 0.2); }

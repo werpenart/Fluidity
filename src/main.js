@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.95';
+    var VERSION = '0.1.96';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3091,6 +3091,7 @@
                     '<div class="mobui-online__crew"></div>' +
                     '<div class="mobui-online__people"></div>' +
                     '<div class="mobui-online__more selector"><span>' + esc(t('o_details')) + '</span><span class="mobui-chevron">' + icon('chevron-right') + '</span></div>' +
+                    '<div class="mobui-online__sep"></div>' +
                     '<div class="mobui-online__row">' +
                         '<div class="mobui-online__ctl mobui-online__source selector"><span class="mobui-online__q"></span><span class="mobui-online__name"></span>' + icon('s-chevron') + '</div>' +
                         '<div class="mobui-online__ctl mobui-online__sort selector">' + icon('o-sort') + '<span>' + esc(t('o_reversed')) + '</span></div>' +
