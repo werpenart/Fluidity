@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.97';
+    var VERSION = '0.1.98';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2850,6 +2850,28 @@
         }
     };
 
+    // Источник данных Lampa для полного списка «Похожие»: category_full берёт карточки отсюда,
+    // а открываются они как обычные карточки TMDB
+    var RelSource = {
+        name: 'mobui_related',
+        store: {},
+        init: function () {
+            try {
+                if (Lampa.Api.sources[this.name]) return;
+                var self = this;
+                Lampa.Api.sources[this.name] = {
+                    list: function (params, done, fail) {
+                        var items = self.store[params.url] || [];
+                        if (!items.length) return fail && fail();
+                        done({ results: items, page: 1, total_pages: 1, total_results: items.length });
+                    },
+                    full: function (params, done, fail) { Lampa.Api.sources.tmdb.full(params, done, fail); },
+                    clear: function () { }
+                };
+            } catch (e) { }
+        }
+    };
+
     var Online = {
         init: function () {
             var self = this;
@@ -2985,6 +3007,7 @@
             var tv = isSeries(m);
             var method = (tv ? 'tv/' : 'movie/') + m.id;
             var draw = function (list, path) {
+                st.relFull = (list || []).slice();
                 list = (list || []).filter(function (it) { return it && it.id && it.poster_path; }).slice(0, 20);
                 if (!list.length) return;
                 var rel = $(
@@ -2995,9 +3018,14 @@
                 );
                 var relTitle = t(tv ? 'o_related_tv' : 'o_related');
                 rel.find('.items-line__title').text(relTitle);
-                rel.find('.items-line__more').text(t('more')).toggle(!!path);
+                rel.find('.items-line__more').text(t('more'));
+                // «Ещё»: подборка Trakt, за ней рекомендации и похожие из TMDB, без повторов
                 onTap(rel.find('.items-line__more'), function () {
-                    Lampa.Activity.push({ url: path, title: relTitle + ' — ' + (m.title || m.name || ''), component: 'category_full', source: 'tmdb', page: 1 });
+                    self.relatedAll(object, st.relFull, function (all) {
+                        var key = 'k' + m.id + (tv ? 'tv' : 'mv');
+                        RelSource.store[key] = all;
+                        Lampa.Activity.push({ url: key, title: relTitle, component: 'category_full', source: RelSource.name, page: 1 });
+                    });
                 });
                 var row = rel.find('.scroll__body');
                 list.forEach(function (it) {
@@ -3035,7 +3063,7 @@
             var kind = tv ? 'shows' : 'movies';
             var hdr = { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': Ratings.TRAKT };
             var traktRelated = function (id) {
-                $.ajax({ url: 'https://api.trakt.tv/' + kind + '/' + encodeURIComponent(id) + '/related?limit=20', headers: hdr, dataType: 'json', timeout: 10000 })
+                $.ajax({ url: 'https://api.trakt.tv/' + kind + '/' + encodeURIComponent(id) + '/related?limit=100', headers: hdr, dataType: 'json', timeout: 10000 })
                     .done(function (list) {
                         var ids = (list || []).map(function (x) { return x && x.ids && x.ids.tmdb; }).filter(Boolean);
                         if (ids.length < 4) return fallback();
@@ -3061,6 +3089,27 @@
                 })
                 .fail(fallback);
             return;
+        },
+
+        // Полный список для «Ещё»: что было в ряду + рекомендации и похожие TMDB
+        relatedAll: function (object, first, done) {
+            var st = object.mobuiOnline;
+            var tv = isSeries(st.movie);
+            var method = (tv ? 'tv/' : 'movie/') + st.movie.id;
+            var seen = {}, all = [];
+            var add = function (arr) {
+                (arr || []).forEach(function (it) {
+                    if (!it || !it.id || !it.poster_path || seen[it.id] || it.id === st.movie.id) return;
+                    seen[it.id] = 1;
+                    it.source = 'tmdb';
+                    all.push(it);
+                });
+            };
+            add(first);
+            add(st.details && st.details.recommendations && st.details.recommendations.results);
+            if (st.relSimilar) { add(st.relSimilar); return done(all); }
+            var fin = function (json) { st.relSimilar = (json && json.results) || []; add(st.relSimilar); done(all); };
+            try { Lampa.Api.sources.tmdb.get(method + '/similar', {}, fin, function () { fin(null); }); } catch (e) { fin(null); }
         },
 
         // Язык трейлера из настроек: «как в интерфейсе» или конкретный; запасной — английский
@@ -4962,7 +5011,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, CardPress, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search, Online];
+        var parts = [TapGuard, CardPress, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search, RelSource, Online];
 
         parts.forEach(function (part) {
             try { part.init(); }
