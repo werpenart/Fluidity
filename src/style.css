@@ -1867,6 +1867,7 @@ body.mobui .items-line__head.mobui-person-head { margin-bottom: 24px; }
 
 .mobui-person__roles { overflow: hidden; white-space: nowrap; }
 .mobui-person__roles:empty { display: block; min-height: 14px; }
+.mobui-person--sm .mobui-person__body { justify-content: center; }
 
 .mobui-person__go { width: 24px; height: 24px; flex-shrink: 0; }
 .mobui-person__go svg { width: 24px; height: 24px; }
@@ -2816,17 +2817,16 @@ body.mobui-onl .explorer__files-body { position: relative; }
 
 .mobui-online__strip::-webkit-scrollbar { display: none; }
 
-.mobui-online__fact {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--mu-glass-border);
-    background: var(--mu-glass);
-}
+/* бюджет и сборы — та же плашка, что у рейтингов */
 
-.mobui-online__fact small { font: 500 12px/14px var(--mu-mono); color: var(--mu-text-3); }
-.mobui-online__fact b { font: 500 16px/20px var(--mu-sans); color: #fff; }
+/* ---------- Онлайн: «Похожие» после списка — ряд с главной ---------- */
+body.mobui-onl .mobui-related { order: 100000; margin: 16px -16px 0; padding-bottom: 0; width: auto; }
+body.mobui-onl .mobui-related .items-line__head { padding: 0 16px; }
+body.mobui-onl .mobui-related .scroll__content {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+body.mobui-onl .mobui-related .scroll__content::-webkit-scrollbar { display: none; }
+body.mobui-onl .mobui-related .scroll__body { padding: 0 16px !important; flex-direction: row !important; gap: 16px !important; }
