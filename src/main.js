@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.91';
+    var VERSION = '0.1.92';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3197,17 +3197,21 @@
                     st.dock = dock;
                     [0, 300, 1000, 2500].forEach(function (ms) { setTimeout(dock, ms); });
                     window.addEventListener('resize', dock);
-                    if (window.ResizeObserver) {
-                        var ro = new ResizeObserver(function () { dock(); });
-                        var hdEl = document.querySelector('.mobui-head');
-                        if (hdEl) ro.observe(hdEl);
-                        ro.observe(head[0]);
-                    }
 
                     var send = function (func, args) {
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) { }
                     };
-                    var muted = true, started = false, playing = false, acted = 0, hideTimer, rewound = 0, resume = null, now = 0;
+                    var muted = true, started = false, playing = false, acted = 0, hideTimer, resume = null, now = 0, cover = null, COVER = 5.2;
+                    // обложка поверх ролика, пока он не дойдёт до until (секунды ролика)
+                    var hide = function (from, until) { cover = { until: until || COVER, t: Date.now() }; box.addClass('resuming'); };
+                    // продолжить: отмотать на 5 с назад и показать ролик ровно с точки паузы
+                    var resumeAt = function (at) {
+                        var back = Math.max(0, at - COVER);
+                        hide(back, Math.max(COVER, at));
+                        resume = { at: back, t0: Date.now(), wantSound: !muted, tries: 0 };
+                        send('seekTo', [back, true]); send('playVideo');
+                        watch();
+                    };
 
                     // Слой управления: показывается по тапу, сам прячется через 2,5 с, пока видео идёт;
                     // на паузе остаётся
@@ -3242,41 +3246,26 @@
                             box.find('.mobui-tr__time').text(clock(info.currentTime) + ' / ' + clock(dur));
                             box.find('.mobui-tr__line > div').css('width', Math.min(100, info.currentTime / dur * 100) + '%');
                         }
-                        // На старте YouTube сам показывает поверх ролика название, паузу, «More videos»
-                        // и логотип — изнутри плеера не отключить. Ролик тихо идёт под обложкой,
-                        // пока они не погаснут, потом перематывается в начало и показывается
+                        // YouTube после старта, продолжения и любой перемотки ~5 с держит поверх ролика
+                        // название, логотип и «Ещё видео» и сам их гасит. Всё это время ролик идёт
+                        // под обложкой; обложка сходит, когда воспроизведение дошло до cover.until
+                        if (typeof info.currentTime === 'number') now = info.currentTime;
                         if (!started && (st0 === 1 || (info.currentTime && info.currentTime > 0.2))) {
                             started = true;
                             playing = true;
                             box.removeClass('idle');
+                            if (!cover) cover = { until: COVER };
                         }
-                        if (started && !rewound && info.currentTime >= 4) {
-                            rewound = Date.now();
-                            send('seekTo', [0, true]);
-                        }
-                        // обложку убираем не сразу после перемотки: YouTube ещё секунду держит свои надписи
-                        if (rewound && !box.hasClass('playing') && Date.now() - rewound > 500 && info.currentTime >= 1.2 && info.currentTime < 3.5) box.addClass('playing');
-                        if (typeof info.muted === 'boolean') { muted = info.muted; box.toggleClass('sound', !muted); }
-
-                        // После паузы YouTube снова на пару секунд выводит свои элементы — тот же приём:
-                        // ролик идёт под обложкой, затем возвращаемся к точке паузы
-                        if (typeof info.currentTime === 'number') {
-                            now = info.currentTime;
-                            if (resume && resume.stage === 1 && now >= resume.at + 2.5) {
-                                resume.stage = 2;
-                                resume.t = Date.now();
-                                send('seekTo', [resume.at, true]);
-                            } else if (resume && resume.stage === 2 && Date.now() - resume.t > 500 && now >= resume.at + 1 && now < resume.at + 3) {
-                                resume = null;
-                                box.removeClass('resuming');
-                            }
+                        if (cover && Date.now() - (cover.t || 0) > 400 && now >= cover.until && now < cover.until + 4) {
+                            cover = null;
+                            resume = null;
+                            box.addClass('playing').removeClass('resuming');
                         }
                         if (typeof st0 === 'number') {
                             if (st0 === 0) {
-                                // конец ролика — сначала, но так же под обложкой
+                                // конец ролика — сначала, так же под обложкой
+                                hide(0, 0);
                                 send('seekTo', [0, true]); send('playVideo');
-                                resume = { at: 0, stage: 1 };
-                                box.addClass('resuming');
                             }
                             else if (Date.now() - acted > 1200 && (st0 === 1 || st0 === 2)) setPlaying(st0 === 1);
                         }
@@ -3290,16 +3279,11 @@
                     onTap(box.find('.mobui-tr__toggle'), function () {
                         acted = Date.now();
                         if (!started) { send('playVideo'); return; }
-                        if (playing) { send('pauseVideo'); setPlaying(false); resume = null; box.removeClass('resuming'); }
+                        if (playing) { send('pauseVideo'); setPlaying(false); resume = null; }
                         else {
-                            send('playVideo');
                             setPlaying(true);
                             ui(true);
-                            if (box.hasClass('playing')) {
-                                resume = { at: now, stage: 1, t0: Date.now(), wantSound: !muted, tries: 0 };
-                                box.addClass('resuming');
-                                watch();
-                            }
+                            if (box.hasClass('playing')) resumeAt(now); else send('playVideo');
                         }
                     });
                     // iOS иногда не даёт продолжить ролик со звуком: он висит на загрузке под обложкой.
@@ -3308,15 +3292,12 @@
                     var watch = function () {
                         clearTimeout(watchTimer);
                         watchTimer = setTimeout(function () {
-                            if (!resume || resume.stage !== 1) {
-                                if (resume && resume.wantSound && muted) send('unMute');
-                                return;
-                            }
+                            if (!resume) return;
                             if (now > resume.at + 0.3) { if (resume.wantSound && muted) send('unMute'); return watch(); }
                             resume.tries++;
                             if (resume.tries === 1) { send('mute'); send('playVideo'); return watch(); }
                             if (resume.tries === 2) { send('seekTo', [resume.at, true]); send('playVideo'); return watch(); }
-                            resume = null;
+                            resume = null; cover = null;
                             box.removeClass('resuming');
                             setPlaying(false);
                         }, 3000);
@@ -3345,8 +3326,7 @@
                         if (!shown && playing && !away) { away = true; send('pauseVideo'); }
                         else if (shown && away) {
                             away = false;
-                            send('playVideo');
-                            if (box.hasClass('playing')) { resume = { at: now, stage: 1, t0: Date.now(), wantSound: !muted, tries: 0 }; box.addClass('resuming'); watch(); }
+                            if (box.hasClass('playing')) resumeAt(now); else send('playVideo');
                         }
                     }, 700);
                     st.cleanup = function () { clearInterval(vis); window.removeEventListener('message', onMsg); };
