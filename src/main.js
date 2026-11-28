@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.74';
+    var VERSION = '0.1.75';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2787,6 +2787,11 @@
                 if (old.bg) Bg.set(old.bg);
                 if (old.root[0] !== root[0]) {
                     old.root = root;
+                    // новая страница собирается заново — снова скелетон, пока не успокоится
+                    old.wait = true;
+                    old.lastMut = Date.now();
+                    old.waitUntil = Date.now() + 4000;
+                    setTimeout(function () { self.sync(object); }, 4100);
                     this.observe(object);
                 }
                 return this.sync(object);
@@ -2870,6 +2875,7 @@
             var st = object.mobuiOnline;
             var m = st.movie;
             var base = (isSeries(m) ? 'tv/' : 'movie/') + m.id + '/videos';
+            var done = function () { st.trailerDone = true; self.sync(object); };
             var pick = function (list) {
                 list = (list || []).filter(function (v) { return v.site === 'YouTube' && /trailer|teaser/i.test(v.type || ''); });
                 list.sort(function (a, b) { return (b.type === 'Trailer') - (a.type === 'Trailer'); });
@@ -2878,13 +2884,14 @@
             try {
                 Lampa.Api.sources.tmdb.get(base, {}, function (json) {
                     var v = pick(json.results);
-                    if (v) { st.trailer = v.key; self.fillCover(object); return; }
+                    if (v) { st.trailer = v.key; self.fillCover(object); return done(); }
                     Lampa.Api.sources.tmdb.get(base + '?language=en-US', {}, function (j2) {
                         var v2 = pick(j2.results);
                         if (v2) { st.trailer = v2.key; self.fillCover(object); }
-                    }, function () { });
-                }, function () { });
-            } catch (e) { }
+                        done();
+                    }, done);
+                }, done);
+            } catch (e) { st.trailerDone = true; }
         },
 
         // ---------- шапка ----------
@@ -2973,16 +2980,60 @@
             if (st.trailer) {
                 if (!head.hasClass('mobui-online--trailer')) {
                     head.addClass('mobui-online--trailer');
-                    var box = $('<div class="mobui-online__trailer"><img alt=""><div class="mobui-online__play">' + icon('play') + '</div></div>');
-                    box.find('img').attr('src', 'https://img.youtube.com/vi/' + st.trailer + '/hqdefault.jpg');
+                    // Трейлер стартует сам, без звука (иначе iOS не даст автозапуск) и без
+                    // интерфейса YouTube: плеер выше блока, его верх и низ с надписями обрезаны.
+                    // Кадр-обложка лежит сверху, пока видео реально не пошло
+                    var key = st.trailer;
+                    var origin = encodeURIComponent(location.origin);
+                    var box = $('<div class="mobui-online__trailer"><div class="mobui-online__yt"></div><img class="mobui-online__poster-img" alt=""><div class="mobui-online__play">' + icon('play') + '</div><div class="mobui-online__sound">' + icon('volume-x') + icon('volume-2') + '</div></div>');
+                    var thumb = box.find('img');
+                    thumb.on('load', function () {
+                        // у некоторых роликов нет maxres — YouTube отдаёт заглушку 120×90
+                        if (this.naturalWidth < 200 && /maxres/.test(this.src)) this.src = 'https://i.ytimg.com/vi/' + key + '/hqdefault.jpg';
+                    }).on('error', function () { if (/maxres/.test(this.src)) this.src = 'https://i.ytimg.com/vi/' + key + '/hqdefault.jpg'; });
+                    thumb.attr('src', 'https://i.ytimg.com/vi/' + key + '/maxresdefault.jpg');
+
+                    // В Lampa стоит <meta name="referrer" content="never">, а без referrer YouTube отвечает ошибкой 153
+                    var frame = $('<iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" frameborder="0"></iframe>');
+                    frame.attr('src', 'https://www.youtube.com/embed/' + key + '?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&modestbranding=1&loop=1&playlist=' + key + '&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin);
+                    box.find('.mobui-online__yt').append(frame);
                     head.find('.mobui-online__cover').prepend(box);
-                    onTap(box, function () {
-                        if (box.find('iframe').length) return;
-                        // В Lampa стоит <meta name="referrer" content="never">, а без referrer YouTube отвечает ошибкой 153
-                        var origin = encodeURIComponent(location.origin);
-                        box.append('<iframe src="https://www.youtube.com/embed/' + st.trailer + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin + '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');
-                        box.addClass('playing');
+
+                    var send = function (func) {
+                        try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*'); } catch (e) { }
+                    };
+                    var muted = true;
+                    var shown = false;
+                    var show = function () {
+                        if (shown) return;
+                        shown = true;
+                        box.removeClass('idle').addClass('playing');
+                    };
+                    // Состояние плеера приходит сообщениями: 1 — играет
+                    var onMsg = function (e) {
+                        if (!/youtube/.test(e.origin || '')) return;
+                        var d;
+                        try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+                        var info = d && d.info;
+                        if (info && (info.playerState === 1 || (info.currentTime && info.currentTime > 0.2))) show();
+                    };
+                    window.addEventListener('message', onMsg);
+                    frame.on('load', function () {
+                        try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui' }), '*'); } catch (e) { }
+                        send('playVideo');
                     });
+                    onTap(box, function () {
+                        if (!shown) { send('playVideo'); send('unMute'); muted = false; }
+                        else {
+                            muted = !muted;
+                            send(muted ? 'mute' : 'unMute');
+                        }
+                        box.toggleClass('sound', !muted);
+                    });
+                    // Автозапуск не сработал (экономия трафика и т. п.) — показываем «play»
+                    setTimeout(function () { if (!shown) box.addClass('idle'); }, 2500);
+                    st.cleanup = function () { window.removeEventListener('message', onMsg); };
+
                     var book = $('<div class="mobui-online__book selector">' + icon('bookmark-16') + '</div>');
                     head.find('.mobui-online__cover').append($('<div class="mobui-online__actions"></div>').append(head.find('.mobui-online__watch')).append(book));
                     var fav = function () { try { return Lampa.Favorite.check(m).book; } catch (e) { return false; } };
@@ -3183,6 +3234,7 @@
             var body = root.find('.explorer__files-body .scroll__body').first();
             if (!body.length) return;
 
+            this.guard(body[0], head[0]);
             if (head[0].parentNode !== body[0] || body[0].firstChild !== head[0]) body.prepend(head);
             body.toggleClass('mobui-ep--list', st.view === 'list').toggleClass('mobui-ep--grid', st.view !== 'list');
 
@@ -3247,7 +3299,7 @@
                 if (en) watchLabel += ' S' + (seasonNum || 1) + '•E' + en;
             }
             head.find('.mobui-online__watch span').text(watchLabel);
-            head.find('.mobui-online__watch').toggle(!!next);
+            head.find('.mobui-online__watch').css('visibility', next ? '' : 'hidden');
             head.find('.mobui-online__progress').text(tv && items.length ? t('o_watched').replace('{a}', watched).replace('{b}', items.length).replace('{c}', items.length - watched) : '');
 
             // Бейджи на обложке: качество, источник, озвучка
@@ -3268,6 +3320,30 @@
             this.waitState(object, items.length, tv ? seasonNum : 0);
         },
 
+        // Lampa очищает список через body.innerHTML = '' — шапка выпадала и возвращалась,
+        // а iframe трейлера при этом перезапускался. Очистка этого списка шапку не трогает
+        guard: function (el, keep) {
+            if (el.mobuiGuard) return;
+            var desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+            if (!desc || !desc.set) return;
+            el.mobuiGuard = true;
+            try {
+                Object.defineProperty(el, 'innerHTML', {
+                    configurable: true,
+                    get: function () { return desc.get.call(this); },
+                    set: function (v) {
+                        if (v !== '' || keep.parentNode !== this) return desc.set.call(this, v);
+                        var n = this.firstChild;
+                        while (n) {
+                            var next = n.nextSibling;
+                            if (n !== keep) this.removeChild(n);
+                            n = next;
+                        }
+                    }
+                });
+            } catch (e) { }
+        },
+
         // Скелетон держим, пока не пришли данные TMDB, серии Lampac и описания сезона.
         // Пустой ответ или ошибка Lampac — тоже ответ; дольше 5 секунд не ждём
         waitState: function (object, count, season) {
@@ -3275,7 +3351,8 @@
             if (!st.wait) return;
             var body = st.root.find('.explorer__files-body .scroll__body').first();
             var answered = count > 0 || body.find('.online-empty, .onl-online-empty').length > 0;
-            var ready = st.details && answered && (!season || !count || (st.seasonDone && st.seasonDone[season]));
+            var trailerOn = Lampa.Storage.get('mobui_online_trailer', false) === true || Lampa.Storage.get('mobui_online_trailer', 'false') === 'true';
+            var ready = st.details && answered && (!season || !count || (st.seasonDone && st.seasonDone[season])) && (!trailerOn || st.trailerDone);
             // Lampac перерисовывает список несколько раз подряд — ждём, пока он успокоится
             var quiet = Date.now() - (st.lastMut || 0);
             if (ready && quiet < 350 && Date.now() < st.waitUntil) {
@@ -3498,7 +3575,33 @@
                 card = null;
             };
 
+            // Серии онлайна: своё долгое нажатие. Lampa отменяет его на любом touchmove,
+            // а iOS шлёт их даже от дрожания пальца — меню открывалось через раз
+            var lp = null, lpEl = null, eatClick = 0;
+            var lpClear = function () { clearTimeout(lp); lp = null; lpEl = null; };
+            window.addEventListener('click', function (e) {
+                if (Date.now() - eatClick > 800) return;
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+            }, true);
+
             document.addEventListener('touchstart', function (e) {
+                lpClear();
+                var ep = e.target && e.target.closest && e.target.closest('.online-prestige.mobui-ep.selector');
+                if (ep) {
+                    lpEl = ep;
+                    lp = setTimeout(function () {
+                        if (!lpEl) return;
+                        var el = lpEl;
+                        lpClear();
+                        el.long_time = Date.now() + 2000; // родной таймер Lampa не сработает повторно
+                        eatClick = Date.now();
+                        var ev = document.createEvent('Event');
+                        ev.initEvent('hover:long', false, true);
+                        el.dispatchEvent(ev);
+                    }, 550);
+                }
                 release();
                 var t = e.target && e.target.closest && e.target.closest('.card, .mobui-ep');
                 var p = e.touches && e.touches[0];
@@ -3509,11 +3612,11 @@
 
             document.addEventListener('touchmove', function (e) {
                 var p = e.touches && e.touches[0];
-                if (p && (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10)) release();
+                if (p && (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10)) { release(); lpClear(); }
             }, opt);
 
-            document.addEventListener('touchend', release, opt);
-            document.addEventListener('touchcancel', release, opt);
+            document.addEventListener('touchend', function () { release(); lpClear(); }, opt);
+            document.addEventListener('touchcancel', function () { release(); lpClear(); }, opt);
         }
     };
 
