@@ -1677,15 +1677,18 @@ body.mobui .selectbox__content {
 }
 
 /* Обводка поверх содержимого: на iOS правую сторону рамки перекрывали дочерние слои */
-body.mobui .selectbox__content::after {
-    content: '';
+body.mobui .selectbox__content::after { display: none !important; }
+
+body.mobui .mobui-sheet__border {
     position: absolute;
     inset: 0;
-    z-index: 5;
+    z-index: 50;
     border: 1px solid var(--mu-glass-border);
     border-bottom: 0;
     border-radius: inherit;
     pointer-events: none;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
 }
 
 body.mobui .selectbox__head {
@@ -2508,3 +2511,16 @@ body.mobui-onl .mobui-ep--grid .mobui-ep .online-prestige__img > img { border-ra
 .mobui-ep--grid .mobui-ep__title { font: 500 16px/20px var(--mu-sans); }
 .mobui-ep--grid .mobui-ep__head { align-items: center; }
 .mobui-ep--grid .mobui-ep__descr { font: 400 14px/20px var(--mu-sans); -webkit-line-clamp: 3; }
+
+/* Тень при удержании серии — мягче, чем у карточек на главной */
+body.mobui-onl .mobui-ep.mobui-press .online-prestige__img { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
+
+/* Сетка: место под шкалу есть у каждой серии, чтобы время стояло на одной высоте */
+.mobui-ep--grid .mobui-ep__tags { inset: 16px 16px 8px; }
+.mobui-ep--grid .mobui-ep__ibar { display: block !important; visibility: hidden; }
+.mobui-ep--grid .mobui-ep--started .mobui-ep__ibar { visibility: visible; }
+.mobui-ep--grid .mobui-ep__ibar { position: relative; overflow: visible; }
+.mobui-ep--grid .mobui-ep__ibar > div { position: absolute; left: -1px; top: -1px; height: 6px; margin: 0; }
+
+/* Выбранный источник — тоже с точкой статуса, левее галочки */
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-dot { display: block; right: 48px; }

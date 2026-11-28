@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.72';
+    var VERSION = '0.1.73';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3307,6 +3307,10 @@
                 });
                 this.watch.observe(box[0], { childList: true, subtree: true });
             }
+
+            // Рамка отдельным слоем поверх всего: на iOS прокручиваемый список перекрывал правую сторону
+            var content = box.find('.selectbox__content');
+            if (content.length && !content.children('.mobui-sheet__border').length) content.append('<div class="mobui-sheet__border"></div>');
 
             var head = box.find('.selectbox__head');
             if (head.length && !head.find('.mobui-sheet__close').length) {
