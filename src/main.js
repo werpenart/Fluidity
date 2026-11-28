@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.73';
+    var VERSION = '0.1.74';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -17,9 +17,9 @@
     /* ------------------------------------------------------------------ */
 
     var I18N = {
-        ru: { movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile: 'Профиль', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', translucent: 'Прозрачный статус-бар (эксперимент)', translucent_descr: 'В приложении с экрана «Домой» работает нестабильно. Применяется после перезапуска', diag: 'Диагностика экрана', diag_descr: 'Показывает размеры окна. Тап по блоку — обновить', fill: 'Тест: сплошной фон', fill_descr: 'Заливает фон ярким цветом. Если затемнение сверху остаётся — его рисует iOS', clear: 'Тест: прозрачный фон страницы', clear_descr: 'Убирает цвет фона страницы, из которого iOS рисует затемнение сверху', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Для качества на постерах. Без токена — JacRed', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратный', o_original: 'Прямой', o_seen: 'Просмотрено', o_continue: 'Продолжить', o_left: 'осталось {n}', o_h: ' ч', o_director: 'Режиссёр', o_creator: 'Создатель', omdb: 'Ключ OMDb', omdb_descr: 'Рейтинги IMDb и Rotten Tomatoes в онлайне. Бесплатный ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Рейтинг Кинопоиска в онлайне. Бесплатный ключ: kinopoiskapiunofficial.tech', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Серий: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}', o_trailer: 'Трейлер в онлайне', o_trailer_descr: 'Вместо кадра с логотипом наверху страницы онлайна — трейлер с YouTube' },
-        uk: { movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile: 'Профіль', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', translucent: 'Прозорий статус-бар (експеримент)', translucent_descr: 'У застосунку з екрана «Додому» працює нестабільно. Діє після перезапуску', diag: 'Діагностика екрана', diag_descr: 'Показує розміри вікна. Тап по блоку — оновити', fill: 'Тест: суцільний фон', fill_descr: 'Заливає фон яскравим кольором. Якщо затемнення зверху лишається — його малює iOS', clear: 'Тест: прозорий фон сторінки', clear_descr: 'Прибирає колір фону сторінки, з якого iOS малює затемнення зверху', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Для якості на постерах. Без токена — JacRed', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Зворотний', o_original: 'Прямий', o_seen: 'Переглянуто', o_continue: 'Продовжити', o_left: 'лишилось {n}', o_h: ' год', o_director: 'Режисер', o_creator: 'Автор', omdb: 'Ключ OMDb', omdb_descr: 'Рейтинги IMDb і Rotten Tomatoes в онлайні. Безкоштовний ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Рейтинг Кінопошуку в онлайні. Безкоштовний ключ: kinopoiskapiunofficial.tech', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Серій: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}', o_trailer: 'Трейлер в онлайні', o_trailer_descr: 'Замість кадру з логотипом угорі сторінки онлайну — трейлер з YouTube' },
-        en: { movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile: 'Profile', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', translucent: 'Transparent status bar (experimental)', translucent_descr: 'Unstable in the Home Screen app. Applies after restart', diag: 'Screen diagnostics', diag_descr: 'Shows window sizes. Tap the box to refresh', fill: 'Test: solid background', fill_descr: 'Fills the background with a bright color. If the top shade stays, iOS draws it', clear: 'Test: transparent page background', clear_descr: 'Removes the page background color iOS uses for the top shade', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', alloha: 'Alloha token', alloha_descr: 'For poster quality. Without it — JacRed', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_original: 'Original', o_seen: 'Watched', o_continue: 'Continue', o_left: '{n} left', o_h: 'h', o_director: 'Director', o_creator: 'Creator', omdb: 'OMDb key', omdb_descr: 'IMDb and Rotten Tomatoes ratings on the online page. Free key: omdbapi.com', kpkey: 'Kinopoisk API key', kpkey_descr: 'Kinopoisk rating on the online page. Free key: kinopoiskapiunofficial.tech', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: '{n} episodes', o_watched: 'Watched {a} of {b} • {c} left', o_trailer: 'Trailer on online page', o_trailer_descr: 'Shows a YouTube trailer instead of the backdrop with logo at the top of the online page' }
+        ru: { movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile: 'Профиль', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', translucent: 'Прозрачный статус-бар (эксперимент)', translucent_descr: 'В приложении с экрана «Домой» работает нестабильно. Применяется после перезапуска', diag: 'Диагностика экрана', diag_descr: 'Показывает размеры окна. Тап по блоку — обновить', fill: 'Тест: сплошной фон', fill_descr: 'Заливает фон ярким цветом. Если затемнение сверху остаётся — его рисует iOS', clear: 'Тест: прозрачный фон страницы', clear_descr: 'Убирает цвет фона страницы, из которого iOS рисует затемнение сверху', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Необязательно: публичные токены уже встроены. Свой токен будет использоваться первым', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратный', o_original: 'Прямой', o_seen: 'Просмотрено', o_continue: 'Продолжить', fav_added: 'Добавлено в закладки', fav_removed: 'Удалено из закладок', o_left: 'осталось {n}', o_h: ' ч', o_director: 'Режиссёр', o_creator: 'Создатель', omdb: 'Ключ OMDb', omdb_descr: 'Рейтинги IMDb и Rotten Tomatoes в онлайне. Бесплатный ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Рейтинг Кинопоиска в онлайне. Бесплатный ключ: kinopoiskapiunofficial.tech', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Серий: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}', o_trailer: 'Трейлер в онлайне', o_trailer_descr: 'Вместо кадра с логотипом наверху страницы онлайна — трейлер с YouTube' },
+        uk: { movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile: 'Профіль', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', translucent: 'Прозорий статус-бар (експеримент)', translucent_descr: 'У застосунку з екрана «Додому» працює нестабільно. Діє після перезапуску', diag: 'Діагностика екрана', diag_descr: 'Показує розміри вікна. Тап по блоку — оновити', fill: 'Тест: суцільний фон', fill_descr: 'Заливає фон яскравим кольором. Якщо затемнення зверху лишається — його малює iOS', clear: 'Тест: прозорий фон сторінки', clear_descr: 'Прибирає колір фону сторінки, з якого iOS малює затемнення зверху', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Необовʼязково: публічні токени вже вбудовані. Власний токен використовуватиметься першим', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Зворотний', o_original: 'Прямий', o_seen: 'Переглянуто', o_continue: 'Продовжити', fav_added: 'Додано до закладок', fav_removed: 'Видалено із закладок', o_left: 'лишилось {n}', o_h: ' год', o_director: 'Режисер', o_creator: 'Автор', omdb: 'Ключ OMDb', omdb_descr: 'Рейтинги IMDb і Rotten Tomatoes в онлайні. Безкоштовний ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Рейтинг Кінопошуку в онлайні. Безкоштовний ключ: kinopoiskapiunofficial.tech', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Серій: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}', o_trailer: 'Трейлер в онлайні', o_trailer_descr: 'Замість кадру з логотипом угорі сторінки онлайну — трейлер з YouTube' },
+        en: { movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile: 'Profile', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', translucent: 'Transparent status bar (experimental)', translucent_descr: 'Unstable in the Home Screen app. Applies after restart', diag: 'Screen diagnostics', diag_descr: 'Shows window sizes. Tap the box to refresh', fill: 'Test: solid background', fill_descr: 'Fills the background with a bright color. If the top shade stays, iOS draws it', clear: 'Test: transparent page background', clear_descr: 'Removes the page background color iOS uses for the top shade', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', alloha: 'Alloha token', alloha_descr: 'Optional: public tokens are built in. Your own token is tried first', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_original: 'Original', o_seen: 'Watched', o_continue: 'Continue', fav_added: 'Added to Favorites', fav_removed: 'Removed from Favorites', o_left: '{n} left', o_h: 'h', o_director: 'Director', o_creator: 'Creator', omdb: 'OMDb key', omdb_descr: 'IMDb and Rotten Tomatoes ratings on the online page. Free key: omdbapi.com', kpkey: 'Kinopoisk API key', kpkey_descr: 'Kinopoisk rating on the online page. Free key: kinopoiskapiunofficial.tech', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: '{n} episodes', o_watched: 'Watched {a} of {b} • {c} left', o_trailer: 'Trailer on online page', o_trailer_descr: 'Shows a YouTube trailer instead of the backdrop with logo at the top of the online page' }
     };
 
     function lang() {
@@ -1672,43 +1672,8 @@
         // Сериалы в Alloha бывают в разных категориях (serial, tv-show, anime-serial) —
         // пробуем по очереди, пока не найдём
         fetchAlloha: function (card, done) {
-            var token = (Lampa.Storage.get('mobui_alloha_token', '') + '').trim();
-            if (!token) return done('');
-
             var self = this;
-            var cats = isSeries(card) ? ['serial', 'tv-show', 'anime-serial'] : ['movie', 'anime'];
-
-            var next = function (i) {
-                if (i >= cats.length) return done('');
-
-                var url = self.ALLOHA + '/v2/movies/tmdb/' + card.id + '?category=' + cats[i];
-                var finished = false;
-                var finish = function (data) {
-                    if (finished) return;
-                    finished = true;
-
-                    if (data === undefined) next(i + 1);
-                    else done(self.bestAlloha(data));
-                };
-
-                var xhr = new XMLHttpRequest();
-                xhr.open('GET', url, true);
-                xhr.timeout = 10000;
-                xhr.setRequestHeader('Authorization', 'Bearer ' + token);
-                xhr.setRequestHeader('Accept', 'application/json');
-                xhr.onload = function () {
-                    if (xhr.status === 404) return finish(undefined);
-                    if (xhr.status !== 200) return finish(null);
-                    try {
-                        var json = JSON.parse(xhr.responseText);
-                        finish(json && json.data ? json.data : undefined);
-                    } catch (e) { finish(null); }
-                };
-                xhr.onerror = xhr.ontimeout = function () { finish(null); };
-                xhr.send();
-            };
-
-            next(0);
+            Alloha.get(card, function (data) { done(data ? self.bestAlloha(data) : ''); });
         },
 
         fetchJac: function (card, done) {
@@ -2350,7 +2315,7 @@
                 component: 'mobui',
                 param: { name: 'mobui_alloha_token', type: 'input', values: '', default: '', placeholder: 'token' },
                 field: { name: t('alloha'), description: t('alloha_descr') },
-                onChange: function () { Quality.reset(); }
+                onChange: function () { Alloha.reset(); Quality.reset(); }
             });
 
             Lampa.SettingsApi.addParam({
@@ -2606,6 +2571,92 @@
     /* Онлайн (страница Lampac): структура из макетов, стили — наши        */
     /* ------------------------------------------------------------------ */
 
+    // Плашка над табами: уведомления ленты, «Добавлено в закладки» и т. п.
+    var Toast = {
+        el: null,
+        timer: null,
+        tap: null,
+        show: function (text, ic, tap, ms) {
+            var self = this;
+            if (!this.el || !document.body.contains(this.el[0])) {
+                this.el = $('<div class="mobui-toast selector"><i class="mobui-toast__icon"></i><div class="mobui-toast__text"></div></div>');
+                $('body').append(this.el);
+                onTap(this.el, function () {
+                    self.el.removeClass('show');
+                    if (self.tap) self.tap();
+                });
+            }
+            this.tap = tap || null;
+            this.el.find('.mobui-toast__icon').html(icon(ic || 'bell')).toggleClass('mobui-toast__icon--sm', !!ic && ic !== 'bell');
+            this.el.find('.mobui-toast__text').text(text);
+            this.el.addClass('show');
+            clearTimeout(this.timer);
+            this.timer = setTimeout(function () { self.el.removeClass('show'); }, ms || 3000);
+        }
+    };
+
+    // Alloha: качество, рейтинги Кинопоиска и IMDb. Токены публичные — работают у всех без
+    // настройки; свой токен из настроек (если введён) идёт первым
+    var Alloha = {
+        URL: 'https://apbugall.org',
+        TOKENS: ['7fda2b04f6ae5e0e228bda812b0dee', '9fd297e16a44f35a4dfdabacb309fb', '952c0171d022d032a13d1a5c7a99fa'],
+        mem: {},
+        wait: {},
+
+        tokens: function () {
+            var own = (Lampa.Storage.get('mobui_alloha_token', '') + '').trim();
+            var list = this.TOKENS.slice();
+            // разные пользователи начинают с разных токенов, чтобы не упираться в лимит одного
+            var shift = Math.floor(Math.random() * list.length);
+            list = list.slice(shift).concat(list.slice(0, shift));
+            return own ? [own].concat(list) : list;
+        },
+
+        // done(data | null): data — объект фильма/сериала из Alloha
+        get: function (card, done) {
+            if (!card || !card.id) return done(null);
+            var key = (isSeries(card) ? 'tv' : 'movie') + card.id;
+            if (key in this.mem) return done(this.mem[key]);
+            if (this.wait[key]) return this.wait[key].push(done);
+            this.wait[key] = [done];
+
+            var self = this;
+            var cats = isSeries(card) ? ['serial', 'tv-show', 'anime-serial'] : ['movie', 'anime'];
+            var tokens = this.tokens();
+            var finish = function (data) {
+                self.mem[key] = data;
+                var list = self.wait[key] || [];
+                delete self.wait[key];
+                list.forEach(function (fn) { try { fn(data); } catch (e) { } });
+            };
+
+            var ask = function (ci, ti) {
+                if (ci >= cats.length) return finish(null);
+                if (ti >= tokens.length) return finish(null);
+                var xhr = new XMLHttpRequest();
+                xhr.open('GET', self.URL + '/v2/movies/tmdb/' + card.id + '?category=' + cats[ci], true);
+                xhr.timeout = 10000;
+                xhr.setRequestHeader('Authorization', 'Bearer ' + tokens[ti]);
+                xhr.setRequestHeader('Accept', 'application/json');
+                xhr.onload = function () {
+                    if (xhr.status === 404) return ask(ci + 1, ti);
+                    if (xhr.status === 401 || xhr.status === 403 || xhr.status === 429) return ask(ci, ti + 1);
+                    if (xhr.status !== 200) return finish(null);
+                    try {
+                        var json = JSON.parse(xhr.responseText);
+                        if (json && json.data) finish(json.data);
+                        else ask(ci + 1, ti);
+                    } catch (e) { finish(null); }
+                };
+                xhr.onerror = xhr.ontimeout = function () { ask(ci, ti + 1); };
+                xhr.send();
+            };
+            ask(0, 0);
+        },
+
+        reset: function () { this.mem = {}; }
+    };
+
     // Страница онлайна остаётся родной страницей Lampac: источники, озвучки, сезоны,
     // запуск серий — всё его. Мы только перестраиваем вид: сверху обложка (кадр +
     // логотип или трейлер), название, рейтинги, описание, ряд выбора источника,
@@ -2645,6 +2696,20 @@
                 self.save(id, out);
                 done(out);
             };
+
+            // Alloha — без ключей: Кинопоиск и IMDb
+            if (!out.al) {
+                pending++;
+                Alloha.get(movie, function (data) {
+                    var r = data && data.rating;
+                    if (r) {
+                        out.al = 1;
+                        if (parseFloat(r.kp)) out.kp = out.kp || parseFloat(r.kp);
+                        if (parseFloat(r.imdb)) out.imdb = out.imdb || parseFloat(r.imdb);
+                    }
+                    finish();
+                });
+            }
 
             if (omdb && imdb && !out.omdb) {
                 pending++;
@@ -2739,6 +2804,11 @@
 
             st.head = this.header(object);
 
+            // Пока данные не собрались — скелетон, потом всё проявляется разом
+            st.wait = true;
+            st.waitUntil = Date.now() + 5000;
+            setTimeout(function () { self.sync(object); }, 5100);
+
             this.observe(object);
 
             this.details(object);
@@ -2760,6 +2830,7 @@
                     if (!n || !n.closest || !n.closest('.mobui-online, .mobui-ep__info, .mobui-ep__tags')) foreign = true;
                 }
                 if (!foreign) return;
+                st.lastMut = Date.now();
                 clearTimeout(timer);
                 timer = setTimeout(function () { self.sync(object); }, 60);
             });
@@ -2779,11 +2850,12 @@
             try {
                 Lampa.Api.sources.tmdb.get(method, {}, function (json) {
                     st.details = json || {};
+                    self.sync(object);
                     self.fillInfo(object);
                     self.fillPeople(object);
                     self.rates(object);
-                }, function () { });
-            } catch (e) { }
+                }, function () { st.details = st.details || {}; self.sync(object); });
+            } catch (e) { st.details = {}; }
 
             Art.get(m, function (art) {
                 st.art = art;
@@ -2867,6 +2939,7 @@
             onTap(head.find('.mobui-online__fav'), function () {
                 try { Lampa.Favorite.toggle('book', m); } catch (e) { }
                 head.find('.mobui-online__fav').toggleClass('on', fav());
+                Toast.show(t(fav() ? 'fav_added' : 'fav_removed'), 'bookmark-16');
             });
             onTap(head.find('.mobui-online__more'), function () {
                 head.toggleClass('mobui-online--open');
@@ -2917,6 +2990,7 @@
                     onTap(book, function () {
                         try { Lampa.Favorite.toggle('book', m); } catch (e) { }
                         book.toggleClass('on', !!fav());
+                        Toast.show(t(fav() ? 'fav_added' : 'fav_removed'), 'bookmark-16');
                     });
                 }
                 return;
@@ -3191,6 +3265,60 @@
             }
 
             if (tv && seasonNum && m.id) this.descr(object, seasonNum);
+            this.waitState(object, items.length, tv ? seasonNum : 0);
+        },
+
+        // Скелетон держим, пока не пришли данные TMDB, серии Lampac и описания сезона.
+        // Пустой ответ или ошибка Lampac — тоже ответ; дольше 5 секунд не ждём
+        waitState: function (object, count, season) {
+            var st = object.mobuiOnline;
+            if (!st.wait) return;
+            var body = st.root.find('.explorer__files-body .scroll__body').first();
+            var answered = count > 0 || body.find('.online-empty, .onl-online-empty').length > 0;
+            var ready = st.details && answered && (!season || !count || (st.seasonDone && st.seasonDone[season]));
+            // Lampac перерисовывает список несколько раз подряд — ждём, пока он успокоится
+            var quiet = Date.now() - (st.lastMut || 0);
+            if (ready && quiet < 350 && Date.now() < st.waitUntil) {
+                var self = this;
+                clearTimeout(st.quietTimer);
+                st.quietTimer = setTimeout(function () { self.sync(object); }, 360 - quiet);
+                ready = false;
+            }
+            if (!ready && Date.now() < st.waitUntil) {
+                // Скелетон — рядом со списком, а не в нём: Lampac очищает список при перерисовке
+                var holder = st.root.find('.explorer__files-body').first();
+                if (!st.skel || !st.skel.parent().length) {
+                    st.skel = st.skel || this.skeleton(object);
+                    holder.prepend(st.skel);
+                }
+                body.addClass('mobui-onl-wait');
+                return;
+            }
+            st.wait = false;
+            if (st.skel) st.skel.remove();
+            body.removeClass('mobui-onl-wait').addClass('mobui-onl-in');
+            setTimeout(function () { body.removeClass('mobui-onl-in'); }, 400);
+        },
+
+        skeleton: function (object) {
+            var st = object.mobuiOnline;
+            var tv = isSeries(st.movie);
+            var b = function (cls) { return '<div class="mobui-skel__b ' + (cls || '') + '"></div>'; };
+            var ep = '';
+            for (var i = 0; i < 3; i++) {
+                ep += st.view === 'list'
+                    ? '<div class="mobui-skel__ep mobui-skel__ep--list">' + b('mobui-skel__thumb') + '<div class="mobui-skel__col">' + b('mobui-skel__w40') + b('mobui-skel__w60') + b('mobui-skel__w90') + b('mobui-skel__w70') + '</div></div>'
+                    : '<div class="mobui-skel__ep">' + b('mobui-skel__frame') + b('mobui-skel__w40') + b('mobui-skel__w60') + b('mobui-skel__w90') + '</div>';
+            }
+            return $('<div class="mobui-skel">' +
+                b('mobui-skel__cover') +
+                b('mobui-skel__title') + b('mobui-skel__w40 mobui-skel__sm') +
+                '<div class="mobui-skel__row">' + b('mobui-skel__rate') + b('mobui-skel__rate') + b('mobui-skel__rate') + '</div>' +
+                b('mobui-skel__w90') + b('mobui-skel__w70') +
+                '<div class="mobui-skel__row">' + b('mobui-skel__ctl mobui-skel__grow') + (tv ? b('mobui-skel__ctl') : '') + b('mobui-skel__ctl') + '</div>' +
+                (tv ? '<div class="mobui-skel__row">' + b('mobui-skel__pick mobui-skel__season') + b('mobui-skel__pick mobui-skel__grow') + '</div>' : '') +
+                ep +
+            '</div>');
         },
 
         // Одна серия (или у фильма — один вариант озвучки): кадр с лейблами S•E и длительностью,
@@ -3274,13 +3402,19 @@
             var self = this;
             try {
                 Lampa.Api.sources.tmdb.get('tv/' + st.movie.id + '/season/' + season, {}, function (json) {
+                    st.seasonDone = st.seasonDone || {};
+                    st.seasonDone[season] = true;
                     (json.episodes || []).forEach(function (e) {
                         var k = season + ':' + e.episode_number;
                         if (e.overview) st.desc[k] = e.overview;
                         st.epi[k] = { date: e.air_date || '', vote: e.vote_average || 0, run: e.runtime || 0 };
                     });
                     self.sync(object);
-                }, function () { });
+                }, function () {
+                    st.seasonDone = st.seasonDone || {};
+                    st.seasonDone[season] = true;
+                    self.sync(object);
+                });
             } catch (e) { }
         }
     };
@@ -3814,17 +3948,7 @@
             }
             else text = t('feed_many') + ': ' + count;
 
-            var el = $('.mobui-toast');
-            if (!el.length) {
-                el = $('<div class="mobui-toast selector">' + icon('bell') + '<div class="mobui-toast__text"></div></div>');
-                $('body').append(el);
-                onTap(el, function () { el.removeClass('show'); Notify.open(); });
-            }
-
-            el.find('.mobui-toast__text').text(text);
-            el.addClass('show');
-            clearTimeout(this.toastTimer);
-            this.toastTimer = setTimeout(function () { el.removeClass('show'); }, 6000);
+            Toast.show(text, 'bell', function () { Notify.open(); }, 6000);
         }
     };
 

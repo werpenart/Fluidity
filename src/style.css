@@ -1638,7 +1638,11 @@ body.mobui .modal__content { padding-bottom: var(--mu-safe-bottom); }
     pointer-events: auto;
 }
 
+.mobui-toast__icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
 .mobui-toast svg { width: 40px; height: 40px; flex-shrink: 0; }
+.mobui-toast__icon--sm { border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+.mobui-toast__icon--sm svg { width: 16px; height: 16px; }
+.mobui-toast__icon--sm path { fill: #fff; }
 
 .mobui-toast__text {
     min-width: 0;
@@ -2515,12 +2519,49 @@ body.mobui-onl .mobui-ep--grid .mobui-ep .online-prestige__img > img { border-ra
 /* Тень при удержании серии — мягче, чем у карточек на главной */
 body.mobui-onl .mobui-ep.mobui-press .online-prestige__img { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
 
-/* Сетка: место под шкалу есть у каждой серии, чтобы время стояло на одной высоте */
-.mobui-ep--grid .mobui-ep__tags { inset: 16px 16px 8px; }
-.mobui-ep--grid .mobui-ep__ibar { display: block !important; visibility: hidden; }
-.mobui-ep--grid .mobui-ep--started .mobui-ep__ibar { visibility: visible; }
+/* Шкала на кадре только у начатой серии — время над ней поднимается лишь тогда */
 .mobui-ep--grid .mobui-ep__ibar { position: relative; overflow: visible; }
 .mobui-ep--grid .mobui-ep__ibar > div { position: absolute; left: -1px; top: -1px; height: 6px; margin: 0; }
 
 /* Выбранный источник — тоже с точкой статуса, левее галочки */
 body.mobui .mobui-select--pick .selectbox-item.selected .mobui-dot { display: block; right: 48px; }
+
+/* ---------- Скелетон страницы онлайна ---------- */
+body.mobui-onl .scroll__body.mobui-onl-wait > * { visibility: hidden !important; }
+body.mobui-onl .scroll__body.mobui-onl-in > * { animation: mobui-onl-in 0.3s ease both; }
+
+@keyframes mobui-onl-in { from { opacity: 0; } to { opacity: 1; } }
+
+body.mobui-onl .explorer__files-body { position: relative; }
+.mobui-skel { position: absolute; top: 0; left: 16px; right: 16px; z-index: 3; display: flex; flex-direction: column; gap: 16px; pointer-events: none; }
+.mobui-skel__row { display: flex; gap: 8px; }
+
+.mobui-skel__b {
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 100%);
+    background-size: 200% 100%;
+    animation: mobui-skel 1.4s ease-in-out infinite;
+}
+
+@keyframes mobui-skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.mobui-skel__cover { height: 220px; border-radius: 16px; }
+.mobui-skel__title { height: 32px; width: 60%; margin-top: 8px; }
+.mobui-skel__sm { height: 14px; margin-top: -4px; }
+.mobui-skel__rate { flex: 1; height: 56px; border-radius: 12px; }
+.mobui-skel__ctl { height: 40px; width: 96px; border-radius: 12px; }
+.mobui-skel__pick { height: 50px; border-radius: 12px; }
+.mobui-skel__season { flex: 0 0 140px; }
+.mobui-skel__grow { flex: 1; width: auto; }
+.mobui-skel__w40 { width: 40%; }
+.mobui-skel__w60 { width: 60%; }
+.mobui-skel__w70 { width: 70%; }
+.mobui-skel__w90 { width: 90%; }
+
+.mobui-skel__ep { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.mobui-skel__frame { height: 208px; border-radius: 16px; }
+.mobui-skel__ep--list { flex-direction: row; gap: 12px; align-items: center; }
+.mobui-skel__thumb { width: 110px; height: 110px; flex-shrink: 0; border-radius: 8px; }
+.mobui-skel__col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.mobui-skel__col .mobui-skel__b { height: 12px; }
