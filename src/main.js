@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.89';
+    var VERSION = '0.1.90';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3230,6 +3230,8 @@
 
                     var onMsg = function (e) {
                         if (!/youtube/.test(e.origin || '')) return;
+                        // только свой плеер: у страниц онлайна в истории свои трейлеры
+                        if (!frame[0] || e.source !== frame[0].contentWindow) return;
                         var d;
                         try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
                         var info = d && d.info;
@@ -3332,7 +3334,20 @@
 
                     // Автозапуск не сработал (экономия энергии и т. п.) — показываем «play»
                     setTimeout(function () { if (!started) { box.addClass('idle paused ui'); } }, 2500);
-                    st.cleanup = function () { window.removeEventListener('message', onMsg); };
+                    // Страница ушла в историю (открыли карточку, сменили источник) — трейлер на паузу,
+                    // вернулись — продолжаем под обложкой
+                    var away = false;
+                    var vis = setInterval(function () {
+                        if (!document.body.contains(box[0])) { clearInterval(vis); window.removeEventListener('message', onMsg); send('pauseVideo'); return; }
+                        var shown = !!box[0].offsetParent;
+                        if (!shown && playing && !away) { away = true; send('pauseVideo'); }
+                        else if (shown && away) {
+                            away = false;
+                            send('playVideo');
+                            if (box.hasClass('playing')) { resume = { at: now, stage: 1, t0: Date.now(), wantSound: !muted, tries: 0 }; box.addClass('resuming'); watch(); }
+                        }
+                    }, 700);
+                    st.cleanup = function () { clearInterval(vis); window.removeEventListener('message', onMsg); };
 
                     var book = $('<div class="mobui-online__book selector">' + icon('bookmark-16') + '</div>');
                     head.find('.mobui-online__cover').append($('<div class="mobui-online__actions"></div>').append(head.find('.mobui-online__watch')).append(book));
