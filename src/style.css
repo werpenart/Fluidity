@@ -2767,3 +2767,32 @@ body.mobui-onl .explorer__files-body { position: relative; }
 .mobui-online__poster-img { z-index: 2; -webkit-transform: translateZ(0); transform: translateZ(0); will-change: opacity; }
 .mobui-tr__ui { -webkit-transform: translateZ(0); transform: translateZ(0); }
 .mobui-tr__line { -webkit-transform: translateZ(0); transform: translateZ(0); }
+
+/* «Подробнее»: справа воздуха как слева от текста */
+.mobui-online__more { padding: 7px 10px 7px 12px; gap: 6px; }
+
+/* Пока ролик готовится под обложкой — значок загрузки, чтобы не казалось, что всё зависло */
+.mobui-online__trailer::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    z-index: 3;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    border-top-color: #fff;
+    animation: mobui-spin 0.8s linear infinite;
+    pointer-events: none;
+}
+
+.mobui-online__trailer.playing::before,
+.mobui-online__trailer.idle::before,
+.mobui-online__trailer.paused::before { display: none; }
+
+@keyframes mobui-spin { to { transform: rotate(360deg); } }
+
+.mobui-online__trailer.resuming .mobui-online__poster-img { opacity: 1 !important; transition: none; }
+.mobui-online__trailer.resuming::before { display: block !important; }
