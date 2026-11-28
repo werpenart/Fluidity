@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.67';
+    var VERSION = '0.1.68';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -17,9 +17,9 @@
     /* ------------------------------------------------------------------ */
 
     var I18N = {
-        ru: { movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile: 'Профиль', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', translucent: 'Прозрачный статус-бар (эксперимент)', translucent_descr: 'В приложении с экрана «Домой» работает нестабильно. Применяется после перезапуска', diag: 'Диагностика экрана', diag_descr: 'Показывает размеры окна. Тап по блоку — обновить', fill: 'Тест: сплошной фон', fill_descr: 'Заливает фон ярким цветом. Если затемнение сверху остаётся — его рисует iOS', clear: 'Тест: прозрачный фон страницы', clear_descr: 'Убирает цвет фона страницы, из которого iOS рисует затемнение сверху', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Для качества на постерах. Без токена — JacRed', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратно', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Серий: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}', o_trailer: 'Трейлер в онлайне', o_trailer_descr: 'Вместо кадра с логотипом наверху страницы онлайна — трейлер с YouTube' },
-        uk: { movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile: 'Профіль', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', translucent: 'Прозорий статус-бар (експеримент)', translucent_descr: 'У застосунку з екрана «Додому» працює нестабільно. Діє після перезапуску', diag: 'Діагностика екрана', diag_descr: 'Показує розміри вікна. Тап по блоку — оновити', fill: 'Тест: суцільний фон', fill_descr: 'Заливає фон яскравим кольором. Якщо затемнення зверху лишається — його малює iOS', clear: 'Тест: прозорий фон сторінки', clear_descr: 'Прибирає колір фону сторінки, з якого iOS малює затемнення зверху', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Для якості на постерах. Без токена — JacRed', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Навпаки', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Серій: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}', o_trailer: 'Трейлер в онлайні', o_trailer_descr: 'Замість кадру з логотипом угорі сторінки онлайну — трейлер з YouTube' },
-        en: { movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile: 'Profile', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', translucent: 'Transparent status bar (experimental)', translucent_descr: 'Unstable in the Home Screen app. Applies after restart', diag: 'Screen diagnostics', diag_descr: 'Shows window sizes. Tap the box to refresh', fill: 'Test: solid background', fill_descr: 'Fills the background with a bright color. If the top shade stays, iOS draws it', clear: 'Test: transparent page background', clear_descr: 'Removes the page background color iOS uses for the top shade', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', alloha: 'Alloha token', alloha_descr: 'For poster quality. Without it — JacRed', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: '{n} episodes', o_watched: 'Watched {a} of {b} • {c} left', o_trailer: 'Trailer on online page', o_trailer_descr: 'Shows a YouTube trailer instead of the backdrop with logo at the top of the online page' }
+        ru: { movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile: 'Профиль', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', translucent: 'Прозрачный статус-бар (эксперимент)', translucent_descr: 'В приложении с экрана «Домой» работает нестабильно. Применяется после перезапуска', diag: 'Диагностика экрана', diag_descr: 'Показывает размеры окна. Тап по блоку — обновить', fill: 'Тест: сплошной фон', fill_descr: 'Заливает фон ярким цветом. Если затемнение сверху остаётся — его рисует iOS', clear: 'Тест: прозрачный фон страницы', clear_descr: 'Убирает цвет фона страницы, из которого iOS рисует затемнение сверху', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Для качества на постерах. Без токена — JacRed', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратный', o_original: 'Прямой', o_h: ' ч', o_director: 'Режиссёр', o_creator: 'Создатель', omdb: 'Ключ OMDb', omdb_descr: 'Рейтинги IMDb и Rotten Tomatoes в онлайне. Бесплатный ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Рейтинг Кинопоиска в онлайне. Бесплатный ключ: kinopoiskapiunofficial.tech', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Серий: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}', o_trailer: 'Трейлер в онлайне', o_trailer_descr: 'Вместо кадра с логотипом наверху страницы онлайна — трейлер с YouTube' },
+        uk: { movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile: 'Профіль', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', translucent: 'Прозорий статус-бар (експеримент)', translucent_descr: 'У застосунку з екрана «Додому» працює нестабільно. Діє після перезапуску', diag: 'Діагностика екрана', diag_descr: 'Показує розміри вікна. Тап по блоку — оновити', fill: 'Тест: суцільний фон', fill_descr: 'Заливає фон яскравим кольором. Якщо затемнення зверху лишається — його малює iOS', clear: 'Тест: прозорий фон сторінки', clear_descr: 'Прибирає колір фону сторінки, з якого iOS малює затемнення зверху', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Для якості на постерах. Без токена — JacRed', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Зворотний', o_original: 'Прямий', o_h: ' год', o_director: 'Режисер', o_creator: 'Автор', omdb: 'Ключ OMDb', omdb_descr: 'Рейтинги IMDb і Rotten Tomatoes в онлайні. Безкоштовний ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Рейтинг Кінопошуку в онлайні. Безкоштовний ключ: kinopoiskapiunofficial.tech', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Серій: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}', o_trailer: 'Трейлер в онлайні', o_trailer_descr: 'Замість кадру з логотипом угорі сторінки онлайну — трейлер з YouTube' },
+        en: { movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile: 'Profile', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', translucent: 'Transparent status bar (experimental)', translucent_descr: 'Unstable in the Home Screen app. Applies after restart', diag: 'Screen diagnostics', diag_descr: 'Shows window sizes. Tap the box to refresh', fill: 'Test: solid background', fill_descr: 'Fills the background with a bright color. If the top shade stays, iOS draws it', clear: 'Test: transparent page background', clear_descr: 'Removes the page background color iOS uses for the top shade', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', alloha: 'Alloha token', alloha_descr: 'For poster quality. Without it — JacRed', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_original: 'Original', o_h: 'h', o_director: 'Director', o_creator: 'Creator', omdb: 'OMDb key', omdb_descr: 'IMDb and Rotten Tomatoes ratings on the online page. Free key: omdbapi.com', kpkey: 'Kinopoisk API key', kpkey_descr: 'Kinopoisk rating on the online page. Free key: kinopoiskapiunofficial.tech', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: '{n} episodes', o_watched: 'Watched {a} of {b} • {c} left', o_trailer: 'Trailer on online page', o_trailer_descr: 'Shows a YouTube trailer instead of the backdrop with logo at the top of the online page' }
     };
 
     function lang() {
@@ -143,6 +143,37 @@
 
     function badge(text, cls) {
         return '<div class="mobui-badge' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</div>';
+    }
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    // 63 → «01:03:00»: часы явно, чтобы час не читался как минута
+    function fmtClock(mins) {
+        return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60) + ':00';
+    }
+
+    // 53 → «53 мин», 63 → «1 ч 3 мин»
+    function fmtDur(mins) {
+        var h = Math.floor(mins / 60), m = mins % 60;
+        if (!h) return m + t('o_min');
+        return h + t('o_h') + (m ? ' ' + m + t('o_min') : '');
+    }
+
+    // «2025-01-09» → «9 января 2025» / «January 9, 2025»
+    function fmtDate(iso) {
+        try {
+            var lang = Lampa.Storage.get('language', 'ru');
+            var loc = lang === 'uk' ? 'uk-UA' : lang === 'en' ? 'en-US' : 'ru-RU';
+            return new Date(iso + 'T00:00:00').toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.?$/, '');
+        } catch (e) { return iso; }
+    }
+
+    // «Phantom ~ 2160p», «ZetflixDB - 1080p» → имя и бейдж качества
+    function srcParse(title) {
+        var m = String(title || '').match(/^(.*?)\s*[~\-–—]\s*(\d{3,4})p?\s*$/i);
+        if (!m) return { name: String(title || ''), q: '' };
+        var n = parseInt(m[2], 10);
+        return { name: m[1], q: n >= 2160 ? '4K' : n >= 1080 ? 'FHD' : n >= 720 ? 'HD' : 'SD' };
     }
 
     function rating(vote, big) {
@@ -2318,6 +2349,18 @@
 
             Lampa.SettingsApi.addParam({
                 component: 'mobui',
+                param: { name: 'mobui_omdb_key', type: 'input', values: '', default: '', placeholder: 'key' },
+                field: { name: t('omdb'), description: t('omdb_descr') }
+            });
+
+            Lampa.SettingsApi.addParam({
+                component: 'mobui',
+                param: { name: 'mobui_kp_key', type: 'input', values: '', default: '', placeholder: 'key' },
+                field: { name: t('kpkey'), description: t('kpkey_descr') }
+            });
+
+            Lampa.SettingsApi.addParam({
+                component: 'mobui',
                 param: { name: 'mobui_translucent', type: 'trigger', default: false },
                 field: { name: t('translucent'), description: t('translucent_descr') }
             });
@@ -2561,6 +2604,79 @@
     // запуск серий — всё его. Мы только перестраиваем вид: сверху обложка (кадр +
     // логотип или трейлер), название, рейтинги, описание, ряд выбора источника,
     // сортировки и вида, выбор сезона и озвучки, а серии — сеткой или списком.
+    // Рейтинги IMDb, Rotten Tomatoes и Кинопоиска. Сервер не трогаем: OMDb и неофициальный
+    // API Кинопоиска отвечают браузеру напрямую, ключи пользователь вводит в настройках.
+    // ID для них даёт TMDB (imdb_id) и сам Lampac (kinopoisk_id приходит в object.movie)
+    var Ratings = {
+        KEY: 'mobui_ratings_v1',
+        TTL: 3 * 24 * 3600 * 1000,
+
+        cache: function () {
+            try { return JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch (e) { return {}; }
+        },
+
+        save: function (id, data) {
+            var c = this.cache();
+            c[id] = { t: Date.now(), d: data };
+            var keys = Object.keys(c);
+            if (keys.length > 300) keys.sort(function (a, b) { return c[a].t - c[b].t; }).slice(0, keys.length - 300).forEach(function (k) { delete c[k]; });
+            try { localStorage.setItem(this.KEY, JSON.stringify(c)); } catch (e) { }
+        },
+
+        get: function (movie, details, done) {
+            var self = this;
+            var imdb = movie.imdb_id || (details.external_ids || {}).imdb_id || details.imdb_id || '';
+            var omdb = (Lampa.Storage.get('mobui_omdb_key', '') + '').trim();
+            var kpKey = (Lampa.Storage.get('mobui_kp_key', '') + '').trim();
+            var id = (isSeries(movie) ? 'tv' : 'movie') + movie.id;
+            var hit = this.cache()[id];
+            var out = hit && Date.now() - hit.t < this.TTL ? $.extend({}, hit.d) : {};
+            if (out.imdb || out.rt || out.kp) done(out);
+
+            var pending = 0;
+            var finish = function () {
+                if (--pending > 0) return;
+                self.save(id, out);
+                done(out);
+            };
+
+            if (omdb && imdb && !out.omdb) {
+                pending++;
+                $.ajax({ url: 'https://www.omdbapi.com/?i=' + encodeURIComponent(imdb) + '&apikey=' + encodeURIComponent(omdb), dataType: 'json', timeout: 10000 })
+                    .done(function (j) {
+                        if (j && j.Response !== 'False') {
+                            out.omdb = 1;
+                            var v = parseFloat(j.imdbRating);
+                            if (v) out.imdb = v;
+                            (j.Ratings || []).forEach(function (x) {
+                                if (x.Source === 'Rotten Tomatoes') out.rt = parseInt(x.Value, 10) || 0;
+                            });
+                        }
+                    }).always(finish);
+            }
+
+            // kinopoisk_id Lampac дописывает в карточку чуть позже — подождём его
+            var tries = 0;
+            var kp = function () {
+                var kid = movie.kinopoisk_id;
+                if (!kid) {
+                    if (++tries < 10) return setTimeout(kp, 1000);
+                    return finish();
+                }
+                $.ajax({ url: 'https://kinopoiskapiunofficial.tech/api/v2.2/films/' + encodeURIComponent(kid), headers: { 'X-API-KEY': kpKey }, dataType: 'json', timeout: 10000 })
+                    .done(function (j) {
+                        if (!j) return;
+                        out.kpd = 1;
+                        if (j.ratingKinopoisk) out.kp = parseFloat(j.ratingKinopoisk);
+                        if (j.ratingImdb && !out.imdb) out.imdb = parseFloat(j.ratingImdb);
+                    }).always(finish);
+            };
+            if (kpKey && !out.kpd) { pending++; kp(); }
+
+            if (!pending && !(out.imdb || out.rt || out.kp)) done(out);
+        }
+    };
+
     var Online = {
         init: function () {
             var self = this;
@@ -2582,7 +2698,7 @@
 
             Lampa.Listener.follow('activity', function (e) {
                 if (e.type !== 'start') return;
-                var on = e.component === 'lampac' && e.object;
+                var on = e.component === 'lampac' && e.object && !self.nova();
                 document.body.classList.toggle('mobui-onl', !!on);
                 if (on) self.attach(e.object);
             });
@@ -2597,8 +2713,6 @@
                 var old = object.mobuiOnline;
                 if (old.root[0] !== root[0]) {
                     old.root = root;
-                    old.nova = this.nova();
-                    document.body.classList.toggle('mobui-onl-nova', old.nova);
                     this.observe(object);
                 }
                 return this.sync(object);
@@ -2611,10 +2725,8 @@
                 reversed: false,
                 desc: {},
                 epi: {},
-                details: null,
-                nova: this.nova()
+                details: null
             };
-            document.body.classList.toggle('mobui-onl-nova', st.nova);
 
             st.head = this.header(object);
 
@@ -2652,12 +2764,14 @@
             var m = st.movie;
             if (!m.id) return;
             var tv = isSeries(m);
-            var method = (tv ? 'tv/' : 'movie/') + m.id + '?append_to_response=' + (tv ? 'content_ratings' : 'release_dates') + ',external_ids';
+            var method = (tv ? 'tv/' : 'movie/') + m.id + '?append_to_response=' + (tv ? 'content_ratings,aggregate_credits' : 'release_dates,credits') + ',external_ids';
 
             try {
                 Lampa.Api.sources.tmdb.get(method, {}, function (json) {
                     st.details = json || {};
                     self.fillInfo(object);
+                    self.fillPeople(object);
+                    self.rates(object);
                 }, function () { });
             } catch (e) { }
 
@@ -2715,7 +2829,8 @@
                     '<div class="mobui-online__meta mobui-meta"></div>' +
                     '<div class="mobui-online__rates"></div>' +
                     '<div class="mobui-online__descr"></div>' +
-                    '<div class="mobui-online__more selector">' + esc(t('more')) + '</div>' +
+                    '<div class="mobui-online__people"></div>' +
+                    '<div class="mobui-online__more selector"><span>' + esc(t('more')) + '</span><span class="mobui-chevron">' + icon('chevron-right') + '</span></div>' +
                     '<div class="mobui-online__row">' +
                         '<div class="mobui-online__ctl mobui-online__source selector"><span class="mobui-online__q"></span><span class="mobui-online__name"></span>' + icon('s-chevron') + '</div>' +
                         '<div class="mobui-online__ctl mobui-online__sort selector">' + icon('o-sort') + '<span>' + esc(t('o_reversed')) + '</span></div>' +
@@ -2737,29 +2852,21 @@
             var self = this;
             onTap(head.find('.mobui-online__more'), function () {
                 head.toggleClass('mobui-online--open');
-                head.find('.mobui-online__more').text(t(head.hasClass('mobui-online--open') ? 'less' : 'more'));
+                head.find('.mobui-online__more > span').first().text(t(head.hasClass('mobui-online--open') ? 'less' : 'more'));
             });
-            var novaChip = function (key) {
-                var c = st.root.find('.nova-plus-root [data-nova-focus="' + key + '"]').first();
-                if (c.length) c.trigger('hover:enter');
-                return c.length > 0;
-            };
             onTap(head.find('.mobui-online__source'), function () { self.sources(object); });
             onTap(head.find('.mobui-online__season'), function () { self.pick(object, 'season'); });
             onTap(head.find('.mobui-online__voice'), function () { self.pick(object, 'voice'); });
             onTap(head.find('.mobui-online__sort'), function () {
-                if (st.nova) { novaChip('order'); return; }
                 st.reversed = !st.reversed;
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__view'), function () {
-                if (st.nova) { novaChip('view'); return; }
                 st.view = st.view === 'grid' ? 'list' : 'grid';
                 Lampa.Storage.set('mobui_online_view', st.view);
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__watch'), function () {
-                if (st.nova) { novaChip('hero'); return; }
                 if (st.next) st.next.trigger('hover:enter');
             });
 
@@ -2780,7 +2887,9 @@
                     head.find('.mobui-online__cover').prepend(box);
                     onTap(box, function () {
                         if (box.find('iframe').length) return;
-                        box.append('<iframe src="https://www.youtube.com/embed/' + st.trailer + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');
+                        // В Lampa стоит <meta name="referrer" content="never">, а без referrer YouTube отвечает ошибкой 153
+                        var origin = encodeURIComponent(location.origin);
+                        box.append('<iframe src="https://www.youtube.com/embed/' + st.trailer + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin + '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');
                         box.addClass('playing');
                     });
                     var book = $('<div class="mobui-online__book selector">' + icon('bookmark-16') + '</div>');
@@ -2834,19 +2943,86 @@
             head.find('.mobui-online__meta').html(metaLine([t(tv ? 'series' : 'movie'), year, pg, run ? run + t('o_min') : '']));
             if (d.name || d.title) head.find('.mobui-online__title').text(d.name || d.title);
             if (d.overview) head.find('.mobui-online__descr').text(d.overview);
-            head.find('.mobui-online__more').toggle(head.find('.mobui-online__descr').text().length > 120);
+            this.moreToggle(object);
 
-            // Рейтинги, какие есть
-            var rates = [];
-            var vote = d.vote_average || m.vote_average;
-            if (vote) rates.push([parseFloat(vote).toFixed(1), 'TMDB']);
-            var imdb = parseFloat(m.imdb_rating || d.imdb_rating || 0);
-            if (imdb) rates.push([imdb.toFixed(1), 'IMDb']);
-            var kp = parseFloat(m.kp_rating || d.kp_rating || 0);
-            if (kp) rates.push([kp.toFixed(1), 'KinoPoisk']);
-            head.find('.mobui-online__rates').html(rates.map(function (r) {
-                return '<div class="mobui-online__rate"><b>' + esc(r[0]) + '</b><small>' + esc(r[1]) + '</small></div>';
-            }).join('')).toggle(rates.length > 0);
+            this.drawRates(object);
+            this.moreToggle(object);
+        },
+
+        // «Ещё» нужен, если описание не влезает или есть кого показать в составе
+        moreToggle: function (object) {
+            var head = object.mobuiOnline.head;
+            var long = head.find('.mobui-online__descr').text().length > 120;
+            head.find('.mobui-online__more').toggle(long || head.find('.mobui-online__person').length > 0);
+        },
+
+        // Режиссёр (у сериала — создатель) и главные актёры: показываются, когда описание раскрыто
+        fillPeople: function (object) {
+            var st = object.mobuiOnline;
+            var d = st.details || {};
+            var tv = isSeries(st.movie);
+            var list = [];
+
+            if (tv) {
+                (d.created_by || []).slice(0, 1).forEach(function (p) { list.push({ id: p.id, name: p.name, role: t('o_creator'), photo: p.profile_path }); });
+            } else {
+                var crew = (d.credits && d.credits.crew) || [];
+                crew.filter(function (p) { return p.job === 'Director'; }).slice(0, 1).forEach(function (p) {
+                    list.push({ id: p.id, name: p.name, role: t('o_director'), photo: p.profile_path });
+                });
+            }
+            var cast = tv ? ((d.aggregate_credits && d.aggregate_credits.cast) || []) : ((d.credits && d.credits.cast) || []);
+            cast.slice(0, 10).forEach(function (p) {
+                var role = tv ? ((p.roles || [])[0] || {}).character : p.character;
+                list.push({ id: p.id, name: p.name, role: role || '', photo: p.profile_path });
+            });
+
+            var box = st.head.find('.mobui-online__people').empty();
+            list.forEach(function (p) {
+                var el = $(
+                    '<div class="mobui-person mobui-person--sm mobui-online__person selector">' +
+                        '<div class="mobui-person__photo"></div>' +
+                        '<div class="mobui-person__body"><div class="mobui-person__name"></div><div class="mobui-person__roles mobui-meta"></div></div>' +
+                    '</div>'
+                );
+                el.find('.mobui-person__name').text(p.name);
+                el.find('.mobui-person__roles').text(p.role);
+                if (p.photo) el.find('.mobui-person__photo').append($('<img alt="">').attr('src', tmdbImg(p.photo, 'w185')));
+                else el.find('.mobui-person__photo').text((p.name || '?').charAt(0));
+                onTap(el, function () {
+                    Lampa.Activity.push({ url: '', title: p.name, component: 'actor', id: p.id, source: 'tmdb' });
+                });
+                box.append(el);
+            });
+            this.moreToggle(object);
+        },
+
+        // Рейтинги: TMDB сразу, IMDb / Rotten Tomatoes / Кинопоиск — когда придут
+        rates: function (object) {
+            var self = this;
+            var st = object.mobuiOnline;
+            Ratings.get(st.movie, st.details || {}, function (r) {
+                st.rates = r;
+                self.drawRates(object);
+            });
+        },
+
+        drawRates: function (object) {
+            var st = object.mobuiOnline;
+            var d = st.details || {};
+            var m = st.movie;
+            var r = st.rates || {};
+            var out = [];
+            var imdb = r.imdb || parseFloat(m.imdb_rating || 0);
+            var kp = r.kp || parseFloat(m.kp_rating || 0);
+            if (imdb) out.push([imdb.toFixed(1), 'IMDb']);
+            if (r.rt) out.push([r.rt + '%', 'RottenTomatoes']);
+            if (kp) out.push([kp.toFixed(1), 'KinoPoisk']);
+            var vote = parseFloat(d.vote_average || m.vote_average || 0);
+            if (vote && out.length < 4) out.push([vote.toFixed(1), 'TMDB']);
+            st.head.find('.mobui-online__rates').html(out.slice(0, 4).map(function (x) {
+                return '<div class="mobui-online__rate"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div>';
+            }).join('')).toggle(out.length > 0);
         },
 
         // ---------- выбор источника, сезона, озвучки ----------
@@ -2854,50 +3030,35 @@
         sources: function (object) {
             var f = object.mobuiFilter;
             if (!f) return;
-            var items = (f.get('sort') || []).map(function (s) {
-                return $.extend({}, s, { mobuiDot: !s.ghost });
+            var list = f.get('sort') || [];
+            var items = list.map(function (x) {
+                var p = srcParse(x.title);
+                return { title: p.name, source: x.source, selected: !!x.selected, ghost: x.ghost };
             });
-            var cur = items.filter(function (s) { return s.selected; })[0];
 
-            SelectBox.grid = true;
+            SelectBox.pick = {
+                badges: list.map(function (x) { return srcParse(x.title).q; }),
+                dots: list.map(function (x) { return !x.ghost; })
+            };
             Lampa.Select.show({
-                title: t('o_source') + (cur ? ': ' + cur.title : ''),
+                title: t('o_source'),
                 items: items,
-                onBack: function () { SelectBox.grid = false; Lampa.Controller.toggle('content'); },
+                onBack: function () { Lampa.Controller.toggle('content'); },
                 onSelect: function (a) {
-                    SelectBox.grid = false;
-                    var orig = (f.get('sort') || []).filter(function (s) { return s.source === a.source; })[0] || a;
+                    var orig = list.filter(function (x) { return x.source === a.source; })[0] || a;
+                    if (orig.selected) return Lampa.Controller.toggle('content');
                     f.onSelect('sort', orig);
                 }
             });
         },
 
         pick: function (object, type) {
-            var st = object.mobuiOnline;
-            var chips = st && st.nova ? st.root.find('.nova-plus-root [data-nova-group="' + type + '"] [data-nova-focus^="' + type + ':"]') : $();
-            if (chips.length) {
-                var items = chips.map(function () {
-                    var c = $(this);
-                    var sub = c.find('.nova-chip__sub').text().replace(/\u00a0/g, ' ').trim();
-                    return { title: c.find('.nova-chip__label').text(), subtitle: sub, selected: c.hasClass('nova-chip--active'), chip: c };
-                }).get();
-                var head = st.root.find('[data-nova-group="' + type + '"] .nova-plus__name').first().text();
-                Lampa.Select.show({
-                    title: head || t(type === 'voice' ? 'o_voice' : 'o_episodes'),
-                    items: items,
-                    onBack: function () { Lampa.Controller.toggle('content'); },
-                    onSelect: function (b) {
-                        Lampa.Controller.toggle('content');
-                        if (!b.selected) b.chip.trigger('hover:enter');
-                    }
-                });
-                return;
-            }
             var f = object.mobuiFilter;
             if (!f) return;
             var a = (f.get('filter') || []).filter(function (x) { return x.stype === type; })[0];
             if (!a || !a.items) return;
 
+            SelectBox.pick = {};
             Lampa.Select.show({
                 title: a.title,
                 items: a.items,
@@ -2913,17 +3074,15 @@
 
         // ---------- синхронизация с тем, что нарисовал Lampac ----------
 
-        // Nova Plus перерисовывает онлайн по-своему и прячет в списке всё, кроме своего корня.
-        // Тогда родные элементы Lampac не трогаем: шапку кладём внутрь корня Nova,
-        // а её чипами управляем из наших кнопок
+        // Nova Plus перерисовывает ту же страницу по-своему: вдвоём получаются дубли,
+        // поэтому при включённой Nova наш онлайн не включается
         nova: function () {
-            try { return !!(Lampa.Filter && Lampa.Filter.nova_plus_wrapped) && Lampa.Storage.get('nova_plus_enabled', true) !== false && Lampa.Storage.get('nova_plus_mode', 'wide') !== 'skin'; } catch (e) { return false; }
+            try { return !!(Lampa.Filter && Lampa.Filter.nova_plus_wrapped) && Lampa.Storage.get('nova_plus_enabled', true) !== false; } catch (e) { return false; }
         },
 
         sync: function (object) {
             var st = object.mobuiOnline;
             if (!st) return;
-            if (st.nova) return this.syncNova(object);
             var root = st.root;
             var head = st.head;
             var body = root.find('.explorer__files-body .scroll__body').first();
@@ -2942,7 +3101,10 @@
             var season = filt.filter(function (x) { return x.stype === 'season'; })[0];
             var voice = filt.filter(function (x) { return x.stype === 'voice'; })[0];
 
-            head.find('.mobui-online__name').text(src ? src.title : t('o_source'));
+            var sp = srcParse(src ? src.title : '');
+            st.srcQ = sp.q;
+            head.find('.mobui-online__name').text(src ? sp.name : t('o_source'));
+            head.find('.mobui-online__q').text(sp.q).toggle(!!sp.q);
             head.find('.mobui-online__season').toggle(!!season);
             head.find('.mobui-online__voice').toggle(!!voice);
             head.find('.mobui-online__row--pick').toggle(!!(season || voice));
@@ -2951,7 +3113,9 @@
 
             head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
             head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
-            head.find('.mobui-online__sort').toggleClass('on', st.reversed);
+            // Сортировка только у сериала; подпись — что будет по нажатию
+            head.find('.mobui-online__sort').toggle(tv).toggleClass('on', st.reversed);
+            head.find('.mobui-online__sort span').text(t(st.reversed ? 'o_original' : 'o_reversed'));
 
             // Серии
             var items = body.find('.online-prestige--full');
@@ -2962,7 +3126,7 @@
 
             items.each(function (i) {
                 var el = $(this);
-                self.episode(object, el, tv ? seasonNum : 0);
+                self.episode(object, el, tv ? seasonNum : 0, i);
                 el.css('order', st.reversed ? String(items.length - i) : '');
                 var done = el.find('.online-prestige__viewed').length > 0;
                 var started = !!el.find('.online-prestige__timeline [style*="width"]').filter(function () { return parseFloat(this.style.width) > 0; }).length;
@@ -2993,7 +3157,7 @@
             var badges = [];
             var q = st.quality;
             if (q) badges.push(q);
-            if (src) badges.push(src.title);
+            if (src) badges.push(sp.name);
             if (voice && voice.subtitle) badges.push(voice.subtitle);
             var bhtml = badges.map(function (b) { return badge(b); }).join('');
             if (head.find('.mobui-online__badges').data('h') !== bhtml) head.find('.mobui-online__badges').data('h', bhtml).html(bhtml);
@@ -3002,22 +3166,21 @@
                 st.qAsked = true;
                 Quality.get(m, function (qq) { if (qq) { st.quality = qq; self.sync(object); } });
             }
-            head.find('.mobui-online__q').text(st.quality || '').toggle(!!st.quality);
 
             if (tv && seasonNum && m.id) this.descr(object, seasonNum);
         },
 
-        // Одна серия: кадр с бейджами S•E и длительностью, под ним качество, рейтинг,
-        // дата и длительность, название и описание
-        episode: function (object, el, season) {
+        // Одна серия (или у фильма — один вариант озвучки): кадр с лейблами S•E и длительностью,
+        // под ним качество, рейтинг, дата • длительность, название и описание
+        episode: function (object, el, season, index) {
             var st = object.mobuiOnline;
-            var num = parseInt(el.find('.online-prestige__episode-number').text(), 10) || 0;
+            var num = parseInt(el.find('.online-prestige__episode-number').text(), 10) || (season ? index + 1 : 0);
             var key = season + ':' + num;
 
             if (!el.hasClass('mobui-ep')) {
                 el.addClass('mobui-ep');
                 var img = el.find('.online-prestige__img');
-                img.append('<div class="mobui-ep__tags"><span class="mobui-ep__se"></span><span class="mobui-ep__time"></span></div>');
+                img.append('<div class="mobui-ep__tags"><span class="mobui-badge mobui-ep__se"></span><span class="mobui-badge mobui-ep__time"></span></div>');
                 el.find('.online-prestige__timeline').appendTo(img);
                 $('<div class="mobui-ep__info">' +
                     '<div class="mobui-ep__top"><div class="mobui-ep__badges"></div><div class="mobui-ep__date"></div></div>' +
@@ -3026,169 +3189,36 @@
                   '</div>').insertAfter(img);
             }
 
-            if (el.data('mobuiKey') === key && el.data('mobuiDescr') === !!st.desc[key]) return;
-            el.data('mobuiKey', key).data('mobuiEp', num).data('mobuiDescr', !!st.desc[key]);
+            var e = st.epi[key] || {};
+            var stamp = key + '|' + !!st.desc[key] + '|' + !!st.epi[key] + '|' + (st.srcQ || '');
+            if (el.data('mobuiKey') === stamp) return;
+            el.data('mobuiKey', stamp).data('mobuiEp', num);
 
             var title = el.find('.online-prestige__title').text();
-            var time = el.find('.online-prestige__time').text();
-            var quality = el.find('.online-prestige__quality').text().trim();
-            var rate = el.find('.online-prestige-rate span').first().text().trim();
-            var spans = el.find('.online-prestige__info > span').filter(function () { return !$(this).hasClass('online-prestige-split'); });
-            var date = '';
-            spans.each(function () { var s = $(this).text(); if (/\d{4}/.test(s) && s.length < 30) date = s; });
+            var time = String(el.find('.online-prestige__time').text() || '').trim();
+            var quality = normQuality(el.find('.online-prestige__quality').text().trim()) || st.srcQ || '';
+            var rate = parseFloat(e.vote || el.find('.online-prestige-rate span').first().text() || 0);
 
-            // «00:53:00» → «53 мин»; нулевую длительность не показываем
-            var mins = 0;
-            var tp = String(time || '').split(':').map(function (x) { return parseInt(x, 10) || 0; });
-            if (tp.length === 3) mins = tp[0] * 60 + tp[1];
-            else if (tp.length === 2) mins = tp[0];
-            if (/^[0:\s]*$/.test(time || '')) time = '';
-            var dur = mins ? mins + t('o_min') : '';
-
-            el.find('.mobui-ep__se').text(season && num ? 'S' + season + '•E' + num : (num ? 'E' + num : '')).toggle(!!num);
-            el.find('.mobui-ep__time').text(time).toggle(!!time);
-            var badges = (quality ? badge(quality) : '') + (rate ? badge(rate) : '');
-            el.find('.mobui-ep__badges').html(badges);
-            el.find('.mobui-ep__date').html(metaLine([date, dur]));
-            el.find('.mobui-ep__title').text(title);
-            var d = st.desc[key];
-            el.find('.mobui-ep__descr').text(d || '').toggle(!!d);
-        },
-
-        syncNova: function (object) {
-            var st = object.mobuiOnline;
-            var head = st.head;
-            var root = st.root.find('.explorer__files-body .nova-plus-root').first();
-            if (!root.length) return;
-            if (root[0].firstChild !== head[0]) root.prepend(head);
-
-            var m = st.movie;
-            var tv = isSeries(m);
-            var f = object.mobuiFilter;
-            var src = f ? (f.get('sort') || []).filter(function (s) { return s.selected; })[0] : null;
-
-            var chipText = function (group) {
-                var c = root.find('[data-nova-group="' + group + '"] .nova-chip--active').first();
-                return {
-                    label: c.find('.nova-chip__label').text().trim(),
-                    sub: c.find('.nova-chip__sub').text().replace(/ /g, ' ').trim(),
-                    any: root.find('[data-nova-group="' + group + '"]').length > 0
-                };
-            };
-            var season = chipText('season');
-            var voice = chipText('voice');
-            var heroVoice = root.find('.nova-hero__voice').text().trim();
-            var voiceName = voice.label || heroVoice;
-
-            head.find('.mobui-online__name').text(src ? src.title : t('o_source'));
-            head.find('.mobui-online__season').toggle(season.any);
-            head.find('.mobui-online__voice').toggle(voice.any);
-            head.find('.mobui-online__row--pick').toggle(season.any || voice.any);
-            head.find('.mobui-online__season b').text(season.label);
-            head.find('.mobui-online__season small').text(season.sub);
-            head.find('.mobui-online__voice b').text(voice.label);
-
-            // Порядок и вид — настройки Nova
-            var order = root.find('[data-nova-focus="order"]').length > 0;
-            var reversed = Lampa.Storage.get('nova_plus_order', 'straight') === 'reverse';
-            st.view = tv ? Lampa.Storage.get('nova_plus_view', 'list') : Lampa.Storage.get('nova_plus_movie_view', 'grid');
-            head.find('.mobui-online__sort').toggle(order).toggleClass('on', reversed);
-            head.find('.mobui-online__view').toggle(root.find('[data-nova-focus="view"]').length > 0);
-            head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
-            head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
-            root.toggleClass('mobui-ep--list', st.view === 'list').toggleClass('mobui-ep--grid', st.view !== 'list');
-
-            // «Смотреть S1 • E1» и счётчик — из героя Nova
-            var play = root.find('.nova-hero [data-nova-focus="hero"]').first();
-            var label = play.find('.nova-btn__label').text();
-            var se = label.match(/S(\d+)\s*[·•:]?\s*E(\d+)/i);
-            head.find('.mobui-online__watch span').text(t('watch') + (se ? ' S' + se[1] + ' • E' + se[2] : ''));
-            head.find('.mobui-online__watch').toggle(play.length > 0);
-            head.find('.mobui-online__progress').text(root.find('.nova-hero__season-text').text().replace(/\s·\s/g, ' • '));
-
-            // Бейджи на обложке: качество, источник, озвучка
-            var badges = [];
-            var q = st.quality || root.find('.nova-hero__meta .nova-badge').first().text().trim();
-            if (q) badges.push(q);
-            if (src) badges.push(src.title);
-            if (voiceName) badges.push(voiceName);
-            var bhtml = badges.map(function (b) { return badge(b); }).join('');
-            if (head.find('.mobui-online__badges').data('h') !== bhtml) head.find('.mobui-online__badges').data('h', bhtml).html(bhtml);
-            head.find('.mobui-online__q').text(q || '').toggle(!!q);
-
-            var self = this;
-            if (!st.qAsked) {
-                st.qAsked = true;
-                Quality.get(m, function (qq) { if (qq) { st.quality = qq; self.sync(object); } });
-            }
-
-            // Серии
-            var seasonNum = parseInt(season.label.replace(/\D+/g, ''), 10) || 0;
-            if (!seasonNum) {
-                var tag = root.find('.nova-card__tag').first().text().match(/S(\d+)/i);
-                seasonNum = tag ? parseInt(tag[1], 10) : (tv ? 1 : 0);
-            }
-            root.find('.nova__list .nova-card').each(function () { self.novaCard(object, $(this), tv ? seasonNum : 0); });
-
-            if (tv && seasonNum && m.id) this.descr(object, seasonNum);
-        },
-
-        // Карточка серии Nova → наша разметка: кадр с бейджами S•E и временем,
-        // под ним качество, рейтинг, дата и длительность, название и описание
-        novaCard: function (object, el, season) {
-            var st = object.mobuiOnline;
-            if (el.hasClass('nova-card--nav')) { el.addClass('mobui-nc mobui-nc--nav'); return; }
-
-            var num = parseInt(el.find('.nova-card__num').text(), 10) || 0;
-            if (!num) {
-                var tg = el.find('.nova-card__tag').text().match(/E(\d+)/i);
-                num = tg ? parseInt(tg[1], 10) : 0;
-            }
-            var key = season + ':' + num;
-
-            if (!el.hasClass('mobui-ep')) {
-                el.addClass('mobui-ep mobui-nc');
-                var thumb = el.find('.nova-card__thumb').first();
-                if (thumb.length) {
-                    thumb.append('<div class="mobui-ep__tags"><span class="mobui-ep__se"></span><span class="mobui-ep__time"></span></div>');
-                    el.find('.nova-card__line').appendTo(thumb);
-                }
-                var info = $('<div class="mobui-ep__info">' +
-                    '<div class="mobui-ep__top"><div class="mobui-ep__badges"></div><div class="mobui-ep__date"></div></div>' +
-                    '<div class="mobui-ep__title"></div>' +
-                    '<div class="mobui-ep__descr"></div>' +
-                  '</div>');
-                if (thumb.length) info.insertAfter(thumb); else el.prepend(info);
-            }
-
-            var e = st.epi[key];
-            var stamp = key + '|' + !!st.desc[key] + '|' + !!e;
-            if (el.data('mobuiKey') === stamp) return;
-            el.data('mobuiKey', stamp);
-
-            var title = el.find('.nova-card__title').text();
-            var time = (el.find('.nova-card__time').text() || el.find('.nova-card__clock').text() || '').trim();
-            if (/^[0:\s]*$/.test(time)) time = '';
-            var quality = el.find('.nova-card__quality').text().trim();
-
-            var date = '';
-            if (e && e.date) {
-                try {
-                    var lang = Lampa.Storage.get('language', 'ru');
-                    date = new Date(e.date + 'T00:00:00').toLocaleDateString(lang === 'uk' ? 'uk-UA' : lang === 'en' ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-                } catch (er) { date = e.date; }
-            }
-            var mins = e && e.run ? e.run : 0;
-            if (!mins) {
+            // Длительность: из TMDB, иначе из «чч:мм» Lampac
+            var mins = e.run || 0;
+            if (!mins && !season) mins = (st.details || {}).runtime || 0;
+            if (!mins && time && !/^[0:\s]*$/.test(time)) {
                 var tp = time.split(':').map(function (x) { return parseInt(x, 10) || 0; });
-                if (tp.length === 3) mins = tp[0] * 60 + tp[1];
-                else if (tp.length === 2) mins = tp[0];
+                mins = tp[0] * 60 + (tp[1] || 0);
             }
 
-            el.find('.mobui-ep__se').text(season && num ? 'S' + season + '•E' + num : (num ? 'E' + num : '')).toggle(!!num);
-            el.find('.mobui-ep__time').text(time).toggle(!!time);
-            el.find('.mobui-ep__badges').html((quality ? badge(quality) : '') + (e && e.vote ? badge(parseFloat(e.vote).toFixed(1)) : ''));
-            el.find('.mobui-ep__date').html(metaLine([date, mins ? mins + t('o_min') : '']));
+            var date = e.date ? fmtDate(e.date) : '';
+            if (!date) {
+                el.find('.online-prestige__info > span').each(function () {
+                    var s = $(this).text();
+                    if (/\d{4}/.test(s) && s.length < 30) date = s;
+                });
+            }
+
+            el.find('.mobui-ep__se').text(season && num ? 'S' + season + '•E' + num : '').toggle(!!(season && num));
+            el.find('.mobui-ep__time').text(mins ? fmtClock(mins) : '').toggle(!!mins);
+            el.find('.mobui-ep__badges').html((quality ? badge(quality) : '') + (rate ? rating(rate.toFixed(1)) : ''));
+            el.find('.mobui-ep__date').html(metaLine([date, mins ? fmtDur(mins) : '']));
             el.find('.mobui-ep__title').text(title);
             var d = st.desc[key];
             el.find('.mobui-ep__descr').text(d || '').toggle(!!d);
@@ -3220,6 +3250,7 @@
             if (!window.MutationObserver) return;
             new MutationObserver(function () {
                 if (document.body.classList.contains('selectbox--open')) self.decorate();
+                else self.pick = null;
             }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         },
 
@@ -3242,12 +3273,22 @@
                 onTap(btn, function () { try { Lampa.Select.close(); } catch (e) { } });
             }
 
-            // Выбор источника онлайна — сеткой в две колонки с точкой «работает»
-            box.toggleClass('mobui-select--grid', !!this.grid);
-            if (this.grid) {
-                box.find('.selectbox-item').each(function () {
-                    if (!this.querySelector('.mobui-dot')) $(this).append('<i class="mobui-dot"></i>');
-                    $(this).toggleClass('mobui-off', this.style.opacity === '0.5');
+            // Шторки онлайна (источник, сезон, озвучка): выбранный пункт подсвечен и с галочкой,
+            // у источника — бейдж качества и точка «работает»
+            var pick = this.pick;
+            box.toggleClass('mobui-select--pick', !!pick);
+            if (pick) {
+                box.find('.selectbox-item').each(function (i) {
+                    var el = $(this);
+                    if (el.data('mobuiPick')) return;
+                    el.data('mobuiPick', 1);
+                    var q = pick.badges && pick.badges[i];
+                    if (q) el.find('.selectbox-item__title').prepend(badge(q, 'mobui-select__q'));
+                    if (pick.dots) {
+                        el.append('<i class="mobui-dot"></i>');
+                        el.toggleClass('mobui-off', !pick.dots[i]);
+                    }
+                    el.append('<i class="mobui-select__check">' + icon('circle-check') + '</i>');
                 });
             }
 

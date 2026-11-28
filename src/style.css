@@ -2000,6 +2000,7 @@ body.mobui-onl .explorer__files-body .scroll__body {
 }
 
 .mobui-online__play svg { width: 12px; height: 18px; margin-left: 3px; }
+.mobui-online__play path { fill: #fff; }
 .mobui-online__trailer.playing .mobui-online__play,
 .mobui-online__trailer.playing img { display: none; }
 
@@ -2060,15 +2061,43 @@ body.mobui-onl .explorer__files-body .scroll__body {
 
 .mobui-online__more {
     align-self: flex-start;
-    padding: 7px 24px;
-    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 5px 7px 12px;
+    border-radius: 8px;
     border: 1px solid var(--mu-glass-border);
     background: var(--mu-glass);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     font: 400 14px/16px var(--mu-mono);
     color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
+
+.mobui-online__more:active { background: rgba(255, 255, 255, 0.16); }
+.mobui-online__more .mobui-chevron { display: flex; transform: rotate(90deg); transition: transform 0.2s; }
+.mobui-online--open .mobui-online__more .mobui-chevron { transform: rotate(-90deg); }
+
+/* Режиссёр и актёры — лентой, когда описание раскрыто */
+.mobui-online__people {
+    display: none;
+    gap: 8px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.mobui-online__people::-webkit-scrollbar { display: none; }
+.mobui-online--open .mobui-online__people:not(:empty) { display: flex; }
+
+.mobui-person--sm { flex: none; gap: 12px; max-width: 240px; }
+.mobui-person--sm .mobui-person__photo { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font: 500 16px/20px var(--mu-sans); color: var(--mu-text-2); }
+.mobui-person--sm .mobui-person__name { font-size: 14px; line-height: 16px; }
+.mobui-person--sm .mobui-person__roles { font: 400 12px/14px var(--mu-mono); color: var(--mu-text-3); text-overflow: ellipsis; }
 
 /* Ряды управления */
 .mobui-online__row { display: flex; gap: 8px; margin-top: 8px; }
@@ -2157,16 +2186,7 @@ body.mobui-onl .mobui-ep .online-prestige__loader { display: none !important; }
     pointer-events: none;
 }
 
-.mobui-ep__tags span {
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--mu-glass-border);
-    background: rgba(0, 0, 0, 0.32);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    font: 500 12px/14px var(--mu-mono);
-    color: #fff;
-}
+.mobui-ep__tags .mobui-badge { text-transform: none; }
 
 .mobui-ep__tags .mobui-ep__time:empty,
 .mobui-ep__tags .mobui-ep__se:empty { visibility: hidden; }
@@ -2185,51 +2205,70 @@ body.mobui-onl .mobui-ep .online-prestige__viewed { top: 12px !important; right:
 .mobui-ep__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .mobui-ep__badges { display: flex; gap: 8px; }
 .mobui-ep__badges:empty { display: none; }
-.mobui-ep__date { font: 500 12px/16px var(--mu-mono); color: var(--mu-text-3); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.mobui-ep__date { font: 500 12px/16px var(--mu-sans); color: var(--mu-text-3); white-space: nowrap; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+.mobui-ep__badges { flex-shrink: 0; align-items: center; }
 .mobui-ep__title { font: 500 16px/20px var(--mu-sans); color: #fff; }
 .mobui-ep__descr { font: 400 12px/16px var(--mu-sans); color: var(--mu-text-2); }
 
 /* Список: кадр слева, всё остальное справа */
 .mobui-ep--list .online-prestige.mobui-ep {
     flex-direction: row !important;
-    gap: 12px;
+    align-items: flex-start;
+    gap: 16px;
+    margin: -8px !important;
     padding: 8px !important;
     border-radius: 16px !important;
-    border: 1px solid var(--mu-glass-border) !important;
-    background: var(--mu-glass) !important;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
 }
 
-body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img { width: 96px !important; aspect-ratio: auto; height: 112px !important; border-radius: 10px; }
+/* Тап — как у пунктов меню */
+.mobui-ep--list .online-prestige.mobui-ep:active { background: rgba(255, 255, 255, 0.08) !important; }
+
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img { width: 96px !important; height: 96px !important; aspect-ratio: 1 / 1; border-radius: 12px; }
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 12px; }
 .mobui-ep--list .mobui-ep__tags { inset: 6px; }
-.mobui-ep--list .mobui-ep__tags span { padding: 2px 4px; font-size: 10px; line-height: 12px; }
+.mobui-ep--list .mobui-ep__tags .mobui-badge { padding: 2px 4px; border-radius: 6px; font-size: 9px; line-height: 11px; }
 .mobui-ep--list .mobui-ep__top { margin-bottom: 0; }
 .mobui-ep--list .mobui-ep__info { gap: 4px; padding-top: 2px; }
 .mobui-ep--list .mobui-ep__descr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.mobui-ep--list .mobui-ep__badges .mobui-badge { padding: 2px 6px; }
+
 body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__timeline { left: 6px; right: 6px; bottom: 4px; }
 
-/* Выбор источника — сеткой в две колонки, в стиле наших шторок */
-body.mobui .selectbox.mobui-select--grid .scroll__body {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 0 16px !important;
+/* Шторки онлайна (источник, сезон, озвучка): выбранный пункт — белая плашка с тёмным текстом
+   и галочкой, как активный пункт меню; у источника бейдж качества и точка «работает» */
+body.mobui .mobui-select--pick .selectbox-item { position: relative; padding-right: 48px !important; }
+body.mobui .mobui-select--pick .selectbox-item.selected::after,
+body.mobui .mobui-select--pick .selectbox-item.picked::after { display: none !important; }
+
+body.mobui .mobui-select--pick .selectbox-item__title { display: flex !important; align-items: center; gap: 8px; }
+.mobui-select__q { flex-shrink: 0; }
+
+.mobui-select__check {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    display: none;
+    color: var(--mu-dark);
 }
 
-body.mobui .mobui-select--grid .selectbox-item {
-    margin: 0 !important;
-    padding: 10px 28px 10px 12px !important;
-    border-radius: 12px;
-    border: 1px solid var(--mu-glass-border) !important;
-    background: var(--mu-glass) !important;
-    opacity: 1 !important;
+.mobui-select__check svg { width: 20px; height: 20px; display: block; }
+
+body.mobui .mobui-select--pick .selectbox-item.selected {
+    background: #fff !important;
+    border-color: #fff;
 }
 
-body.mobui .mobui-select--grid .selectbox-item.selected { border-color: rgba(255, 255, 255, 0.64) !important; }
-body.mobui .mobui-select--grid .selectbox-item__title { font-size: 14px !important; line-height: 16px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body.mobui .mobui-select--grid .selectbox-item__subtitle { display: none; }
+body.mobui .mobui-select--pick .selectbox-item.selected .selectbox-item__title { color: var(--mu-dark) !important; }
+body.mobui .mobui-select--pick .selectbox-item.selected .selectbox-item__subtitle { color: rgba(41, 41, 41, 0.64) !important; }
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-select__q { color: var(--mu-dark); border-color: rgba(41, 41, 41, 0.16); background: rgba(41, 41, 41, 0.08); }
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-select__check { display: block; }
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-dot { display: none; }
+
+.mobui-select--pick .mobui-dot { right: 23px; }
 
 .mobui-dot {
     position: absolute;
@@ -2245,126 +2284,6 @@ body.mobui .mobui-select--grid .selectbox-item__subtitle { display: none; }
 .mobui-off .mobui-dot { background: rgba(255, 255, 255, 0.24); }
 .mobui-off .selectbox-item__title { color: var(--mu-text-2) !important; }
 
-body.mobui .mobui-select--grid .selectbox-item.selected::after,
-body.mobui .mobui-select--grid .selectbox-item.picked::after { display: none !important; }
-
 /* Прогресс серии — только если её начинали смотреть */
 body.mobui-onl .mobui-ep .online-prestige__timeline:not(.mobui-started) { display: none; }
 
-/* ---------- Онлайн поверх Nova Plus ---------- */
-/* Герой и чипы Nova прячем: их заменяет наша шапка, а кнопки шапки управляют чипами Nova.
-   Видимым оставляем только переключатель страниц серий, если их много */
-body.mobui-onl-nova .nova-plus-root > .nova__hero { display: none !important; }
-body.mobui-onl-nova .nova-plus-root .nova-toolbar > :not([data-nova-focus="jump"]) { display: none !important; }
-body.mobui-onl-nova .nova-plus-root .nova-plus__group[data-nova-group="season"],
-body.mobui-onl-nova .nova-plus-root .nova-plus__group[data-nova-group="voice"],
-body.mobui-onl-nova .nova-plus-root .nova-plus__group[data-nova-group="source"] { display: none !important; }
-
-body.mobui-onl-nova .explorer__files-body .scroll__body > .nova-plus-root {
-    display: flex !important;
-    flex-direction: column;
-    gap: 24px;
-    padding: 0 16px calc(112px + var(--mu-safe-bottom)) !important;
-    margin: 0 !important;
-    width: auto !important;
-}
-
-body.mobui-onl-nova .nova-plus-root > .nova__rows { margin: 0 !important; padding: 0 !important; }
-body.mobui-onl-nova .nova-plus-root > .nova__rows:empty { display: none !important; }
-body.mobui-onl-nova .nova-plus-root > .nova__rows:not(:has([data-nova-focus="jump"])) { display: none !important; }
-
-body.mobui-onl-nova .nova-plus-root .nova-plus__strip,
-body.mobui-onl-nova .nova-plus-root .nova__list {
-    display: flex !important;
-    flex-direction: column !important;
-    flex-wrap: nowrap !important;
-    gap: 24px !important;
-    width: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    transform: none !important;
-    flex: none !important;
-    align-self: stretch !important;
-    max-width: none !important;
-    min-width: 0 !important;
-}
-
-/* Карточка серии Nova в нашей разметке */
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc {
-    display: flex !important;
-    flex: none !important;
-    max-width: none !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: none !important;
-    box-shadow: none !important;
-    transform: none !important;
-}
-
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__body,
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__side,
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__num,
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__tag,
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__strip { display: none !important; }
-
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__thumb {
-    position: relative !important;
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 16 / 9;
-    margin: 0 !important;
-    border-radius: 16px !important;
-    overflow: hidden !important;
-    flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.04) !important;
-}
-
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__thumb > img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 16px; }
-
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__line {
-    position: absolute !important;
-    left: 16px !important;
-    right: 16px !important;
-    bottom: 8px !important;
-    top: auto !important;
-    width: auto !important;
-    margin: 0 !important;
-}
-
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__line .time-line.hide { display: none !important; }
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc .nova-card__viewed { top: 12px !important; right: 12px !important; left: auto !important; bottom: auto !important; }
-
-/* Список: кадр слева, всё остальное справа */
-body.mobui-onl-nova .nova-plus-root.mobui-ep--list .nova__list { gap: 12px !important; }
-body.mobui-onl-nova .nova-plus-root.mobui-ep--list .nova__list > .nova-card.mobui-nc {
-    flex-direction: row !important;
-    gap: 12px !important;
-    padding: 8px !important;
-    border-radius: 16px !important;
-    border: 1px solid var(--mu-glass-border) !important;
-    background: var(--mu-glass) !important;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-}
-
-body.mobui-onl-nova .nova-plus-root.mobui-ep--list .nova__list > .nova-card.mobui-nc .nova-card__thumb { width: 96px !important; height: 112px !important; aspect-ratio: auto; border-radius: 10px !important; }
-body.mobui-onl-nova .nova-plus-root.mobui-ep--list .nova__list > .nova-card.mobui-nc .nova-card__thumb > img { border-radius: 10px; }
-body.mobui-onl-nova .nova-plus-root.mobui-ep--list .nova__list > .nova-card.mobui-nc .nova-card__line { left: 6px !important; right: 6px !important; bottom: 4px !important; }
-
-/* Папки (озвучки и сезоны у некоторых источников): плашкой в нашем стиле */
-body.mobui-onl-nova .nova-plus-root .nova__list > .nova-card.mobui-nc--nav {
-    border-radius: 16px !important;
-    border: 1px solid var(--mu-glass-border) !important;
-    background: var(--mu-glass) !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-}
