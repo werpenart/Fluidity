@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.92';
+    var VERSION = '0.1.93';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3317,12 +3317,18 @@
                     setTimeout(function () { if (!started) { box.addClass('idle paused ui'); } }, 2500);
                     // Страница ушла в историю (открыли карточку, сменили источник) — трейлер на паузу,
                     // вернулись — продолжаем под обложкой
-                    var away = false;
+                    var away = false, kicks = 0;
                     var vis = setInterval(function () {
                         if (!document.body.contains(box[0])) { clearInterval(vis); window.removeEventListener('message', onMsg); send('pauseVideo'); return; }
                         // Lampa не прячет страницы из истории, а кладёт новую поверх: смотрим на активную
                         var act = box.closest('.activity');
-                        var shown = !!box[0].offsetParent && (!act.length || act.hasClass('activity--active'));
+                        var shown = !!box[0].offsetParent && (!act.length || act.hasClass('activity--active')) && !box.closest('.mobui-onl-wait').length;
+                        // автозапуск мог не пройти, пока страница была под скелетоном — повторяем
+                        if (shown && !started && kicks < 6) {
+                            kicks++;
+                            try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui' }), '*'); } catch (e) { }
+                            send('playVideo');
+                        }
                         if (!shown && playing && !away) { away = true; send('pauseVideo'); }
                         else if (shown && away) {
                             away = false;
@@ -3702,7 +3708,8 @@
             var st = object.mobuiOnline;
             if (!st.wait) return;
             var body = st.root.find('.explorer__files-body .scroll__body').first();
-            var answered = count > 0 || body.find('.online-empty, .onl-online-empty').length > 0;
+            // ответ — любые карточки Lampac (в том числе папки-подборки) или «пусто»
+            var answered = count > 0 || body.find('.online-prestige, .online-empty, .onl-online-empty').length > 0;
             var trailerOn = Lampa.Storage.get('mobui_online_trailer', false) === true || Lampa.Storage.get('mobui_online_trailer', 'false') === 'true';
             var ready = st.details && answered && (!season || !count || (st.seasonDone && st.seasonDone[season])) && (!trailerOn || st.trailerDone);
             // Lampac перерисовывает список несколько раз подряд — ждём, пока он успокоится
