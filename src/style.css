@@ -2760,3 +2760,10 @@ body.mobui-onl .explorer__files-body { position: relative; }
 /* Пауза: YouTube показывает поверх видео свои название, «More videos» и логотип —
    отключить нельзя, поэтому на паузе видео закрыто кадром-обложкой */
 .mobui-online__trailer.paused .mobui-online__poster-img { opacity: 1 !important; transition: none; }
+
+/* iOS рисует iframe поверх соседей без своего слоя — обложку поднимаем на отдельный слой,
+   иначе на паузе сквозь неё видны название, «More videos» и логотип YouTube */
+.mobui-online__yt { z-index: 0; }
+.mobui-online__poster-img { z-index: 2; -webkit-transform: translateZ(0); transform: translateZ(0); will-change: opacity; }
+.mobui-tr__ui { -webkit-transform: translateZ(0); transform: translateZ(0); }
+.mobui-tr__line { -webkit-transform: translateZ(0); transform: translateZ(0); }
