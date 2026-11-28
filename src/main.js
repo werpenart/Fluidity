@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.83';
+    var VERSION = '0.1.84';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3129,7 +3129,7 @@
                     var send = function (func, args) {
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) { }
                     };
-                    var muted = true, started = false, playing = false, acted = 0, hideTimer;
+                    var muted = true, started = false, playing = false, acted = 0, hideTimer, rewound = false;
 
                     // Слой управления: показывается по тапу, сам прячется через 2,5 с, пока видео идёт;
                     // на паузе остаётся
@@ -3167,8 +3167,13 @@
                             playing = true;
                             box.removeClass('idle');
                         }
-                        // название ролика и канал YouTube в начале гаснут сами — до этого видео под кадром
-                        if (started && !box.hasClass('playing') && info.currentTime >= 5) box.addClass('playing');
+                        // YouTube в начале показывает название и канал, отключить нельзя. Пока они видны,
+                        // ролик тихо играет под обложкой; когда погасли — перематываем в начало и показываем
+                        if (started && !rewound && info.currentTime >= 4) {
+                            rewound = true;
+                            send('seekTo', [0, true]);
+                        }
+                        if (rewound && !box.hasClass('playing') && typeof info.currentTime === 'number' && info.currentTime < 1.5) box.addClass('playing');
                         if (typeof st0 === 'number') {
                             if (st0 === 0) { send('seekTo', [0, true]); send('playVideo'); }
                             else if (Date.now() - acted > 1200 && (st0 === 1 || st0 === 2)) setPlaying(st0 === 1);
