@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.70';
+    var VERSION = '0.1.71';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3135,7 +3135,7 @@
             head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
             head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
             // Сортировка только у сериала; подпись — что будет по нажатию
-            head.find('.mobui-online__sort').toggle(tv).toggleClass('on', st.reversed);
+            head.find('.mobui-online__sort').toggle(tv);
             head.find('.mobui-online__sort span').text(t(st.reversed ? 'o_original' : 'o_reversed'));
 
             // Серии
@@ -3148,7 +3148,8 @@
             items.each(function (i) {
                 var el = $(this);
                 self.episode(object, el, tv ? seasonNum : 0, i);
-                el.css('order', st.reversed ? String(items.length - i) : '');
+                // Отрицательный order: псевдоэлементы списка Lampa (order 0) остаются в конце
+                el.css('order', st.reversed ? String(-(i + 1)) : '');
                 var done = el.find('.online-prestige__viewed').length > 0;
                 var started = !!el.find('.online-prestige__timeline [style*="width"]').filter(function () { return parseFloat(this.style.width) > 0; }).length;
                 el.find('.online-prestige__timeline').toggleClass('mobui-started', started && !done);
@@ -3358,7 +3359,7 @@
 
             document.addEventListener('touchstart', function (e) {
                 release();
-                var t = e.target && e.target.closest && e.target.closest('.card');
+                var t = e.target && e.target.closest && e.target.closest('.card, .mobui-ep');
                 var p = e.touches && e.touches[0];
                 if (!t || !p) return;
                 sx = p.clientX; sy = p.clientY;

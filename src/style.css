@@ -2421,3 +2421,31 @@ body.mobui-onl .mobui-ep--list .mobui-ep--seen .online-prestige__img > img { bor
 .mobui-online__poster::before,
 .mobui-online__poster::after { border-radius: 16px; }
 .mobui-online__poster { height: 220px; }
+
+/* Кнопки управления — шрифт Inter, как в макете */
+.mobui-online__ctl,
+.mobui-online__pick b { font-family: var(--mu-sans) !important; font-weight: 500; }
+.mobui-online__ctl .mobui-online__q { font-family: var(--mu-mono); }
+
+/* Сезон — узкий (там короткий текст), озвучке — остальное место */
+.mobui-online__row--pick .mobui-online__season { flex: 0 0 140px; }
+.mobui-online__row--pick .mobui-online__voice { flex: 1 1 auto; }
+
+/* Серии без подложки: стекло появляется только при нажатии */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep {
+    border-color: transparent !important;
+    background: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active,
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-press {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(41, 41, 41, 0.32) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img,
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 8px; }
