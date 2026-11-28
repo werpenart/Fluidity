@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.93';
+    var VERSION = '0.1.94';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3242,9 +3242,13 @@
                         if (!info) return;
                         var st0 = info.playerState;
                         if (info.duration) dur = info.duration;
+                        // пока ролик идёт под обложкой, для человека это загрузка — шкала стоит
+                        // на точке, с которой он увидит видео
                         if (typeof info.currentTime === 'number' && dur) {
-                            box.find('.mobui-tr__time').text(clock(info.currentTime) + ' / ' + clock(dur));
-                            box.find('.mobui-tr__line > div').css('width', Math.min(100, info.currentTime / dur * 100) + '%');
+                            var shown = cover ? cover.until : info.currentTime;
+                            if (!started && !cover) shown = 0;
+                            box.find('.mobui-tr__time').text(clock(shown) + ' / ' + clock(dur));
+                            box.find('.mobui-tr__line > div').css('width', Math.min(100, shown / dur * 100) + '%');
                         }
                         // YouTube после старта, продолжения и любой перемотки ~5 с держит поверх ролика
                         // название, логотип и «Ещё видео» и сам их гасит. Всё это время ролик идёт
