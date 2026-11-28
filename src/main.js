@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.66';
+    var VERSION = '0.1.67';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2583,7 +2583,7 @@
             Lampa.Listener.follow('activity', function (e) {
                 if (e.type !== 'start') return;
                 var on = e.component === 'lampac' && e.object;
-                document.body.classList.toggle('mobui-online', !!on);
+                document.body.classList.toggle('mobui-onl', !!on);
                 if (on) self.attach(e.object);
             });
         },
@@ -2592,7 +2592,17 @@
             var self = this;
             var root = $(object.activity && object.activity.render ? object.activity.render() : []);
             if (!root.length) return;
-            if (object.mobuiOnline) return this.sync(object);
+            if (object.mobuiOnline) {
+                // Lampac при смене источника пересоздаёт страницу с тем же объектом
+                var old = object.mobuiOnline;
+                if (old.root[0] !== root[0]) {
+                    old.root = root;
+                    old.nova = this.nova();
+                    document.body.classList.toggle('mobui-onl-nova', old.nova);
+                    this.observe(object);
+                }
+                return this.sync(object);
+            }
 
             var st = object.mobuiOnline = {
                 root: root,
@@ -2600,20 +2610,38 @@
                 view: Lampa.Storage.get('mobui_online_view', 'grid'),
                 reversed: false,
                 desc: {},
-                details: null
+                epi: {},
+                details: null,
+                nova: this.nova()
             };
+            document.body.classList.toggle('mobui-onl-nova', st.nova);
 
             st.head = this.header(object);
 
-            var timer;
-            st.watch = new MutationObserver(function () {
-                clearTimeout(timer);
-                timer = setTimeout(function () { self.sync(object); }, 60);
-            });
-            st.watch.observe(root[0], { childList: true, subtree: true });
+            this.observe(object);
 
             this.details(object);
             this.sync(object);
+        },
+
+        observe: function (object) {
+            var self = this;
+            var st = object.mobuiOnline;
+            if (st.watch) st.watch.disconnect();
+            var timer;
+            st.watch = new MutationObserver(function (records) {
+                // свои же правки (шапка, подписи серий) не считаем
+                var foreign = false;
+                for (var i = 0; i < records.length && !foreign; i++) {
+                    var n = records[i].target;
+                    if (n.nodeType !== 1) n = n.parentNode;
+                    if (!n || !n.closest || !n.closest('.mobui-online, .mobui-ep__info, .mobui-ep__tags')) foreign = true;
+                }
+                if (!foreign) return;
+                clearTimeout(timer);
+                timer = setTimeout(function () { self.sync(object); }, 60);
+            });
+            st.watch.observe(st.root[0], { childList: true, subtree: true });
         },
 
         // ---------- данные ----------
@@ -2711,19 +2739,27 @@
                 head.toggleClass('mobui-online--open');
                 head.find('.mobui-online__more').text(t(head.hasClass('mobui-online--open') ? 'less' : 'more'));
             });
+            var novaChip = function (key) {
+                var c = st.root.find('.nova-plus-root [data-nova-focus="' + key + '"]').first();
+                if (c.length) c.trigger('hover:enter');
+                return c.length > 0;
+            };
             onTap(head.find('.mobui-online__source'), function () { self.sources(object); });
             onTap(head.find('.mobui-online__season'), function () { self.pick(object, 'season'); });
             onTap(head.find('.mobui-online__voice'), function () { self.pick(object, 'voice'); });
             onTap(head.find('.mobui-online__sort'), function () {
+                if (st.nova) { novaChip('order'); return; }
                 st.reversed = !st.reversed;
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__view'), function () {
+                if (st.nova) { novaChip('view'); return; }
                 st.view = st.view === 'grid' ? 'list' : 'grid';
                 Lampa.Storage.set('mobui_online_view', st.view);
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__watch'), function () {
+                if (st.nova) { novaChip('hero'); return; }
                 if (st.next) st.next.trigger('hover:enter');
             });
 
@@ -2837,6 +2873,26 @@
         },
 
         pick: function (object, type) {
+            var st = object.mobuiOnline;
+            var chips = st && st.nova ? st.root.find('.nova-plus-root [data-nova-group="' + type + '"] [data-nova-focus^="' + type + ':"]') : $();
+            if (chips.length) {
+                var items = chips.map(function () {
+                    var c = $(this);
+                    var sub = c.find('.nova-chip__sub').text().replace(/\u00a0/g, ' ').trim();
+                    return { title: c.find('.nova-chip__label').text(), subtitle: sub, selected: c.hasClass('nova-chip--active'), chip: c };
+                }).get();
+                var head = st.root.find('[data-nova-group="' + type + '"] .nova-plus__name').first().text();
+                Lampa.Select.show({
+                    title: head || t(type === 'voice' ? 'o_voice' : 'o_episodes'),
+                    items: items,
+                    onBack: function () { Lampa.Controller.toggle('content'); },
+                    onSelect: function (b) {
+                        Lampa.Controller.toggle('content');
+                        if (!b.selected) b.chip.trigger('hover:enter');
+                    }
+                });
+                return;
+            }
             var f = object.mobuiFilter;
             if (!f) return;
             var a = (f.get('filter') || []).filter(function (x) { return x.stype === type; })[0];
@@ -2857,9 +2913,17 @@
 
         // ---------- синхронизация с тем, что нарисовал Lampac ----------
 
+        // Nova Plus перерисовывает онлайн по-своему и прячет в списке всё, кроме своего корня.
+        // Тогда родные элементы Lampac не трогаем: шапку кладём внутрь корня Nova,
+        // а её чипами управляем из наших кнопок
+        nova: function () {
+            try { return !!(Lampa.Filter && Lampa.Filter.nova_plus_wrapped) && Lampa.Storage.get('nova_plus_enabled', true) !== false && Lampa.Storage.get('nova_plus_mode', 'wide') !== 'skin'; } catch (e) { return false; }
+        },
+
         sync: function (object) {
             var st = object.mobuiOnline;
             if (!st) return;
+            if (st.nova) return this.syncNova(object);
             var root = st.root;
             var head = st.head;
             var body = root.find('.explorer__files-body .scroll__body').first();
@@ -2991,6 +3055,145 @@
             el.find('.mobui-ep__descr').text(d || '').toggle(!!d);
         },
 
+        syncNova: function (object) {
+            var st = object.mobuiOnline;
+            var head = st.head;
+            var root = st.root.find('.explorer__files-body .nova-plus-root').first();
+            if (!root.length) return;
+            if (root[0].firstChild !== head[0]) root.prepend(head);
+
+            var m = st.movie;
+            var tv = isSeries(m);
+            var f = object.mobuiFilter;
+            var src = f ? (f.get('sort') || []).filter(function (s) { return s.selected; })[0] : null;
+
+            var chipText = function (group) {
+                var c = root.find('[data-nova-group="' + group + '"] .nova-chip--active').first();
+                return {
+                    label: c.find('.nova-chip__label').text().trim(),
+                    sub: c.find('.nova-chip__sub').text().replace(/ /g, ' ').trim(),
+                    any: root.find('[data-nova-group="' + group + '"]').length > 0
+                };
+            };
+            var season = chipText('season');
+            var voice = chipText('voice');
+            var heroVoice = root.find('.nova-hero__voice').text().trim();
+            var voiceName = voice.label || heroVoice;
+
+            head.find('.mobui-online__name').text(src ? src.title : t('o_source'));
+            head.find('.mobui-online__season').toggle(season.any);
+            head.find('.mobui-online__voice').toggle(voice.any);
+            head.find('.mobui-online__row--pick').toggle(season.any || voice.any);
+            head.find('.mobui-online__season b').text(season.label);
+            head.find('.mobui-online__season small').text(season.sub);
+            head.find('.mobui-online__voice b').text(voice.label);
+
+            // Порядок и вид — настройки Nova
+            var order = root.find('[data-nova-focus="order"]').length > 0;
+            var reversed = Lampa.Storage.get('nova_plus_order', 'straight') === 'reverse';
+            st.view = tv ? Lampa.Storage.get('nova_plus_view', 'list') : Lampa.Storage.get('nova_plus_movie_view', 'grid');
+            head.find('.mobui-online__sort').toggle(order).toggleClass('on', reversed);
+            head.find('.mobui-online__view').toggle(root.find('[data-nova-focus="view"]').length > 0);
+            head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
+            head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
+            root.toggleClass('mobui-ep--list', st.view === 'list').toggleClass('mobui-ep--grid', st.view !== 'list');
+
+            // «Смотреть S1 • E1» и счётчик — из героя Nova
+            var play = root.find('.nova-hero [data-nova-focus="hero"]').first();
+            var label = play.find('.nova-btn__label').text();
+            var se = label.match(/S(\d+)\s*[·•:]?\s*E(\d+)/i);
+            head.find('.mobui-online__watch span').text(t('watch') + (se ? ' S' + se[1] + ' • E' + se[2] : ''));
+            head.find('.mobui-online__watch').toggle(play.length > 0);
+            head.find('.mobui-online__progress').text(root.find('.nova-hero__season-text').text().replace(/\s·\s/g, ' • '));
+
+            // Бейджи на обложке: качество, источник, озвучка
+            var badges = [];
+            var q = st.quality || root.find('.nova-hero__meta .nova-badge').first().text().trim();
+            if (q) badges.push(q);
+            if (src) badges.push(src.title);
+            if (voiceName) badges.push(voiceName);
+            var bhtml = badges.map(function (b) { return badge(b); }).join('');
+            if (head.find('.mobui-online__badges').data('h') !== bhtml) head.find('.mobui-online__badges').data('h', bhtml).html(bhtml);
+            head.find('.mobui-online__q').text(q || '').toggle(!!q);
+
+            var self = this;
+            if (!st.qAsked) {
+                st.qAsked = true;
+                Quality.get(m, function (qq) { if (qq) { st.quality = qq; self.sync(object); } });
+            }
+
+            // Серии
+            var seasonNum = parseInt(season.label.replace(/\D+/g, ''), 10) || 0;
+            if (!seasonNum) {
+                var tag = root.find('.nova-card__tag').first().text().match(/S(\d+)/i);
+                seasonNum = tag ? parseInt(tag[1], 10) : (tv ? 1 : 0);
+            }
+            root.find('.nova__list .nova-card').each(function () { self.novaCard(object, $(this), tv ? seasonNum : 0); });
+
+            if (tv && seasonNum && m.id) this.descr(object, seasonNum);
+        },
+
+        // Карточка серии Nova → наша разметка: кадр с бейджами S•E и временем,
+        // под ним качество, рейтинг, дата и длительность, название и описание
+        novaCard: function (object, el, season) {
+            var st = object.mobuiOnline;
+            if (el.hasClass('nova-card--nav')) { el.addClass('mobui-nc mobui-nc--nav'); return; }
+
+            var num = parseInt(el.find('.nova-card__num').text(), 10) || 0;
+            if (!num) {
+                var tg = el.find('.nova-card__tag').text().match(/E(\d+)/i);
+                num = tg ? parseInt(tg[1], 10) : 0;
+            }
+            var key = season + ':' + num;
+
+            if (!el.hasClass('mobui-ep')) {
+                el.addClass('mobui-ep mobui-nc');
+                var thumb = el.find('.nova-card__thumb').first();
+                if (thumb.length) {
+                    thumb.append('<div class="mobui-ep__tags"><span class="mobui-ep__se"></span><span class="mobui-ep__time"></span></div>');
+                    el.find('.nova-card__line').appendTo(thumb);
+                }
+                var info = $('<div class="mobui-ep__info">' +
+                    '<div class="mobui-ep__top"><div class="mobui-ep__badges"></div><div class="mobui-ep__date"></div></div>' +
+                    '<div class="mobui-ep__title"></div>' +
+                    '<div class="mobui-ep__descr"></div>' +
+                  '</div>');
+                if (thumb.length) info.insertAfter(thumb); else el.prepend(info);
+            }
+
+            var e = st.epi[key];
+            var stamp = key + '|' + !!st.desc[key] + '|' + !!e;
+            if (el.data('mobuiKey') === stamp) return;
+            el.data('mobuiKey', stamp);
+
+            var title = el.find('.nova-card__title').text();
+            var time = (el.find('.nova-card__time').text() || el.find('.nova-card__clock').text() || '').trim();
+            if (/^[0:\s]*$/.test(time)) time = '';
+            var quality = el.find('.nova-card__quality').text().trim();
+
+            var date = '';
+            if (e && e.date) {
+                try {
+                    var lang = Lampa.Storage.get('language', 'ru');
+                    date = new Date(e.date + 'T00:00:00').toLocaleDateString(lang === 'uk' ? 'uk-UA' : lang === 'en' ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+                } catch (er) { date = e.date; }
+            }
+            var mins = e && e.run ? e.run : 0;
+            if (!mins) {
+                var tp = time.split(':').map(function (x) { return parseInt(x, 10) || 0; });
+                if (tp.length === 3) mins = tp[0] * 60 + tp[1];
+                else if (tp.length === 2) mins = tp[0];
+            }
+
+            el.find('.mobui-ep__se').text(season && num ? 'S' + season + '•E' + num : (num ? 'E' + num : '')).toggle(!!num);
+            el.find('.mobui-ep__time').text(time).toggle(!!time);
+            el.find('.mobui-ep__badges').html((quality ? badge(quality) : '') + (e && e.vote ? badge(parseFloat(e.vote).toFixed(1)) : ''));
+            el.find('.mobui-ep__date').html(metaLine([date, mins ? mins + t('o_min') : '']));
+            el.find('.mobui-ep__title').text(title);
+            var d = st.desc[key];
+            el.find('.mobui-ep__descr').text(d || '').toggle(!!d);
+        },
+
         descr: function (object, season) {
             var st = object.mobuiOnline;
             st.seasonsAsked = st.seasonsAsked || {};
@@ -3000,7 +3203,9 @@
             try {
                 Lampa.Api.sources.tmdb.get('tv/' + st.movie.id + '/season/' + season, {}, function (json) {
                     (json.episodes || []).forEach(function (e) {
-                        if (e.overview) st.desc[season + ':' + e.episode_number] = e.overview;
+                        var k = season + ':' + e.episode_number;
+                        if (e.overview) st.desc[k] = e.overview;
+                        st.epi[k] = { date: e.air_date || '', vote: e.vote_average || 0, run: e.runtime || 0 };
                     });
                     self.sync(object);
                 }, function () { });
@@ -4030,7 +4235,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, CardPress, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search];
+        var parts = [TapGuard, CardPress, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search, Online];
 
         parts.forEach(function (part) {
             try { part.init(); }
