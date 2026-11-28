@@ -204,6 +204,10 @@ body.mobui .head {
 
 .mobui-head__menu svg { width: 20px; height: 20px; }
 
+.mobui-head__titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mobui-head__sub { display: none; font: 600 12px/14px var(--mu-mono); color: var(--mu-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-head--sub .mobui-head__sub { display: block; }
+
 .mobui-head__title {
     font: 400 24px/32px var(--mu-sans);
     color: #fff;
@@ -1936,22 +1940,24 @@ body.mobui-onl .explorer__files-body .scroll__body {
 
 .mobui-online__logo.loaded { opacity: 1; }
 
-.mobui-online__badges { position: absolute; left: 16px; top: 16px; right: 64px; z-index: 3; display: flex; gap: 8px; overflow: hidden; }
+.mobui-online__badges { position: absolute; left: 16px; top: 16px; right: 16px; z-index: 3; display: flex; gap: 4px; overflow: hidden; }
 
-/* Закладка — сверху справа, как рейтинг в слайдере главной */
-.mobui-online__fav {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 5;
-    width: 36px;
-    height: 36px;
-    box-sizing: border-box;
-    border-radius: 50%;
-    border: 1px solid var(--mu-glass-border);
-    background: var(--mu-glass);
+/* Закладка — справа внизу обложки, в стеклянной «капсуле», как действия в слайдере */
+.mobui-online__favs {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
+}
+
+.mobui-online__fav {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1959,7 +1965,7 @@ body.mobui-onl .explorer__files-body .scroll__body {
     -webkit-tap-highlight-color: transparent;
 }
 
-.mobui-online__fav:active { background: rgba(255, 255, 255, 0.16); }
+.mobui-online__fav:active { background: rgba(255, 255, 255, 0.08); }
 .mobui-online__fav svg { width: 16px; height: 16px; }
 .mobui-online__fav.on path { fill: #fff; }
 .mobui-online--trailer .mobui-online__fav { display: none; }
@@ -1978,6 +1984,7 @@ body.mobui-onl .explorer__files-body .scroll__body {
 .mobui-online__watch { padding: 10px 16px; gap: 8px; }
 .mobui-online__watch svg { width: 10px; height: 16px; }
 
+.mobui-online__bottom .mobui-online__progress { display: none; }
 .mobui-online__progress {
     min-width: 0;
     font: 500 12px/14px var(--mu-mono);
@@ -2343,3 +2350,74 @@ body.mobui-onl .mobui-ep .online-prestige__viewed { display: none !important; }
 /* Прогресс серии — только если её начинали смотреть */
 body.mobui-onl .mobui-ep .online-prestige__timeline:not(.mobui-started) { display: none; }
 
+
+
+/* ---------- Серии: компактная карточка (макет «Online - Cover») ---------- */
+/* Лейблы мельче, чем на главной: вся информация серии помещается в высоту кадра */
+.mobui-ep .mobui-badge,
+.mobui-ep .mobui-rating {
+    padding: 3px 4px;
+    gap: 2px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
+    font: 500 10px/12px var(--mu-mono);
+    text-transform: uppercase;
+}
+
+.mobui-ep .mobui-rating svg { width: 10px; height: 10px; }
+.mobui-ep__tags .mobui-badge { font-weight: 700; }
+.mobui-ep__badges { gap: 4px; }
+.mobui-ep__date { font: 500 12px/14px var(--mu-sans); color: rgba(255, 255, 255, 0.48); }
+.mobui-ep__top { margin-bottom: 0; }
+
+.mobui-ep__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.mobui-ep__title { font: 500 14px/16px var(--mu-sans); color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mobui-ep__descr { font: 400 12px/16px var(--mu-sans); color: rgba(255, 255, 255, 0.64); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.mobui-ep__seen { display: none; flex-shrink: 0; align-items: center; gap: 8px; font: 700 10px/12px var(--mu-mono); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; }
+.mobui-ep__seen svg { width: 16px; height: 16px; }
+.mobui-ep--seen .mobui-ep__seen { display: flex; }
+
+.mobui-ep__bar { height: 2px; background: rgba(255, 255, 255, 0.24); }
+
+/* Список: кадр 110×110 слева вплотную, карточка — тёмное стекло */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep {
+    align-items: center !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 0 12px 0 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(41, 41, 41, 0.32) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active { background: rgba(255, 255, 255, 0.08) !important; }
+
+/* Досмотренная — без подложки, кадр приглушён */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-ep--seen { border-color: transparent !important; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mobui-ep--seen .online-prestige__img > img { opacity: 0.5 !important; }
+
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img { width: 110px !important; height: 110px !important; border-radius: 7px 0 0 7px; }
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 7px 0 0 7px; }
+body.mobui-onl .mobui-ep--list .mobui-ep--seen .online-prestige__img,
+body.mobui-onl .mobui-ep--list .mobui-ep--seen .online-prestige__img > img { border-radius: 8px; }
+
+.mobui-ep--list .mobui-ep__tags { inset: 8px; }
+.mobui-ep--list .mobui-ep__tags .mobui-badge { padding: 3px 4px; border-radius: 6px; font-size: 10px; line-height: 12px; }
+.mobui-ep--list .mobui-ep__info { gap: 8px; padding: 0; justify-content: center; }
+.mobui-ep--list .mobui-ep__state { margin-top: 0; }
+.mobui-ep--list .mobui-ep__left { display: none; }
+
+/* В списке справа сверху только дата — длительность уже на кадре */
+.mobui-ep--list .mobui-ep__date .mobui-sep,
+.mobui-ep--list .mobui-ep__date .mobui-sep + span { display: none; }
+
+/* Обложка по макету: 220 в высоту, скругление 16, поля как у остального контента */
+.mobui-online__cover { margin: 0; }
+.mobui-online__poster,
+.mobui-online__poster::before,
+.mobui-online__poster::after { border-radius: 16px; }
+.mobui-online__poster { height: 220px; }
