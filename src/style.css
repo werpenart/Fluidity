@@ -2005,7 +2005,7 @@ body.mobui-onl .explorer__files-body .scroll__body {
 
 /* Вариант с трейлером: видео во всю ширину, под ним «Смотреть» и закладка */
 .mobui-online--trailer .mobui-online__poster { display: none; }
-.mobui-online--trailer .mobui-online__cover { margin: calc(-1 * var(--mu-head) - var(--mu-safe-top)) -16px 0; }
+.mobui-online--trailer .mobui-online__cover { margin: 0 -16px; }
 
 .mobui-online__trailer {
     position: relative;
@@ -2737,3 +2737,19 @@ body.mobui-onl .explorer__files-body { position: relative; }
 /* Пока видео идёт и управление спрятано — ничего поверх, только картинка */
 .mobui-online__trailer.playing:not(.ui) .mobui-tr__ui { opacity: 0; pointer-events: none; }
 .mobui-online__trailer.playing:not(.ui) .mobui-tr__sound { pointer-events: none; }
+
+/* ---------- Трейлер: компактное управление ---------- */
+/* Шкала — всегда по нижнему краю; строка управления — по тапу и на паузе */
+.mobui-tr__line { z-index: 6; height: 2px; }
+.mobui-online__trailer:not(.playing) .mobui-tr__line { opacity: 0; }
+
+.mobui-tr__ui { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.56) 100%) !important; }
+.mobui-online__trailer.paused .mobui-tr__ui { opacity: 1; pointer-events: auto; }
+
+.mobui-tr__bar { left: 4px; right: 4px; bottom: 6px; gap: 0; }
+.mobui-tr__bar .mobui-tr__btn { width: 40px; height: 40px; }
+.mobui-tr__bar .mobui-tr__btn svg { width: 18px; height: 18px; }
+.mobui-tr__bar .mobui-tr__i-play svg { width: 12px; height: 16px; margin-left: 2px; }
+.mobui-tr__bar .mobui-tr__i-pause svg { width: 18px; height: 18px; }
+.mobui-tr__toggle { position: static !important; margin: 0 !important; }
+.mobui-tr__time { flex: 1; padding-left: 2px; }

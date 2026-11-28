@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.82';
+    var VERSION = '0.1.83';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3104,14 +3104,13 @@
                         '<div class="mobui-online__yt"></div>' +
                         '<img class="mobui-online__poster-img" alt="">' +
                         '<div class="mobui-tr__ui">' +
-                            '<div class="mobui-tr__btn mobui-tr__toggle"><i class="mobui-tr__i-play">' + icon('play') + '</i><i class="mobui-tr__i-pause">' + icon('pause') + '</i></div>' +
                             '<div class="mobui-tr__bar">' +
+                                '<div class="mobui-tr__btn mobui-tr__toggle"><i class="mobui-tr__i-play">' + icon('play') + '</i><i class="mobui-tr__i-pause">' + icon('pause') + '</i></div>' +
                                 '<div class="mobui-tr__time"></div>' +
                                 '<div class="mobui-tr__btn mobui-tr__sound">' + icon('volume-x') + icon('volume-2') + '</div>' +
-                                '<div class="mobui-tr__btn mobui-tr__full">' + icon('maximize') + '</div>' +
                             '</div>' +
-                            '<div class="mobui-tr__line"><div></div></div>' +
                         '</div>' +
+                        '<div class="mobui-tr__line"><div></div></div>' +
                     '</div>');
                     var thumb = box.find('img');
                     thumb.on('load', function () {
@@ -3167,9 +3166,9 @@
                             started = true;
                             playing = true;
                             box.removeClass('idle');
-                            // название и логотип YouTube в начале ролика гаснут сами — пока под кадром
-                            setTimeout(function () { box.addClass('playing'); }, 3000);
                         }
+                        // название ролика и канал YouTube в начале гаснут сами — до этого видео под кадром
+                        if (started && !box.hasClass('playing') && info.currentTime >= 5) box.addClass('playing');
                         if (typeof st0 === 'number') {
                             if (st0 === 0) { send('seekTo', [0, true]); send('playVideo'); }
                             else if (Date.now() - acted > 1200 && (st0 === 1 || st0 === 2)) setPlaying(st0 === 1);
@@ -3192,25 +3191,6 @@
                         send(muted ? 'mute' : 'unMute');
                         box.toggleClass('sound', !muted);
                         ui(true);
-                    });
-                    // На весь экран — в плеере Lampa, как «Трейлеры» на странице фильма. Lampa
-                    // включает YouTube-режим только на странице фильма, поэтому на время
-                    // запуска отвечаем ей, что мы там
-                    onTap(box.find('.mobui-tr__full'), function () {
-                        send('pauseVideo');
-                        setPlaying(false);
-                        var real = Lampa.Activity.active;
-                        Lampa.Activity.active = function () {
-                            var a = real.apply(this, arguments);
-                            if (!a) return a;
-                            var f = Object.create(a);
-                            f.component = 'full';
-                            return f;
-                        };
-                        try {
-                            Lampa.Player.play({ title: m.title || m.name || '', url: 'https://www.youtube.com/watch?v=' + key, youtube: true });
-                        } catch (e) { }
-                        Lampa.Activity.active = real;
                     });
                     onTap(box, function () {
                         if (!started) { acted = Date.now(); send('playVideo'); return; }
