@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.90';
+    var VERSION = '0.1.91';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3339,7 +3339,9 @@
                     var away = false;
                     var vis = setInterval(function () {
                         if (!document.body.contains(box[0])) { clearInterval(vis); window.removeEventListener('message', onMsg); send('pauseVideo'); return; }
-                        var shown = !!box[0].offsetParent;
+                        // Lampa не прячет страницы из истории, а кладёт новую поверх: смотрим на активную
+                        var act = box.closest('.activity');
+                        var shown = !!box[0].offsetParent && (!act.length || act.hasClass('activity--active'));
                         if (!shown && playing && !away) { away = true; send('pauseVideo'); }
                         else if (shown && away) {
                             away = false;
