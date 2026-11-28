@@ -2753,3 +2753,10 @@ body.mobui-onl .explorer__files-body { position: relative; }
 .mobui-tr__bar .mobui-tr__i-pause svg { width: 18px; height: 18px; }
 .mobui-tr__toggle { position: static !important; margin: 0 !important; }
 .mobui-tr__time { flex: 1; padding-left: 2px; }
+
+/* У фильма нет бейджа S•E — время и шкала всё равно внизу кадра */
+.mobui-ep__tbot { margin-top: auto; }
+
+/* Пауза: YouTube показывает поверх видео свои название, «More videos» и логотип —
+   отключить нельзя, поэтому на паузе видео закрыто кадром-обложкой */
+.mobui-online__trailer.paused .mobui-online__poster-img { opacity: 1 !important; transition: none; }

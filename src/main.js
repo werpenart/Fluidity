@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.84';
+    var VERSION = '0.1.85';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3125,6 +3125,22 @@
                     frame.attr('src', 'https://www.youtube.com/embed/' + key + '?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin);
                     box.find('.mobui-online__yt').append(frame);
                     head.find('.mobui-online__cover').prepend(box);
+                    // верх трейлера — вплотную к низу шапки, сколько бы ни было отступа у списка
+                    var dock = function () {
+                        var hd = document.querySelector('.mobui-head');
+                        var cover = head.find('.mobui-online__cover')[0];
+                        if (!hd || !cover || !cover.offsetParent) return;
+                        cover.style.marginTop = '0px';
+                        var gap = cover.getBoundingClientRect().top - hd.getBoundingClientRect().bottom;
+                        var sc = head.closest('.scroll__content')[0];
+                        if (sc && sc.scrollTop > 0) return;
+                        var list = head.closest('.scroll__body')[0];
+                        var moved = list ? new DOMMatrix(getComputedStyle(list).transform).m42 : 0;
+                        if (gap > 0 && Math.abs(moved) < 1) cover.style.marginTop = -gap + 'px';
+                    };
+                    st.dock = dock;
+                    setTimeout(dock, 0);
+                    window.addEventListener('resize', dock);
 
                     var send = function (func, args) {
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) { }
@@ -3162,18 +3178,12 @@
                             box.find('.mobui-tr__time').text(clock(info.currentTime) + ' / ' + clock(dur));
                             box.find('.mobui-tr__line > div').css('width', Math.min(100, info.currentTime / dur * 100) + '%');
                         }
+                        // обложка уходит, как только видео пошло
                         if (!started && (st0 === 1 || (info.currentTime && info.currentTime > 0.2))) {
                             started = true;
                             playing = true;
-                            box.removeClass('idle');
+                            box.removeClass('idle').addClass('playing');
                         }
-                        // YouTube в начале показывает название и канал, отключить нельзя. Пока они видны,
-                        // ролик тихо играет под обложкой; когда погасли — перематываем в начало и показываем
-                        if (started && !rewound && info.currentTime >= 4) {
-                            rewound = true;
-                            send('seekTo', [0, true]);
-                        }
-                        if (rewound && !box.hasClass('playing') && typeof info.currentTime === 'number' && info.currentTime < 1.5) box.addClass('playing');
                         if (typeof st0 === 'number') {
                             if (st0 === 0) { send('seekTo', [0, true]); send('playVideo'); }
                             else if (Date.now() - acted > 1200 && (st0 === 1 || st0 === 2)) setPlaying(st0 === 1);
@@ -3567,6 +3577,7 @@
             }
             st.wait = false;
             if (st.skel) st.skel.remove();
+            if (st.dock) setTimeout(st.dock, 0);
             body.removeClass('mobui-onl-wait').addClass('mobui-onl-in');
             setTimeout(function () { body.removeClass('mobui-onl-in'); }, 400);
         },
