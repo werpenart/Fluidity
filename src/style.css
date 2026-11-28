@@ -2431,21 +2431,80 @@ body.mobui-onl .mobui-ep--list .mobui-ep--seen .online-prestige__img > img { bor
 .mobui-online__row--pick .mobui-online__season { flex: 0 0 140px; }
 .mobui-online__row--pick .mobui-online__voice { flex: 1 1 auto; }
 
-/* Серии без подложки: стекло появляется только при нажатии */
-body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep {
+/* Серии без подложки ни в каком состоянии: отклик — на кадре, как у карточек на главной */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep,
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active,
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-press {
     border-color: transparent !important;
     background: none !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
 
-body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active,
-body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-press {
-    border-color: rgba(255, 255, 255, 0.08) !important;
-    background: rgba(41, 41, 41, 0.32) !important;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-}
-
 body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img,
 body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 8px; }
+
+/* Долгое нажатие: кадр чуть больше и с тенью — сейчас откроется меню действий */
+body.mobui-onl .mobui-ep .online-prestige__img {
+    overflow: visible !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.mobui-onl .mobui-ep .online-prestige__img > img { position: relative; z-index: 0; }
+body.mobui-onl .mobui-ep.mobui-press .online-prestige__img {
+    transform: scale(1.04);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48);
+    z-index: 2;
+}
+
+body.mobui-onl .online-prestige.mobui-ep { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* ---------- Сетка (макет «Online - Cover (Grid)») ---------- */
+.mobui-ep__tbot { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; align-self: stretch; }
+.mobui-ep__ibar { display: none; }
+
+.mobui-ep--grid .mobui-ep__tags { inset: 16px 16px 16px; }
+.mobui-ep--grid .mobui-ep--started .mobui-ep__tags { bottom: 8px; }
+
+.mobui-ep--grid .mobui-ep__ibar {
+    align-self: stretch;
+    height: 6px;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.24);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+}
+
+.mobui-ep--grid .mobui-ep__ibar > div { height: 100%; margin: -1px 0 0 -1px; background: #fff; border-radius: 4px; }
+.mobui-ep--grid .mobui-ep__state { display: none; }
+
+body.mobui-onl .mobui-ep--grid .online-prestige.mobui-ep { gap: 16px !important; }
+body.mobui-onl .mobui-ep--grid .mobui-ep .online-prestige__img { height: 208px !important; aspect-ratio: auto; border-radius: 16px; }
+body.mobui-onl .mobui-ep--grid .mobui-ep .online-prestige__img > img { border-radius: 16px; }
+.mobui-ep--grid .mobui-ep--seen .online-prestige__img { opacity: 0.5; }
+.mobui-ep--grid .mobui-ep--seen .online-prestige__img > img { opacity: 1 !important; }
+
+/* Лейблы в сетке крупнее, чем в списке */
+.mobui-ep--grid .mobui-ep .mobui-badge,
+.mobui-ep--grid .mobui-ep .mobui-rating {
+    padding: 4px 6px;
+    gap: 4px;
+    border-radius: 8px;
+    font: 500 12px/14px var(--mu-mono);
+}
+
+.mobui-ep--grid .mobui-ep .mobui-rating svg { width: 12px; height: 12px; }
+.mobui-ep--grid .mobui-ep__tags .mobui-badge { font-weight: 500; }
+.mobui-ep--grid .mobui-ep__badges { gap: 8px; }
+.mobui-ep--grid .mobui-ep__info { gap: 16px; }
+.mobui-ep--grid .mobui-ep__date { font: 500 12px/16px var(--mu-sans); }
+.mobui-ep--grid .mobui-ep__date .mobui-sep,
+.mobui-ep--grid .mobui-ep__date .mobui-sep + span { display: none; }
+.mobui-ep--grid .mobui-ep__head + .mobui-ep__descr { margin-top: -8px; }
+.mobui-ep--grid .mobui-ep__title { font: 500 16px/20px var(--mu-sans); }
+.mobui-ep--grid .mobui-ep__head { align-items: center; }
+.mobui-ep--grid .mobui-ep__descr { font: 400 14px/20px var(--mu-sans); -webkit-line-clamp: 3; }

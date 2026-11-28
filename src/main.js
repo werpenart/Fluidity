@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.71';
+    var VERSION = '0.1.72';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3203,7 +3203,7 @@
             if (!el.hasClass('mobui-ep')) {
                 el.addClass('mobui-ep');
                 var img = el.find('.online-prestige__img');
-                img.append('<div class="mobui-ep__tags"><span class="mobui-badge mobui-ep__se"></span><span class="mobui-badge mobui-ep__time"></span></div>');
+                img.append('<div class="mobui-ep__tags"><span class="mobui-badge mobui-ep__se"></span><div class="mobui-ep__tbot"><span class="mobui-badge mobui-ep__time"></span><div class="mobui-ep__ibar"><div></div></div></div></div>');
                 el.find('.online-prestige__timeline').appendTo(img);
                 $('<div class="mobui-ep__info">' +
                     '<div class="mobui-ep__top"><div class="mobui-ep__badges"></div><div class="mobui-ep__date"></div></div>' +
@@ -3260,7 +3260,10 @@
                 state.html('<div class="mobui-ep__bar"><div style="width:' + Math.min(100, pct) + '%"></div></div>' +
                     (left ? '<span class="mobui-ep__left">' + esc(t('o_left').replace('{n}', fmtDur(left))) + '</span>' : ''));
             } else state.empty();
-            el.toggleClass('mobui-ep--seen', seen);
+            // В сетке та же шкала — на кадре, под временем
+            var started = !seen && pct > 0;
+            el.find('.mobui-ep__ibar').toggle(started).children().css('width', Math.min(100, pct) + '%');
+            el.toggleClass('mobui-ep--seen', seen).toggleClass('mobui-ep--started', started);
         },
 
         descr: function (object, season) {
