@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.75';
+    var VERSION = '0.1.76';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2397,22 +2397,16 @@
 
                 folder.data('mobui', true);
 
-                if (SETTINGS_CORE.indexOf(comp) < 0 && comp !== 'mobui') plugins.push(folder);
+                if (SETTINGS_CORE.indexOf(comp) < 0) plugins.push(folder);
             });
 
             parent.find('.mobui-settings-divider').remove();
 
+            // Плагины — после разделителя, «Fluidity» среди них первым
+            plugins.sort(function (a, b) { return (b.attr('data-component') === 'mobui') - (a.attr('data-component') === 'mobui'); });
             if (plugins.length) {
                 parent.append('<div class="mobui-divider mobui-settings-divider"></div>');
                 plugins.forEach(function (f) { parent.append(f); });
-            }
-
-            // «Fluidity» — последним в основном блоке
-            var own = parent.find('[data-component="mobui"]');
-            if (own.length) {
-                var divider = parent.find('.mobui-settings-divider');
-                if (divider.length) divider.before(own);
-                else parent.append(own);
             }
         }
     };
