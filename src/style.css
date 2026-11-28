@@ -484,20 +484,22 @@ body.mobui .mobui-line--wide .card__img { opacity: 0; }
 
 
 
-.mobui-line--wide .mobui-has-progress .mobui-card__rating { bottom: 22px; }
+.mobui-has-progress .mobui-card__rating { bottom: 22px; }
 
 /* Глазик и прогресс на обложке справа, по центру строки рейтинга (макет Home) */
 .mobui-wide-watch {
     position: absolute;
     right: 12px;
-    bottom: 25px;
+    bottom: 11px;
     z-index: 3;
     display: flex;
     align-items: center;
     gap: 4px;
 }
 
-.mobui-wide-watch--series { bottom: 11px; gap: 8px; }
+/* Глазик всегда на одной линии с рейтингом: над шкалой — когда она есть */
+.mobui-has-progress .mobui-wide-watch { bottom: 25px; }
+.mobui-wide-watch--series { gap: 8px; }
 .mobui-wide-watch svg { width: 16px; height: 16px; }
 
 .mobui-wide-watch__text {
@@ -2596,3 +2598,31 @@ body.mobui-onl .explorer__files-body { position: relative; }
 .mobui-online__play path { fill: #fff; }
 
 @keyframes mobui-flash { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+
+/* iOS не обрезает iframe по overflow: hidden у родителя — режем ещё и маской/clip-path,
+   иначе вытянутый плеер вылезал под шапку */
+.mobui-online__trailer {
+    isolation: isolate;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-clip-path: inset(0);
+    clip-path: inset(0);
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+/* Пауза: кадр приглушён, по центру крупная кнопка — сразу видно, что видео стоит */
+.mobui-online__trailer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.48);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+
+.mobui-online__trailer.paused::after { opacity: 1; }
+.mobui-online__trailer .mobui-online__play { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.mobui-online__trailer .mobui-online__ico-pause svg { width: 20px; height: 20px; }
+.mobui-online__trailer .mobui-online__ico-play svg { width: 14px; height: 20px; margin-left: 4px; }
