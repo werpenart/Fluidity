@@ -2145,6 +2145,9 @@ body.mobui-onl .explorer__files-body .scroll__body {
 
 .mobui-online__people::-webkit-scrollbar { display: none; }
 .mobui-online--open .mobui-online__people:not(:empty) { display: flex; }
+.mobui-online__facts, .mobui-online__crew { display: none; }
+.mobui-online--open .mobui-online__facts:not(:empty) { display: flex; gap: 8px; }
+.mobui-online--open .mobui-online__crew:not(:empty) { display: flex; }
 
 .mobui-person--sm { flex: none; gap: 12px; max-width: 240px; }
 .mobui-person--sm .mobui-person__photo { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font: 500 16px/20px var(--mu-sans); color: var(--mu-text-2); }
@@ -2796,3 +2799,34 @@ body.mobui-onl .explorer__files-body { position: relative; }
 
 .mobui-online__trailer.resuming .mobui-online__poster-img { opacity: 1 !important; transition: none; }
 .mobui-online__trailer.resuming::before { display: block !important; }
+
+/* «Подробнее»: бюджет и сборы, режиссёр отдельно, актёры строкой ниже */
+.mobui-online__people,
+.mobui-online__crew { flex-direction: column; gap: 8px; overflow: visible; margin: 0; padding: 0; }
+.mobui-online__label { font: 500 12px/14px var(--mu-mono); color: var(--mu-text-3); }
+.mobui-online__strip {
+    display: flex;
+    gap: 8px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.mobui-online__strip::-webkit-scrollbar { display: none; }
+
+.mobui-online__fact {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+}
+
+.mobui-online__fact small { font: 500 12px/14px var(--mu-mono); color: var(--mu-text-3); }
+.mobui-online__fact b { font: 500 16px/20px var(--mu-sans); color: #fff; }
