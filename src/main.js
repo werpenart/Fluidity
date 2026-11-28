@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.96';
+    var VERSION = '0.1.97';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2995,7 +2995,7 @@
                 );
                 var relTitle = t(tv ? 'o_related_tv' : 'o_related');
                 rel.find('.items-line__title').text(relTitle);
-                rel.find('.items-line__more').text(t('more'));
+                rel.find('.items-line__more').text(t('more')).toggle(!!path);
                 onTap(rel.find('.items-line__more'), function () {
                     Lampa.Activity.push({ url: path, title: relTitle + ' — ' + (m.title || m.name || ''), component: 'category_full', source: 'tmdb', page: 1 });
                 });
@@ -3019,13 +3019,48 @@
                 self.sync(object);
             };
             var rec = (st.details && st.details.recommendations && st.details.recommendations.results) || [];
-            if (rec.length >= 4) return draw(rec, method + '/recommendations');
-            try {
-                Lampa.Api.sources.tmdb.get(method + '/similar', {}, function (json) {
-                    var sim = (json && json.results) || [];
-                    draw(sim.length > rec.length ? sim : rec, method + (sim.length > rec.length ? '/similar' : '/recommendations'));
-                }, function () { draw(rec, method + '/recommendations'); });
-            } catch (e) { draw(rec, method + '/recommendations'); }
+            var tmdbSimilar = function () {
+                try {
+                    Lampa.Api.sources.tmdb.get(method + '/similar', {}, function (json) {
+                        var sim = (json && json.results) || [];
+                        draw(sim.length > rec.length ? sim : rec, method + (sim.length > rec.length ? '/similar' : '/recommendations'));
+                    }, function () { draw(rec, method + '/recommendations'); });
+                } catch (e) { draw(rec, method + '/recommendations'); }
+            };
+            var fallback = function () {
+                if (rec.length >= 4) return draw(rec, method + '/recommendations');
+                tmdbSimilar();
+            };
+            // Сначала Trakt: подборки у него точнее. Карточки — из TMDB по tmdb id (язык, постер, жанры)
+            var kind = tv ? 'shows' : 'movies';
+            var hdr = { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': Ratings.TRAKT };
+            var traktRelated = function (id) {
+                $.ajax({ url: 'https://api.trakt.tv/' + kind + '/' + encodeURIComponent(id) + '/related?limit=20', headers: hdr, dataType: 'json', timeout: 10000 })
+                    .done(function (list) {
+                        var ids = (list || []).map(function (x) { return x && x.ids && x.ids.tmdb; }).filter(Boolean);
+                        if (ids.length < 4) return fallback();
+                        var got = {}, left = ids.length;
+                        ids.forEach(function (tid) {
+                            var one = function () { if (--left === 0) {
+                                var items = ids.map(function (k) { return got[k]; }).filter(Boolean);
+                                if (items.length < 4) fallback(); else draw(items, '');
+                            } };
+                            try {
+                                Lampa.Api.sources.tmdb.get((tv ? 'tv/' : 'movie/') + tid, {}, function (j) { if (j && j.id) got[tid] = j; one(); }, one);
+                            } catch (e) { one(); }
+                        });
+                    })
+                    .fail(fallback);
+            };
+            var imdb = st.details && st.details.external_ids && st.details.external_ids.imdb_id;
+            if (imdb) return traktRelated(imdb);
+            $.ajax({ url: 'https://api.trakt.tv/search/tmdb/' + m.id + '?type=' + (tv ? 'show' : 'movie'), headers: hdr, dataType: 'json', timeout: 10000 })
+                .done(function (r) {
+                    var it = r && r[0] && r[0][tv ? 'show' : 'movie'];
+                    if (it && it.ids && it.ids.slug) traktRelated(it.ids.slug); else fallback();
+                })
+                .fail(fallback);
+            return;
         },
 
         // Язык трейлера из настроек: «как в интерфейсе» или конкретный; запасной — английский
