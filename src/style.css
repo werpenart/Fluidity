@@ -2684,3 +2684,56 @@ body.mobui-onl .explorer__files-body { position: relative; }
 .mobui-online__trailer.playing:not(.ui) .mobui-tr__sound { pointer-events: auto; }
 
 .mobui-online__trailer::after { display: none !important; }
+
+/* ---------- Трейлер: управление как у YouTube на телефоне ---------- */
+.mobui-tr__ui { background: rgba(0, 0, 0, 0.36); }
+
+/* Пауза / play — крупный значок без подложки */
+.mobui-tr__toggle {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.48));
+}
+
+.mobui-tr__toggle:active { background: rgba(255, 255, 255, 0.12); }
+.mobui-tr__i-play svg { width: 26px; height: 34px; margin-left: 6px; }
+.mobui-tr__i-pause svg { width: 36px; height: 36px; }
+
+/* Низ: время слева, звук и «на весь экран» справа, тонкая шкала по краю */
+.mobui-tr__bar {
+    position: absolute;
+    left: 12px;
+    right: 4px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mobui-tr__time { flex: 1; font: 500 12px/14px var(--mu-sans); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.mobui-tr__bar .mobui-tr__btn {
+    position: static;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+}
+
+.mobui-tr__bar .mobui-tr__btn svg { width: 20px; height: 20px; }
+.mobui-tr__full path { fill: none; }
+
+.mobui-tr__line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.24); }
+.mobui-tr__line > div { height: 100%; width: 0; background: #fff; }
+
+/* Пока видео идёт и управление спрятано — ничего поверх, только картинка */
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__ui { opacity: 0; pointer-events: none; }
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__sound { pointer-events: none; }

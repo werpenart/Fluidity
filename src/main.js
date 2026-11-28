@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.81';
+    var VERSION = '0.1.82';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3105,7 +3105,12 @@
                         '<img class="mobui-online__poster-img" alt="">' +
                         '<div class="mobui-tr__ui">' +
                             '<div class="mobui-tr__btn mobui-tr__toggle"><i class="mobui-tr__i-play">' + icon('play') + '</i><i class="mobui-tr__i-pause">' + icon('pause') + '</i></div>' +
-                            '<div class="mobui-tr__btn mobui-tr__sound">' + icon('volume-x') + icon('volume-2') + '</div>' +
+                            '<div class="mobui-tr__bar">' +
+                                '<div class="mobui-tr__time"></div>' +
+                                '<div class="mobui-tr__btn mobui-tr__sound">' + icon('volume-x') + icon('volume-2') + '</div>' +
+                                '<div class="mobui-tr__btn mobui-tr__full">' + icon('maximize') + '</div>' +
+                            '</div>' +
+                            '<div class="mobui-tr__line"><div></div></div>' +
                         '</div>' +
                     '</div>');
                     var thumb = box.find('img');
@@ -3132,8 +3137,14 @@
                     var ui = function (on) {
                         clearTimeout(hideTimer);
                         box.toggleClass('ui', !!on);
-                        if (on && playing) hideTimer = setTimeout(function () { box.removeClass('ui'); }, 2500);
+                        if (on && playing) hideTimer = setTimeout(function () { box.removeClass('ui'); }, 3000);
                     };
+                    var clock = function (sec) {
+                        sec = Math.max(0, Math.floor(sec || 0));
+                        var h = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+                        return (h ? h + ':' + pad2(mm) : mm) + ':' + pad2(ss);
+                    };
+                    var dur = 0;
                     var setPlaying = function (v) {
                         playing = v;
                         box.toggleClass('paused', !v);
@@ -3147,6 +3158,11 @@
                         var info = d && d.info;
                         if (!info) return;
                         var st0 = info.playerState;
+                        if (info.duration) dur = info.duration;
+                        if (typeof info.currentTime === 'number' && dur) {
+                            box.find('.mobui-tr__time').text(clock(info.currentTime) + ' / ' + clock(dur));
+                            box.find('.mobui-tr__line > div').css('width', Math.min(100, info.currentTime / dur * 100) + '%');
+                        }
                         if (!started && (st0 === 1 || (info.currentTime && info.currentTime > 0.2))) {
                             started = true;
                             playing = true;
@@ -3176,6 +3192,25 @@
                         send(muted ? 'mute' : 'unMute');
                         box.toggleClass('sound', !muted);
                         ui(true);
+                    });
+                    // На весь экран — в плеере Lampa, как «Трейлеры» на странице фильма. Lampa
+                    // включает YouTube-режим только на странице фильма, поэтому на время
+                    // запуска отвечаем ей, что мы там
+                    onTap(box.find('.mobui-tr__full'), function () {
+                        send('pauseVideo');
+                        setPlaying(false);
+                        var real = Lampa.Activity.active;
+                        Lampa.Activity.active = function () {
+                            var a = real.apply(this, arguments);
+                            if (!a) return a;
+                            var f = Object.create(a);
+                            f.component = 'full';
+                            return f;
+                        };
+                        try {
+                            Lampa.Player.play({ title: m.title || m.name || '', url: 'https://www.youtube.com/watch?v=' + key, youtube: true });
+                        } catch (e) { }
+                        Lampa.Activity.active = real;
                     });
                     onTap(box, function () {
                         if (!started) { acted = Date.now(); send('playVideo'); return; }
