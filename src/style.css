@@ -2626,3 +2626,61 @@ body.mobui-onl .explorer__files-body { position: relative; }
 .mobui-online__trailer .mobui-online__play { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 .mobui-online__trailer .mobui-online__ico-pause svg { width: 20px; height: 20px; }
 .mobui-online__trailer .mobui-online__ico-play svg { width: 14px; height: 20px; margin-left: 4px; }
+
+/* Список: шкала на кадре — только в сетке; в списке она пустая и подпирала время вверх */
+.mobui-ep--list .mobui-ep__ibar { display: none !important; }
+.mobui-ep--list .mobui-ep__tbot { gap: 0; }
+.mobui-ep--list .mobui-ep__badges { gap: 8px; }
+
+/* ---------- Трейлер: плеер ровно 16:9, управление отдельным слоем ---------- */
+.mobui-online__yt { top: 0 !important; height: 100% !important; -webkit-transform: none !important; transform: none !important; }
+
+.mobui-tr__ui {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.mobui-online__trailer.ui .mobui-tr__ui { opacity: 1; pointer-events: auto; }
+
+.mobui-tr__btn {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(41, 41, 41, 0.48);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobui-tr__btn:active { background: rgba(255, 255, 255, 0.16); }
+.mobui-tr__toggle { left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.mobui-tr__sound { right: 12px; bottom: 12px; width: 36px; height: 36px; }
+.mobui-tr__btn svg { width: 16px; height: 16px; }
+.mobui-tr__btn path { fill: #fff; }
+.mobui-tr__sound path { fill: none; }
+
+.mobui-tr__toggle i { display: none; }
+.mobui-online__trailer.paused .mobui-tr__i-play,
+.mobui-online__trailer:not(.paused) .mobui-tr__i-pause { display: flex; }
+.mobui-tr__i-play svg { width: 14px; height: 20px; margin-left: 4px; }
+.mobui-tr__i-pause svg { width: 20px; height: 20px; }
+
+.mobui-tr__sound svg + svg,
+.mobui-online__trailer.sound .mobui-tr__sound svg:first-child { display: none; }
+.mobui-online__trailer.sound .mobui-tr__sound svg + svg { display: block; }
+
+/* Динамик виден всегда, пока видео идёт: звук — главное, что захочется включить */
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__ui { opacity: 1; background: none; pointer-events: none; }
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__toggle { display: none; }
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__sound { pointer-events: auto; }
+
+.mobui-online__trailer::after { display: none !important; }

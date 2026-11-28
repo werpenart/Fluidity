@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.80';
+    var VERSION = '0.1.81';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3100,7 +3100,14 @@
                     // Кадр-обложка лежит сверху, пока видео реально не пошло
                     var key = st.trailer;
                     var origin = encodeURIComponent(location.origin);
-                    var box = $('<div class="mobui-online__trailer"><div class="mobui-online__yt"></div><img class="mobui-online__poster-img" alt=""><div class="mobui-online__play"><i class="mobui-online__ico-play">' + icon('play') + '</i><i class="mobui-online__ico-pause">' + icon('pause') + '</i></div><div class="mobui-online__sound">' + icon('volume-x') + icon('volume-2') + '</div></div>');
+                    var box = $('<div class="mobui-online__trailer">' +
+                        '<div class="mobui-online__yt"></div>' +
+                        '<img class="mobui-online__poster-img" alt="">' +
+                        '<div class="mobui-tr__ui">' +
+                            '<div class="mobui-tr__btn mobui-tr__toggle"><i class="mobui-tr__i-play">' + icon('play') + '</i><i class="mobui-tr__i-pause">' + icon('pause') + '</i></div>' +
+                            '<div class="mobui-tr__btn mobui-tr__sound">' + icon('volume-x') + icon('volume-2') + '</div>' +
+                        '</div>' +
+                    '</div>');
                     var thumb = box.find('img');
                     thumb.on('load', function () {
                         // у некоторых роликов нет maxres — YouTube отдаёт заглушку 120×90
@@ -3108,7 +3115,8 @@
                     }).on('error', function () { if (/maxres/.test(this.src)) this.src = 'https://i.ytimg.com/vi/' + key + '/hqdefault.jpg'; });
                     thumb.attr('src', 'https://i.ytimg.com/vi/' + key + '/maxresdefault.jpg');
 
-                    // В Lampa стоит <meta name="referrer" content="never">, а без referrer YouTube отвечает ошибкой 153
+                    // Плеер ровно по блоку 16:9. В Lampa стоит <meta name="referrer" content="never">,
+                    // а без referrer YouTube отвечает ошибкой 153 — referrerpolicy на самом iframe
                     var frame = $('<iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" frameborder="0"></iframe>');
                     frame.attr('src', 'https://www.youtube.com/embed/' + key + '?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin);
                     box.find('.mobui-online__yt').append(frame);
@@ -3117,31 +3125,38 @@
                     var send = function (func, args) {
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) { }
                     };
-                    var acted = 0;
-                    var muted = true;
-                    var shown = false;
-                    var playing = false;
-                    var flash;
-                    var show = function () {
-                        if (shown) return;
-                        shown = true;
-                        box.removeClass('idle').addClass('playing');
+                    var muted = true, started = false, playing = false, acted = 0, hideTimer;
+
+                    // Слой управления: показывается по тапу, сам прячется через 2,5 с, пока видео идёт;
+                    // на паузе остаётся
+                    var ui = function (on) {
+                        clearTimeout(hideTimer);
+                        box.toggleClass('ui', !!on);
+                        if (on && playing) hideTimer = setTimeout(function () { box.removeClass('ui'); }, 2500);
                     };
-                    // Состояние плеера приходит сообщениями: 1 — играет
+                    var setPlaying = function (v) {
+                        playing = v;
+                        box.toggleClass('paused', !v);
+                        if (!v) ui(true);
+                    };
+
                     var onMsg = function (e) {
                         if (!/youtube/.test(e.origin || '')) return;
                         var d;
                         try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
                         var info = d && d.info;
-                        if (info && (info.playerState === 1 || (info.currentTime && info.currentTime > 0.2))) show();
-                        if (info && typeof info.playerState === 'number') {
-                            // ролик кончился — сначала, без списка «назад/вперёд» YouTube
-                            if (info.playerState === 0) { send('seekTo', [0, true]); send('playVideo'); }
-                            // сразу после тапа верим своему состоянию, а не запоздалым сообщениям плеера
-                            if (Date.now() - acted > 1200) {
-                                playing = info.playerState === 1 || info.playerState === 3;
-                                box.toggleClass('paused', info.playerState === 2);
-                            }
+                        if (!info) return;
+                        var st0 = info.playerState;
+                        if (!started && (st0 === 1 || (info.currentTime && info.currentTime > 0.2))) {
+                            started = true;
+                            playing = true;
+                            box.removeClass('idle');
+                            // название и логотип YouTube в начале ролика гаснут сами — пока под кадром
+                            setTimeout(function () { box.addClass('playing'); }, 3000);
+                        }
+                        if (typeof st0 === 'number') {
+                            if (st0 === 0) { send('seekTo', [0, true]); send('playVideo'); }
+                            else if (Date.now() - acted > 1200 && (st0 === 1 || st0 === 2)) setPlaying(st0 === 1);
                         }
                     };
                     window.addEventListener('message', onMsg);
@@ -3149,29 +3164,26 @@
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui' }), '*'); } catch (e) { }
                         send('playVideo');
                     });
-                    // Тап по видео — пауза / продолжить (значок по центру), динамик — звук
-                    onTap(box.find('.mobui-online__sound'), function () {
+
+                    onTap(box.find('.mobui-tr__toggle'), function () {
+                        acted = Date.now();
+                        if (!started) { send('playVideo'); return; }
+                        if (playing) { send('pauseVideo'); setPlaying(false); }
+                        else { send('playVideo'); setPlaying(true); ui(true); }
+                    });
+                    onTap(box.find('.mobui-tr__sound'), function () {
                         muted = !muted;
                         send(muted ? 'mute' : 'unMute');
                         box.toggleClass('sound', !muted);
+                        ui(true);
                     });
                     onTap(box, function () {
-                        acted = Date.now();
-                        if (!shown) { send('playVideo'); return; }
-                        if (playing) {
-                            send('pauseVideo');
-                            playing = false;
-                            box.addClass('paused');
-                        } else {
-                            send('playVideo');
-                            playing = true;
-                            box.removeClass('paused').addClass('flash');
-                            clearTimeout(flash);
-                            flash = setTimeout(function () { box.removeClass('flash'); }, 700);
-                        }
+                        if (!started) { acted = Date.now(); send('playVideo'); return; }
+                        ui(!box.hasClass('ui'));
                     });
-                    // Автозапуск не сработал (экономия трафика и т. п.) — показываем «play»
-                    setTimeout(function () { if (!shown) box.addClass('idle'); }, 2500);
+
+                    // Автозапуск не сработал (экономия энергии и т. п.) — показываем «play»
+                    setTimeout(function () { if (!started) { box.addClass('idle paused ui'); } }, 2500);
                     st.cleanup = function () { window.removeEventListener('message', onMsg); };
 
                     var book = $('<div class="mobui-online__book selector">' + icon('bookmark-16') + '</div>');
@@ -3564,7 +3576,17 @@
         // под ним качество, рейтинг, дата • длительность, название и описание
         episode: function (object, el, season, index) {
             var st = object.mobuiOnline;
-            var num = parseInt(el.find('.online-prestige__episode-number').text(), 10) || (season ? index + 1 : 0);
+            var num = parseInt(el.find('.online-prestige__episode-number').first().text(), 10) || (season ? index + 1 : 0);
+
+            // Lampac берёт кадры TMDB шириной 300px — на ретине мыло. Берём 780
+            var pic = el.find('.online-prestige__img > img')[0];
+            if (pic && pic.src && /\/t\/p\/w300\//.test(pic.src) && !pic.mobuiHd) {
+                pic.mobuiHd = true;
+                var low = pic.src;
+                var hd = new Image();
+                hd.onload = function () { pic.src = hd.src; };
+                hd.src = low.replace('/t/p/w300/', '/t/p/w780/');
+            }
             var key = season + ':' + num;
 
             if (!el.hasClass('mobui-ep')) {
