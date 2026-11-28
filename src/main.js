@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.78';
+    var VERSION = '0.1.79';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -225,11 +225,17 @@
         });
     }
 
+    // Обычный обработчик браузера, а не jQuery: Lampa удаляет старые страницы через jQuery
+    // и заодно снимает все jQuery-обработчики — кнопки шапки онлайна после смены источника
+    // переставали нажиматься
     function onTap(el, fn) {
-        $(el).on('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            fn.call(this, e);
+        $(el).each(function () {
+            var node = this;
+            node.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                fn.call(node, e);
+            });
         });
     }
 
@@ -2872,8 +2878,10 @@
             var root = $(object.activity && object.activity.render ? object.activity.render() : []);
             if (!root.length) return;
             if (object.mobuiOnline) {
-                // Lampac при смене источника пересоздаёт страницу с тем же объектом
+                // Lampac при смене источника пересоздаёт страницу: объект новый (копия старого),
+                // а наше состояние переезжает вместе с ним
                 var old = object.mobuiOnline;
+                Object.defineProperty(old, 'obj', { value: object, writable: true, configurable: true, enumerable: false });
                 if (old.bg) Bg.set(old.bg);
                 if (old.root[0] !== root[0]) {
                     old.root = root;
@@ -2896,6 +2904,8 @@
                 epi: {},
                 details: null
             };
+            // неперечисляемое: Lampa сохраняет объект страницы в JSON, а это ссылка на него же
+            Object.defineProperty(st, 'obj', { value: object, writable: true, configurable: true, enumerable: false });
 
             st.head = this.header(object);
 
@@ -3075,7 +3085,7 @@
                     // Кадр-обложка лежит сверху, пока видео реально не пошло
                     var key = st.trailer;
                     var origin = encodeURIComponent(location.origin);
-                    var box = $('<div class="mobui-online__trailer"><div class="mobui-online__yt"></div><img class="mobui-online__poster-img" alt=""><div class="mobui-online__play">' + icon('play') + '</div><div class="mobui-online__sound">' + icon('volume-x') + icon('volume-2') + '</div></div>');
+                    var box = $('<div class="mobui-online__trailer"><div class="mobui-online__yt"></div><img class="mobui-online__poster-img" alt=""><div class="mobui-online__play"><i class="mobui-online__ico-play">' + icon('play') + '</i><i class="mobui-online__ico-pause">' + icon('pause') + '</i></div><div class="mobui-online__sound">' + icon('volume-x') + icon('volume-2') + '</div></div>');
                     var thumb = box.find('img');
                     thumb.on('load', function () {
                         // у некоторых роликов нет maxres — YouTube отдаёт заглушку 120×90
@@ -3094,6 +3104,8 @@
                     };
                     var muted = true;
                     var shown = false;
+                    var playing = false;
+                    var flash;
                     var show = function () {
                         if (shown) return;
                         shown = true;
@@ -3106,19 +3118,35 @@
                         try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
                         var info = d && d.info;
                         if (info && (info.playerState === 1 || (info.currentTime && info.currentTime > 0.2))) show();
+                        if (info && typeof info.playerState === 'number') {
+                            playing = info.playerState === 1 || info.playerState === 3;
+                            box.toggleClass('paused', info.playerState === 2);
+                        }
                     };
                     window.addEventListener('message', onMsg);
                     frame.on('load', function () {
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui' }), '*'); } catch (e) { }
                         send('playVideo');
                     });
-                    onTap(box, function () {
-                        if (!shown) { send('playVideo'); send('unMute'); muted = false; }
-                        else {
-                            muted = !muted;
-                            send(muted ? 'mute' : 'unMute');
-                        }
+                    // Тап по видео — пауза / продолжить (значок по центру), динамик — звук
+                    onTap(box.find('.mobui-online__sound'), function () {
+                        muted = !muted;
+                        send(muted ? 'mute' : 'unMute');
                         box.toggleClass('sound', !muted);
+                    });
+                    onTap(box, function () {
+                        if (!shown) { send('playVideo'); return; }
+                        if (playing) {
+                            send('pauseVideo');
+                            playing = false;
+                            box.addClass('paused');
+                        } else {
+                            send('playVideo');
+                            playing = true;
+                            box.removeClass('paused').addClass('flash');
+                            clearTimeout(flash);
+                            flash = setTimeout(function () { box.removeClass('flash'); }, 700);
+                        }
                     });
                     // Автозапуск не сработал (экономия трафика и т. п.) — показываем «play»
                     setTimeout(function () { if (!shown) box.addClass('idle'); }, 2500);
@@ -3278,6 +3306,7 @@
         // ---------- выбор источника, сезона, озвучки ----------
 
         sources: function (object) {
+            object = this.cur(object);
             var f = object.mobuiFilter;
             if (!f) return;
             var list = f.get('sort') || [];
@@ -3303,6 +3332,7 @@
         },
 
         pick: function (object, type) {
+            object = this.cur(object);
             var f = object.mobuiFilter;
             if (!f) return;
             var a = (f.get('filter') || []).filter(function (x) { return x.stype === type; })[0];
@@ -3330,7 +3360,13 @@
             try { return !!(Lampa.Filter && Lampa.Filter.nova_plus_wrapped) && Lampa.Storage.get('nova_plus_enabled', true) !== false; } catch (e) { return false; }
         },
 
+        // Кнопки и колбэки помнят объект страницы на момент создания — берём актуальный
+        cur: function (object) {
+            return (object && object.mobuiOnline && object.mobuiOnline.obj) || object;
+        },
+
         sync: function (object) {
+            object = this.cur(object);
             var st = object.mobuiOnline;
             if (!st) return;
             var root = st.root;

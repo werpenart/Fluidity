@@ -2015,8 +2015,10 @@ body.mobui-onl .explorer__files-body .scroll__body {
 
 /* Плеер выше блока: видео 16:9 заполняет ширину, а верх и низ плеера
    с названием, логотипом и подсказками YouTube уходят за край */
-.mobui-online__yt { position: absolute; left: 0; right: 0; top: -60%; bottom: -60%; pointer-events: none; }
-.mobui-online__yt iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* Плеер в 2,2 раза выше блока и ровно по центру — так видео 16:9 занимает блок целиком
+   без полос, а верх и низ плеера (название, логотип YouTube) уходят за край поровну */
+.mobui-online__yt { position: absolute; left: 0; width: 100%; height: 220%; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); pointer-events: none; }
+.mobui-online__yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
 
 .mobui-online__poster-img {
     position: absolute;
@@ -2580,3 +2582,17 @@ body.mobui-onl .explorer__files-body { position: relative; }
 .mobui-online__trailer .mobui-online__sound { display: none; z-index: 2; }
 .mobui-online__trailer.playing .mobui-online__sound { display: flex; }
 .mobui-online__trailer.playing .mobui-online__play { display: none; }
+
+/* Пауза / продолжить: на паузе — «play» по центру, при продолжении «pause» мелькает и гаснет */
+.mobui-online__trailer .mobui-online__play i { display: none; }
+.mobui-online__trailer.idle .mobui-online__ico-play,
+.mobui-online__trailer.paused .mobui-online__ico-play,
+.mobui-online__trailer.flash .mobui-online__ico-pause { display: flex; }
+.mobui-online__trailer.paused .mobui-online__play,
+.mobui-online__trailer.flash .mobui-online__play { display: flex; }
+.mobui-online__trailer.flash .mobui-online__play { animation: mobui-flash 0.7s ease forwards; }
+.mobui-online__play i svg { width: 16px; height: 16px; }
+.mobui-online__ico-play svg { width: 12px; height: 18px; margin-left: 3px; }
+.mobui-online__play path { fill: #fff; }
+
+@keyframes mobui-flash { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
