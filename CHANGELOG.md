@@ -6,7 +6,7 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.14**
+**0.3.14–0.3.15**
 - The full list under More (collections, Related) is a two-column grid with margins: cards no longer stick to the left edge and the next row no longer covers the titles.
 
 **0.3.13**

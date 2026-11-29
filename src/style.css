@@ -3005,22 +3005,30 @@ body.mobui-player-open .mobui-diag { top: 8px; left: 18%; right: 18%; z-index: 1
 body.mobui .selectbox-item__icon:has(> svg) { margin-right: 16px !important; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
 body.mobui .selectbox-item__icon > svg { width: 24px !important; height: 24px !important; display: block; color: #fff; }
 
-/* ---------- Полный список подборки («Ещё»): сетка в две колонки ---------- */
-body.mobui .category-full {
+/* ---------- Полный список подборки («Ещё»): сетка в две колонки ----------
+   Старая Lampa: .category-full, новая: .mapping--grid */
+body.mobui .category-full,
+body.mobui .mapping--grid {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 24px 16px;
     padding: 8px 24px 120px !important;
     align-items: start;
+    box-sizing: border-box;
+    width: 100% !important;
 }
-body.mobui .category-full .card.mobui-card-el {
+body.mobui .category-full .card.mobui-card-el,
+body.mobui .mapping--grid .card.mobui-card-el {
     width: auto !important;
     min-width: 0;
     float: none !important;
 }
-body.mobui .category-full .card.mobui-card-el .card__view {
+body.mobui .category-full .card.mobui-card-el .card__view,
+body.mobui .mapping--grid .card.mobui-card-el .card__view {
     height: auto;
     aspect-ratio: 2 / 3;
 }
-body.mobui .category-full .card.mobui-card-el.card--collection .card__view { aspect-ratio: auto; }
-body.mobui .category-full .category-full__more { grid-column: 1 / -1; margin-top: 0; }
+body.mobui .category-full .card.mobui-card-el.card--collection .card__view,
+body.mobui .mapping--grid .card.mobui-card-el.card--collection .card__view { aspect-ratio: auto; }
+body.mobui .category-full .category-full__more,
+body.mobui .mapping--grid > :not(.card) { grid-column: 1 / -1; margin-top: 0; }
