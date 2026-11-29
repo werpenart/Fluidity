@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.25';
+    var VERSION = '0.3.26';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -399,6 +399,23 @@
         onlineCache = { n: plugins.length, list: list };
         return list;
     }
+    // MODSs и подобные форки рисуют серии классами online_modss__* / online-modss-watched вместо
+    // online-prestige__* — дописываем элементам классы Lampac, свои у них остаются
+    function aliasPrestige(root) {
+        $(root).find('[class*="online_modss"], [class*="online-modss"]').each(function () {
+            if (this.mobuiAlias) return;
+            this.mobuiAlias = true;
+            var add = [];
+            String(this.className || '').split(/\s+/).forEach(function (c) {
+                var m = c.match(/^online[_-]modss(__[\w-]+|--[\w-]+)$/);
+                if (m) add.push('online-prestige' + m[1]);
+                m = c.match(/^online-modss-watched(__[\w-]+)?$/);
+                if (m) add.push('online-prestige-watched' + (m[1] || ''));
+            });
+            if (add.length) this.classList.add.apply(this.classList, add);
+        });
+    }
+
     function isOnlineComponent(name) { return !!name && onlineComponents().indexOf(name) >= 0; }
 
     function watchOnline(card) {
@@ -4132,7 +4149,8 @@
             head.find('.mobui-online__sort').toggle(tv);
             head.find('.mobui-online__sort span').text(t(st.reversed ? 'o_original' : 'o_reversed'));
 
-            // Серии
+            // Серии (MODSs рисует их своими классами — дописываем классы Lampac)
+            aliasPrestige(body);
             var items = body.find('.online-prestige--full');
             var seasonNum = season ? parseInt(String(season.subtitle || '').replace(/\D+/g, ''), 10) || 1 : 0;
             // UAFresh не показывает вкладку, если сезон один, — номер есть в данных каждой серии
