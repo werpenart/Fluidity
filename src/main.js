@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.2.7';
+    var VERSION = '0.2.8';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -219,7 +219,7 @@
         keyOf: function (b) {
             var cls = b.attr('class') || '';
             var label = $.trim(b.find('span').first().text() || b.text());
-            if (/lampac--button|view--online/.test(cls)) return 'online';
+            if (/lampac--button/.test(cls)) return 'online';
             if (/view--torrent/.test(cls)) return 'torrents';
             if (/view--trailer/.test(cls)) return 'trailers';
             if (/uakino|ua\s*-?\s*fresh/i.test(cls + ' ' + label)) return 'uafresh';
