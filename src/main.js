@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.2.3';
+    var VERSION = '0.2.4';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3301,6 +3301,14 @@
                     var muted = true, started = false, playing = false, acted = 0, hideTimer, resume = null, now = 0, cover = null, COVER = 5.2;
                     // обложка поверх ролика, пока он не дойдёт до until (секунды ролика)
                     var hide = function (from, until) { cover = { until: until || COVER, t: Date.now() }; box.addClass('resuming'); };
+                    // Старт и повтор: YouTube гасит свои элементы через ~5 с по часам, а не по ходу ролика.
+                    // Пока они на экране, ролик идёт под обложкой на 0,25× — за 5 с проходит ~1,2 с,
+                    // а не 5. Потом скорость 1× (её смена элементы не возвращает) и обложка сходит
+                    var slow = function () {
+                        cover = { slow: true, wall: Date.now() + COVER * 1000, t: Date.now() };
+                        box.addClass('resuming');
+                        send('setPlaybackRate', [0.25]);
+                    };
                     // продолжить: отмотать на 5 с назад и показать ролик ровно с точки паузы
                     var resumeAt = function (at) {
                         var back = Math.max(0, at - COVER);
@@ -3344,9 +3352,9 @@
                         if (typeof info.currentTime === 'number' && dur) {
                             // первые COVER секунд ролика всегда под обложкой — человек их не видит,
                             // поэтому шкала начинается с момента, когда появилась картинка
-                            var shown = cover ? cover.until : info.currentTime;
+                            var shown = cover ? (cover.slow ? 0 : cover.until) : info.currentTime;
                             if (!started && !cover) shown = 0;
-                            var vis = Math.max(0, shown - COVER), vdur = Math.max(1, dur - COVER);
+                            var vis = Math.max(0, shown), vdur = Math.max(1, dur);
                             box.find('.mobui-tr__time').text(clock(vis) + ' / ' + clock(vdur));
                             box.find('.mobui-tr__line > div').css('width', Math.min(100, vis / vdur * 100) + '%');
                         }
@@ -3358,9 +3366,17 @@
                             started = true;
                             playing = true;
                             box.removeClass('idle');
-                            if (!cover) cover = { until: COVER };
+                            if (!cover) slow();
                         }
-                        if (cover && Date.now() - (cover.t || 0) > 400 && now >= cover.until && now < cover.until + 4) {
+                        // скорость могла не примениться до первого кадра — повторяем, пока под обложкой
+                        if (cover && cover.slow && typeof info.playbackRate === 'number' && info.playbackRate !== 0.25 && Date.now() < cover.wall) send('setPlaybackRate', [0.25]);
+                        if (cover && cover.slow && Date.now() >= cover.wall) {
+                            send('setPlaybackRate', [1]);
+                            cover = null;
+                            resume = null;
+                            box.addClass('playing').removeClass('resuming');
+                        }
+                        if (cover && !cover.slow && Date.now() - (cover.t || 0) > 400 && now >= cover.until && now < cover.until + 4) {
                             cover = null;
                             resume = null;
                             box.addClass('playing').removeClass('resuming');
@@ -3368,8 +3384,8 @@
                         if (typeof st0 === 'number') {
                             if (st0 === 0) {
                                 // конец ролика — сначала, так же под обложкой
-                                hide(0, 0);
                                 send('seekTo', [0, true]); send('playVideo');
+                                slow();
                             }
                             else if (Date.now() - acted > 1200 && (st0 === 1 || st0 === 2)) setPlaying(st0 === 1);
                         }
@@ -3377,6 +3393,8 @@
                     window.addEventListener('message', onMsg);
                     frame.on('load', function () {
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui' }), '*'); } catch (e) { }
+                        // замедляем ещё до первого кадра, чтобы под обложкой ушло как можно меньше ролика
+                        send('setPlaybackRate', [0.25]);
                         send('playVideo');
                     });
 
@@ -3387,7 +3405,7 @@
                         else {
                             setPlaying(true);
                             ui(true);
-                            if (box.hasClass('playing')) resumeAt(now); else send('playVideo');
+                            if (box.hasClass('playing')) resumeAt(now); else { send('playVideo'); if (cover && cover.slow) slow(); }
                         }
                     });
                     // iOS иногда не даёт продолжить ролик со звуком: он висит на загрузке под обложкой.
@@ -3436,7 +3454,7 @@
                         if (!shown && playing && !away) { away = true; send('pauseVideo'); }
                         else if (shown && away) {
                             away = false;
-                            if (box.hasClass('playing')) resumeAt(now); else send('playVideo');
+                            if (box.hasClass('playing')) resumeAt(now); else { send('playVideo'); if (cover && cover.slow) slow(); }
                         }
                     }, 700);
                     st.cleanup = function () { clearInterval(vis); window.removeEventListener('message', onMsg); };
