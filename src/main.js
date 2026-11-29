@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.3';
+    var VERSION = '0.3.4';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2411,7 +2411,7 @@
     var SETTINGS_ICONS = {
         account: 's-sync', interface: 's-interface', content_rows: 's-channels', player: 's-player',
         parser: 's-parser', server: 's-torrserver', tmdb: 's-tmdb', plugins: 's-extensions',
-        parental_control: 's-parental', data: 's-cache', backup: 's-cache', remote_configuration: 's-remote', more: 's-other', mobui: 's-interface'
+        parental_control: 's-parental', data: 's-cache', backup: 's-cache', remote_configuration: 's-remote', more: 's-other', mobui: 's-fluidity'
     };
 
     var SETTINGS_CORE = ['account', 'interface', 'content_rows', 'player', 'parser', 'server', 'tmdb', 'plugins', 'parental_control', 'data', 'backup', 'remote_configuration', 'more', 'lampac', 'appletv'];
@@ -2471,7 +2471,7 @@
             Lampa.SettingsApi.addComponent({
                 component: 'mobui',
                 name: 'Fluidity',
-                icon: icon('s-interface')
+                icon: icon('s-fluidity')
             });
 
             var add = function (o) { o.component = 'mobui'; Lampa.SettingsApi.addParam(o); };

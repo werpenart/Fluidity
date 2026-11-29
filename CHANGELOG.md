@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.4**
+- New plugin icon in the settings: the Fluidity drop.
+
 **0.3.3**
 - UAFresh: when a series has one season, episodes are now shown in full: S•E number, runtime, date and description.
 - The "Серія 2 · " style prefix is removed from episode titles.
