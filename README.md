@@ -73,9 +73,22 @@ The **Fluidity** section in Lampa settings:
 | Ratings, related titles | Trakt public API; only the Client ID is built in |
 | Kinopoisk and IMDb, quality on posters | Alloha, public tokens built in |
 | Quality when Alloha doesn't know it | JacRed, then the torrent parser from Lampa settings |
-| Sources and files to watch | Lampac and UAFresh, whichever you have connected |
+| Sources and files to watch | your online plugin: Lampac, its forks or UAFresh (see below) |
 
 The plugin changes nothing on the server: it works the same for everyone in Lampa, whatever server they use.
+
+## Supported online plugins
+
+The online page is not a theme: it reads the data of a specific online plugin (episodes, seasons, voice-overs) and controls it. So it works with the plugins it knows:
+
+| Plugin | Status |
+|---|---|
+| Lampac online (`online.js` of your server) | ✅ under any component name: servers can rename it in their settings |
+| Forks built on the Lampac online code: Z01, MODSs and others | ✅ detected automatically by their code, MODSs episode markup is mapped |
+| UAFresh | ✅ via a separate adapter: its sources and player, our look |
+| Online plugins with their own markup | ❌ they open in their own look. Support needs a separate adapter: send a link to the plugin |
+
+The Watch button and a card tap open the first plugin found. Without any of them, UAFresh opens if it is installed, and only then Lampa's movie page.
 
 ## Development
 
