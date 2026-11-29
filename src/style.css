@@ -2872,3 +2872,9 @@ body.mobui-onl .mobui-ep--grid.mobui-ep--movie .mobui-ep .online-prestige__img >
 .mobui-ep--grid.mobui-ep--movie .mobui-ep__descr { font: 500 12px/16px var(--mu-sans); color: rgba(255, 255, 255, 0.48); -webkit-line-clamp: 2; }
 /* Список фильма: название 16/20, слоган 12/16 */
 .mobui-ep--list.mobui-ep--movie .mobui-ep__title { font: 500 16px/20px var(--mu-sans); white-space: normal; }
+/* Список: без подложки у всех карточек (в макетах её нет), кадр скруглён целиком; нажатие — как у меню */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep { border-color: transparent !important; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 !important; }
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active { background: rgba(255, 255, 255, 0.08) !important; }
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img,
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 8px; }
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep { gap: 16px !important; }
