@@ -209,7 +209,7 @@
 
     function srcParse(title) {
         // Lampac пишет некоторые названия с тегами: «Pid<s>T</s>or»
-        title = String(title || '').replace(/<[^>]*>/g, '');
+        title = String(title || '').replace(/<[^>]*(>|$)/g, '').replace(/\s+/g, ' ').trim();
         var m = String(title || '').match(/^(.*?)\s*[~\-–—]\s*(\d{3,4})p?\s*$/i);
         if (!m) return { name: String(title || ''), q: '' };
         var n = parseInt(m[2], 10);

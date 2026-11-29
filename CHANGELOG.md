@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.26**
+- The online page works with MODSs: its episodes use their own classes (`online_modss__*`), and the plugin maps them to Lampac ones.
+- Source names no longer show HTML scraps (for example, «Collaps<span»).
+
 **0.3.25**
 - The online page finds Lampac online by its code, not by the component name: it works when a server renames the component in its settings, and with forks built on the same code.
 
