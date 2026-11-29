@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.31';
+    var VERSION = '0.3.32';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -166,6 +166,8 @@
     // Данные серий из TMDB (дата, рейтинг, длительность) по id сериала — их грузит страница онлайна,
     // плейлист плеера берёт отсюда
     var EPI = {};
+    // Просмотрено ли серия — как решила страница онлайна (id сериала → «сезон:серия»)
+    var SEEN = {};
 
     function badge(text, cls) {
         return '<div class="mobui-badge' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</div>';
@@ -4511,6 +4513,11 @@
             var seen = es.seen, pct = es.pct;
             // У фильма нет «просмотрено» — это для серий
             if (!season) { seen = false; if (pct >= 95) pct = 0; }
+            // Для плейлиста плеера: «просмотрено» по данным страницы онлайна (там видна и отметка Lampac)
+            if (season && num && st.movie && st.movie.id) {
+                var sm = SEEN[st.movie.id] || (SEEN[st.movie.id] = {});
+                sm[season + ':' + num] = { seen: seen, pct: pct };
+            }
 
             var e = st.epi[key] || {};
             var stamp = key + '|' + !!st.desc[key] + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
@@ -4621,9 +4628,13 @@
                         if (v && v.duration > 0) pct = Math.max(pct, Math.min(100, v.currentTime / v.duration * 100));
                     } catch (x) { }
                 }
-                var seen = pct >= 90;
                 var sn = parseInt(item.season, 10) || 0, en = parseInt(item.episode, 10) || 0;
                 var cid = String((item.timeline && item.timeline.card) || '').replace(/^\D+_/, '');
+                // Досмотренную серию Lampa часто хранит с отметкой «просмотрено», а не 90%+ —
+                // берём решение страницы онлайна, если оно есть
+                var known = (SEEN[cid] || {})[sn + ':' + en];
+                if (known && !item.selected) pct = Math.max(pct, known.pct || 0);
+                var seen = pct >= 90 || !!(known && known.seen && !item.selected);
                 var e = ((EPI[cid] || {})[sn + ':' + en]) || {};
 
                 // Данных серии ещё нет (открыли плеер не с нашей страницы) — догружаем сезон из TMDB

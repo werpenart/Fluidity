@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.32**
+- Playlist: an episode watched to the end is marked Watched even when Lampa stored only its viewed mark rather than 90%+ (the online page decision is used). The runtime badge no longer overlaps the progress bar, and the gap between episodes is 16 px.
+- Lampa's Loading message (when an episode starts) is a glass pill in our style above the tab bar instead of a black block over it.
+
 **0.3.31**
 - Z01 opens in our online design: while Fluidity is on, Z01 uses its classic view (its new view draws episodes with its own markup). Z01's own setting stays untouched.
 
