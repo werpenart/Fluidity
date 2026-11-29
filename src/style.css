@@ -2911,3 +2911,45 @@ body.mobui .mobui-settings-own .settings-param-title::before {
     height: 1px;
     background: rgba(255, 255, 255, 0.08);
 }
+
+/* ---------- UAFresh в нашем виде: его страница работает невидимо, сверху наша ---------- */
+body.mobui-uaf .uakino-online { background: none !important; }
+body.mobui-uaf .uakino-online__head,
+body.mobui-uaf .uakino-online__filters:not(.uakino-online__actions),
+body.mobui-uaf .uakino-online__tabs,
+body.mobui-uaf .uakino-online__thumb,
+body.mobui-uaf .uakino-online__title,
+body.mobui-uaf .uakino-online__info,
+body.mobui-uaf .uakino-online__timeline,
+body.mobui-uaf .uakino-online__viewed,
+body.mobui-uaf .mobui-uaf-raw { display: none !important; }
+body.mobui-uaf .uakino-online__body {
+    display: flex !important;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0 16px calc(112px + var(--mu-safe-bottom)) !important;
+}
+/* список UAFresh — обёртка; карточки ведут себя как прямые элементы страницы */
+body.mobui-uaf .uakino-online__list { display: contents !important; }
+body.mobui-uaf .uakino-online__item { width: auto !important; margin: 0 !important; transform: none !important; }
+body.mobui-uaf .uakino-online__item.focus .uakino-online__thumb { box-shadow: none !important; }
+body.mobui-uaf .uakino-online__body.mobui-ep--grid.mobui-ep--movie {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
+}
+body.mobui-uaf .uakino-online__body.mobui-ep--grid.mobui-ep--movie > *:not(.uakino-online__list) { grid-column: 1 / -1; }
+body.mobui-uaf .uakino-online__body.mobui-ep--grid.mobui-ep--movie > .mobui-online { margin-bottom: 8px; }
+body.mobui-uaf .uakino-online__body.mobui-onl-wait > * { visibility: hidden !important; }
+body.mobui-uaf .uakino-online__body.mobui-onl-wait > .mobui-online { visibility: visible !important; opacity: 0; pointer-events: none; }
+body.mobui-uaf .uakino-online__body.mobui-onl-in > * { animation: mobui-onl-in 0.3s ease both; }
+body.mobui-uaf .uakino-online .scroll__body { position: relative; }
+/* сообщения UAFresh (нет видео, нужен вход) — нашим шрифтом */
+body.mobui-uaf .uakino-online__empty { padding: 24px 0; font: 400 14px/20px var(--mu-sans); color: var(--mu-text-2); text-align: center; }
+body.mobui-uaf .uakino-online__login .uakino-online__filter,
+body.mobui-uaf .uakino-online__actions .uakino-online__filter {
+    display: inline-flex; padding: 10px 16px; margin: 0 8px 8px 0; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.08);
+    font: 500 14px/20px var(--mu-sans); color: #fff; transform: none !important;
+}
