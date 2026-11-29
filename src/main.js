@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.22';
+    var VERSION = '0.3.23';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2289,8 +2289,11 @@
         },
 
         placeholder: function (body) {
+            // Скелетон того же размера и раскладки, что слайдер: постер, «Смотреть», закладка, точки
             body.prepend('<div class="mobui-hero mobui-hero--wait"><div class="mobui-hero__track"><div class="mobui-hero__slide">' +
-                '<div class="mobui-hero__poster"></div></div></div>' +
+                '<div class="mobui-hero__poster mobui-skel__b">' +
+                    '<div class="mobui-hero__bottom"><span class="mobui-skel__b mobui-hero-skel__watch"></span><span class="mobui-skel__b mobui-hero-skel__book"></span></div>' +
+                '</div></div></div>' +
                 '<div class="mobui-hero__pager"><div class="mobui-hero__dots"><span class="mobui-hero__dot active"></span></div>' +
                 '<div class="mobui-hero__pause">' + icon('pause') + '</div></div></div>');
         },

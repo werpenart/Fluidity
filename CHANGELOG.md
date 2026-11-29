@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.23**
+- While the slider is being built, its place shows a skeleton: a shimmering poster with the Watch button, bookmark and dots, in the same style as the online page.
+
 **0.3.22**
 - The player playlist follows the new mockup: a still with the runtime, rating and air date, title. A started episode has a thin progress bar on the still, a watched one (from 90%) is dimmed and shows Watched instead of the date. Rows never change height.
 
