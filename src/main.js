@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.27';
+    var VERSION = '0.3.28';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -217,6 +217,8 @@
         if (m) { var n = parseInt(m[2], 10); q = n >= 2160 ? '4K' : n >= 1080 ? 'FHD' : n >= 720 ? 'HD' : 'SD'; }
         // Форки (Z01 и др.) иногда кладут имя только в картинку-иконку или отдают одно качество —
         // берём имя из alt/title тегов, иначе из ключа источника
+        // Имя без единой буквы или цифры (пробелы нулевой ширины, значки) — считаем, что имени нет
+        if (!/[0-9A-Za-zА-Яа-яЁёІіЇїЄєҐґ]/.test(name)) name = '';
         if (!name) {
             var a = raw.match(/\b(?:alt|title)\s*=\s*["']([^"']+)["']/i);
             name = a ? a[1].trim() : '';
@@ -5682,10 +5684,23 @@
                 'viewport: ' + ((document.querySelector('meta[name="viewport"]') || {}).content || ''),
                 'width: inner ' + window.innerWidth + ', client ' + document.documentElement.clientWidth + (vv ? ', visual ' + Math.round(vv.width) + ' @' + Math.round(vv.offsetLeft) : '') + ', safe L ' + this.env('left') + ' R ' + this.env('right'),
                 'bg: html ' + getComputedStyle(document.documentElement).backgroundColor + ', body ' + getComputedStyle(document.body).backgroundColor + ', player ' + document.body.classList.contains('mobui-player-open'),
+                'source: ' + this.source(),
                 'right edge: ' + this.edge(window.innerWidth - 1),
                 'left edge: ' + this.edge(0)
             ];
             return rows.join('\n');
+        },
+
+        // Источник на странице онлайна как его отдаёт плагин — чтобы видеть, откуда берётся название
+        source: function () {
+            try {
+                var act = Lampa.Activity.active() || {};
+                var f = act.mobuiFilter;
+                if (!f) return '-';
+                var sel = (f.get('sort') || []).filter(function (x) { return x.selected; })[0];
+                if (!sel) return 'none selected';
+                return act.component + ' ' + JSON.stringify({ title: sel.title, source: sel.source, name: srcParse(sel.title, sel.source).name });
+            } catch (e) { return 'err ' + e.message; }
         },
 
         // Что лежит у края экрана (сверху вниз по слоям) и какого оно цвета — ищем, откуда полоса
