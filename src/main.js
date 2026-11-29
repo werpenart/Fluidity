@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.10';
+    var VERSION = '0.3.11';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3686,7 +3686,7 @@
             var tv = isSeries(m);
             var head = st.head;
 
-            // Тип • годы • возраст • длительность
+            // Жанр • годы • возраст • длительность
             var year = String(d.first_air_date || d.release_date || m.first_air_date || m.release_date || '').slice(0, 4);
             if (tv && year && d.status && !/ended|canceled/i.test(d.status)) year += '-';
             else if (tv && year && d.last_air_date && d.last_air_date.slice(0, 4) !== year.slice(0, 4)) year += '–' + d.last_air_date.slice(0, 4);
@@ -3695,7 +3695,9 @@
             try { pg = Lampa.Api.sources.tmdb.parsePG(d) || ''; } catch (e) { }
             var run = tv ? ((d.episode_run_time || [])[0] || (d.last_episode_to_air || {}).runtime) : d.runtime;
 
-            head.find('.mobui-online__meta').html(metaLine([t(tv ? 'series' : 'movie'), year, pg, run ? run + t('o_min') : '']));
+            // На странице онлайна вместо «Фильм/Сериал» — жанр (как у Trakt); если жанра нет — тип
+            var genre = cardGenre(d) || cardGenre(m) || t(tv ? 'series' : 'movie');
+            head.find('.mobui-online__meta').html(metaLine([genre, year, pg, run ? run + t('o_min') : '']));
             if (d.name || d.title) head.find('.mobui-online__title').text(d.name || d.title);
             if (d.overview) head.find('.mobui-online__descr').text(d.overview);
             this.moreToggle(object);

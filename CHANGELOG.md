@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.11**
+- On the online page the line under the title shows the genre instead of Movie/Series (as on Trakt). Everywhere else the Movie/Series label stays.
+
 **0.3.9–0.3.10**
 - Fixed the blue strip next to the video on a rotated screen. The page background module painted the page in the poster colour over everything; while the player is open it is now black.
 - Logos with a backing or glow (for example *What We Do in the Shadows*) are no longer turned into a white blob and are shown in their own colours.
