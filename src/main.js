@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.21';
+    var VERSION = '0.3.22';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -162,6 +162,10 @@
     function cardQuality(card) {
         return normQuality(card.release_quality || card.quality || '');
     }
+
+    // Данные серий из TMDB (дата, рейтинг, длительность) по id сериала — их грузит страница онлайна,
+    // плейлист плеера берёт отсюда
+    var EPI = {};
 
     function badge(text, cls) {
         return '<div class="mobui-badge' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</div>';
@@ -4511,6 +4515,7 @@
                         var k = season + ':' + e.episode_number;
                         if (e.overview) st.desc[k] = e.overview;
                         st.epi[k] = { date: e.air_date || '', vote: e.vote_average || 0, run: e.runtime || 0 };
+                        EPI[st.movie.id] = st.epi;
                     });
                     self.sync(object);
                 }, function () {
@@ -4524,6 +4529,69 @@
 
     // Окно выбора Lampa: кнопка закрытия как у шторки уведомлений
     var SelectBox = {
+        // Плейлист плеера по макету «Online - Player (Playlist)»: кадр со временем и шкалой,
+        // рейтинг и дата, название. Просмотрено (от 90%) — строка приглушена, вместо даты «Просмотрено»
+        playlist: function (box) {
+            var title = box.find('.selectbox__title').text().trim();
+            if (title !== Lampa.Lang.translate('player_playlist')) return;
+            var list = [];
+            try { list = (Lampa.PlayerPlaylist.get && Lampa.PlayerPlaylist.get()) || []; } catch (e) { }
+            if (!list.length) return;
+            box.addClass('mobui-pl');
+
+            var fetched = SelectBox.plFetched || (SelectBox.plFetched = {});
+            box.find('.selectbox-item').each(function (i) {
+                var item = list[i];
+                if (!item) return;
+                var el = $(this);
+                var tl = item.timeline || {};
+                try { if (tl.hash) tl = Lampa.Timeline.view(tl.hash) || tl; } catch (e) { }
+                var pct = Math.max(0, Math.min(100, tl.percent || 0));
+                var seen = pct >= 90;
+                var sn = parseInt(item.season, 10) || 0, en = parseInt(item.episode, 10) || 0;
+                var cid = String((item.timeline && item.timeline.card) || '').replace(/^\D+_/, '');
+                var e = ((EPI[cid] || {})[sn + ':' + en]) || {};
+
+                // Данных серии ещё нет (открыли плеер не с нашей страницы) — догружаем сезон из TMDB
+                if (cid && sn && !e.date && !fetched[cid + ':' + sn]) {
+                    fetched[cid + ':' + sn] = true;
+                    try {
+                        Lampa.Api.sources.tmdb.get('tv/' + cid + '/season/' + sn, {}, function (json) {
+                            var map = EPI[cid] || (EPI[cid] = {});
+                            (json.episodes || []).forEach(function (x) {
+                                map[sn + ':' + x.episode_number] = { date: x.air_date || '', vote: x.vote_average || 0, run: x.runtime || 0 };
+                            });
+                            box.find('.selectbox-item').removeData('mobuiPl');
+                            SelectBox.playlist(box);
+                        });
+                    } catch (x) { }
+                }
+
+                var secs = tl.duration > 0 ? Math.round(tl.duration) : (e.run || 0) * 60;
+                var mins = Math.round(secs / 60);
+                var time = mins ? (mins >= 60 ? Math.floor(mins / 60) + ':' + pad2(mins % 60) + ':00' : mins + ':00') : '';
+                var stamp = [pct >= 90, Math.round(pct), e.date, e.vote, time].join('|');
+                if (el.data('mobuiPl') === stamp) return;
+                el.data('mobuiPl', stamp);
+
+                el.children(':not(.mobui-pl__row)').addClass('mobui-pl__hidden');
+                el.find('.mobui-pl__row').remove();
+                var right = seen
+                    ? '<span class="mobui-pl__seen">' + icon('eye') + '<span>' + esc(t('o_seen')) + '</span></span>'
+                    : (e.date ? '<span class="mobui-pl__date">' + esc(fmtDate(e.date)) + '</span>' : '');
+                el.append('<div class="mobui-pl__row">' +
+                    '<div class="mobui-pl__thumb">' + (item.thumbnail ? '<img src="' + esc(item.thumbnail) + '" alt="">' : '') +
+                        (time ? '<span class="mobui-badge mobui-pl__time">' + esc(time) + '</span>' : '') +
+                        (pct > 0 && !seen ? '<div class="mobui-pl__bar"><div style="width:' + pct + '%"></div></div>' : '') +
+                    '</div>' +
+                    '<div class="mobui-pl__info">' +
+                        '<div class="mobui-pl__top">' + (e.vote ? rating(e.vote.toFixed(1)) : '<span></span>') + right + '</div>' +
+                        '<div class="mobui-pl__title">' + esc(item.title || '') + '</div>' +
+                    '</div></div>');
+                el.toggleClass('mobui-pl--seen', seen).toggleClass('mobui-pl--started', pct > 0 && !seen);
+            });
+        },
+
         init: function () {
             var self = this;
             if (!window.MutationObserver) return;
@@ -4577,6 +4645,8 @@
                     el.append('<i class="mobui-select__check">' + icon('circle-check') + '</i>');
                 });
             }
+
+            this.playlist(box);
 
             // Меню «Ещё» плеера: огромные спрайты Lampa меняем на иконки Lucide того же размера, что в меню и настройках
             var PL = { 'sprite-hd': 'pl-quality', 'sprite-player-flow': 'pl-flow', 'sprite-player-subtitles': 'pl-subs',
