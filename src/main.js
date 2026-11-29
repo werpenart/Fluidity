@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.30';
+    var VERSION = '0.3.31';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -5768,6 +5768,17 @@
         $('head').append('<style id="mobui-style">' + CSS + '</style>');
 
         document.body.classList.add('mobui');
+
+        // Z01 в «новом» виде рисует серии своей разметкой (mo-tile), которую наша страница онлайна
+        // не понимает. Пока работает Fluidity, Z01 читает «классический» вид — сохранённую
+        // настройку не трогаем: без Fluidity у него снова будет свой новый вид
+        try {
+            var sget = Lampa.Storage.get;
+            Lampa.Storage.get = function (name) {
+                if (name === 'z01_ui_mode') return 'classic';
+                return sget.apply(this, arguments);
+            };
+        } catch (e) { }
 
         Continue.register();
 

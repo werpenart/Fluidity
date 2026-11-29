@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.31**
+- Z01 opens in our online design: while Fluidity is on, Z01 uses its classic view (its new view draws episodes with its own markup). Z01's own setting stays untouched.
+
 **0.3.29–0.3.30**
 - The source name no longer disappears on narrow screens and with long labels: if it is squeezed, the source button takes the full width and Reversed and Grid/List move to the line below.
 
