@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.0';
+    var VERSION = '0.3.1';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3987,8 +3987,11 @@
             var p = this.uafParts(object);
             var after = function (el) { return $.trim(String(el.text() || '').replace(/^[^:]*:\s*/, '')); };
             var q = p.quality;
-            var qn = /4k|2160/i.test(q) ? 2160 : parseInt(String(q).replace(/\D+/g, ''), 10) || 0;
-            var name = p.source.length ? after(p.source) : 'UAFresh';
+            var qn = 0;
+            // подпись UAFresh: «UASerials · 1080p» — качество показываем бейджем
+            var name = p.source.length ? after(p.source).split(/\s+[·•]\s+/)[0] : 'UAFresh';
+            if (!q && p.source.length) q = (after(p.source).split(/\s+[·•]\s+/)[1] || '');
+            qn = /4k|2160/i.test(q) ? 2160 : parseInt(String(q).replace(/\D+/g, ''), 10) || 0;
             return {
                 get: function (k) {
                     if (k === 'sort') return [{ title: name + (qn ? ' - ' + qn + 'p' : ''), source: 'uaf', selected: true }];
@@ -4047,7 +4050,13 @@
                 if (m && el.data('uafBg') !== m[1]) {
                     el.data('uafBg', m[1]);
                     var pic = el.find('.online-prestige__img > img')[0];
-                    if (pic) { pic.mobuiHd = false; pic.src = m[1]; }
+                    if (pic) {
+                        pic.mobuiHd = false;
+                        // у Lampac кадр проявляется по классу «загружен» — ставим его сами
+                        pic.onload = function () { $(pic).parent().addClass('online-prestige__img--loaded'); };
+                        pic.src = m[1];
+                        if (pic.complete && pic.naturalWidth) $(pic).parent().addClass('online-prestige__img--loaded');
+                    }
                 }
                 el.find('.online-prestige__episode-number').text(it.episode || '');
                 el.find('.online-prestige__title').text($.trim(String(el.find('.uakino-online__title').text() || '').replace(/^\d+\.\s*/, '')));
