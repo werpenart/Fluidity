@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.21**
+- Home opens at the very top: Lampa scrolled to the first row of cards and the slider ended up above the screen. For the first seconds, until you touch the screen, Home stays at the top.
+
 **0.3.20**
 - Home no longer jumps when the slider loads: space of the right size is reserved for it right away, and the finished slider takes that space.
 

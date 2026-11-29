@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.20';
+    var VERSION = '0.3.21';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2243,7 +2243,7 @@
                 // Свои фильмы уже есть (из кэша или TMDB) — ряд главной не нужен, строим сразу
                 var own = self.movies.length >= 3;
                 // Пока слайдера нет — заглушка его размера, чтобы он потом не сдвигал страницу вниз
-                if (body.length && !body.children('.mobui-hero').length) self.placeholder(body);
+                if (body.length && !body.children('.mobui-hero').length) { self.placeholder(body); self.keepTop(body); }
                 // Ряд-источник слайдера потом прячется — прячем сразу, иначе страница подпрыгнет вверх
                 var src = self.sourceLine(render);
                 if (src.length) src.addClass('mobui-hero-source');
@@ -2260,6 +2260,28 @@
             };
 
             check();
+        },
+
+        // Lampa при открытии главной фокусирует первый ряд и прокручивает к нему — слайдер над ним
+        // оказывался выше экрана, и к нему приходилось доскролливать. Первые секунды, пока человек
+        // сам не тронул экран, держим главную в самом верху
+        keepTop: function (body) {
+            var sc = scrollerOf(body[0]) || body.closest('.scroll')[0];
+            if (!sc) return;
+            sc.mobuiHeroTop = Date.now() + 8000;
+            if (!sc.mobuiHeroBound) {
+                sc.mobuiHeroBound = true;
+                var off = function () { sc.mobuiHeroTop = 0; };
+                sc.addEventListener('touchstart', off, { passive: true });
+                sc.addEventListener('wheel', off, { passive: true });
+                sc.addEventListener('mousedown', off, { passive: true });
+                sc.addEventListener('scroll', function () {
+                    if (Date.now() < (sc.mobuiHeroTop || 0) && sc.scrollTop > 0) sc.scrollTop = 0;
+                }, { passive: true });
+            }
+            var top = function () { if (Date.now() < (sc.mobuiHeroTop || 0) && sc.scrollTop > 0) sc.scrollTop = 0; };
+            top();
+            [100, 400, 1000, 2000, 4000].forEach(function (ms) { setTimeout(top, ms); });
         },
 
         placeholder: function (body) {
@@ -2397,7 +2419,7 @@
             // Встаём на место заглушки того же размера — страница не прыгает
             var hold = body.children('.mobui-hero--wait');
             if (hold.length) hold.first().replaceWith(hero);
-            else body.prepend(hero);
+            else { body.prepend(hero); this.keepTop(body); }
 
             // Первый ряд целиком показан в карусели — прячем его, как в макете
             line.addClass('mobui-hero-source');
