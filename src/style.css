@@ -3032,3 +3032,5 @@ body.mobui .category-full .card.mobui-card-el.card--collection .card__view,
 body.mobui .mapping--grid .card.mobui-card-el.card--collection .card__view { aspect-ratio: auto; }
 body.mobui .category-full .category-full__more,
 body.mobui .mapping--grid > :not(.card) { grid-column: 1 / -1; margin-top: 0; }
+/* Повтор карточки в полном списке (TMDB отдаёт один фильм на соседних страницах) */
+body.mobui .card.mobui-dup { display: none !important; }

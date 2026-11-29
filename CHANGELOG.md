@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.17**
+- No more duplicates in full lists: TMDB repeats a title on neighbouring pages of the trends, and the repeat is now hidden.
+
 **0.3.16**
 - A long section title in the header (for example «Історія переглядів») first shrinks down to 18 px and gets an ellipsis only if it still does not fit.
 

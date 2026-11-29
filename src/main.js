@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.16';
+    var VERSION = '0.3.17';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1426,6 +1426,16 @@
 
             el.mobui_card = true;
             el.classList.add('mobui-card-el');
+
+            // Полный список (сетка): TMDB в трендах отдаёт один и тот же фильм на соседних страницах,
+            // Lampa дописывает страницы подряд — повтор прячем
+            var grid = el.parentNode;
+            if (grid && grid.classList && (grid.classList.contains('mapping--grid') || grid.classList.contains('category-full')) && data.id) {
+                var seen = grid.mobui_seen || (grid.mobui_seen = {});
+                var gkey = (isSeries(data) ? 'tv' : 'movie') + ':' + data.id;
+                if (seen[gkey] && seen[gkey] !== el && document.body.contains(seen[gkey])) { el.classList.add('mobui-dup'); return; }
+                seen[gkey] = el;
+            }
 
             if (data.mobui_continue) this.ownContinue(el);
 
