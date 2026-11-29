@@ -2883,3 +2883,14 @@ body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep { gap: 16px !important;
 /* Пока скелетон, шапка прозрачная, а не скрытая: трейлер уже играет под обложкой, и его
    5 секунд «загрузки» совпадают с загрузкой страницы (скрытый плеер браузер не запускает) */
 body.mobui-onl .scroll__body.mobui-onl-wait > .mobui-online { visibility: visible !important; opacity: 0; pointer-events: none; }
+/* Список: текстовая колонка до правого края, иначе шкала у каждой карточки своей длины */
+.mobui-ep--list .mobui-ep__info { flex: 1 1 auto; min-width: 0; align-self: stretch; }
+/* Длинные названия (у PidTor в одном файле куча озвучек) — не больше двух строк с многоточием */
+.mobui-ep--movie .mobui-ep__title {
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}

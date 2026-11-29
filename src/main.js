@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.2.4';
+    var VERSION = '0.2.5';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3298,6 +3298,7 @@
                     var send = function (func, args) {
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) { }
                     };
+                    var reloadAt = null, restoreSound = false;
                     var muted = true, started = false, playing = false, acted = 0, hideTimer, resume = null, now = 0, cover = null, COVER = 5.2;
                     // обложка поверх ролика, пока он не дойдёт до until (секунды ролика)
                     var hide = function (from, until) { cover = { until: until || COVER, t: Date.now() }; box.addClass('resuming'); };
@@ -3313,7 +3314,8 @@
                     var resumeAt = function (at) {
                         var back = Math.max(0, at - COVER);
                         hide(back, Math.max(COVER, at));
-                        resume = { at: back, t0: Date.now(), wantSound: !muted, tries: 0 };
+                        resume = { at: back, t0: Date.now(), wantSound: !muted || restoreSound, tries: 0 };
+                        restoreSound = false;
                         send('seekTo', [back, true]); send('playVideo');
                         watch();
                     };
@@ -3352,7 +3354,7 @@
                         if (typeof info.currentTime === 'number' && dur) {
                             // первые COVER секунд ролика всегда под обложкой — человек их не видит,
                             // поэтому шкала начинается с момента, когда появилась картинка
-                            var shown = cover ? (cover.slow ? 0 : cover.until) : info.currentTime;
+                            var shown = reloadAt != null ? reloadAt : cover ? (cover.slow ? 0 : cover.until) : info.currentTime;
                             if (!started && !cover) shown = 0;
                             var vis = Math.max(0, shown), vdur = Math.max(1, dur);
                             box.find('.mobui-tr__time').text(clock(vis) + ' / ' + clock(vdur));
@@ -3387,15 +3389,29 @@
                                 send('seekTo', [0, true]); send('playVideo');
                                 slow();
                             }
+                            else if (reloadAt != null) { if (st0 === 1) send('pauseVideo'); }
                             else if (Date.now() - acted > 1200 && (st0 === 1 || st0 === 2)) setPlaying(st0 === 1);
                         }
                     };
                     window.addEventListener('message', onMsg);
-                    frame.on('load', function () {
+                    // Обработчик — нативный: при смене источника Lampa пересоздаёт страницу, стирает jQuery-обработчики,
+                    // а браузер при переносе шапки перезагружает iframe. Новый плеер начинает с нуля —
+                    // продолжаем с того же места: если шёл — сразу, если стоял на паузе — по нажатию «плей»
+                    var loads = 0;
+                    frame[0].addEventListener('load', function () {
+                        loads++;
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui' }), '*'); } catch (e) { }
-                        // замедляем ещё до первого кадра, чтобы под обложкой ушло как можно меньше ролика
-                        send('setPlaybackRate', [0.25]);
-                        send('playVideo');
+                        if (loads === 1 || !started) {
+                            // замедляем ещё до первого кадра, чтобы под обложкой ушло как можно меньше ролика
+                            send('setPlaybackRate', [0.25]);
+                            send('playVideo');
+                            return;
+                        }
+                        var at = now;
+                        restoreSound = restoreSound || !muted;
+                        cover = null; resume = null;
+                        if (playing && box.hasClass('playing')) { reloadAt = null; resumeAt(at); }
+                        else { reloadAt = at; send('pauseVideo'); }
                     });
 
                     onTap(box.find('.mobui-tr__toggle'), function () {
@@ -3405,7 +3421,8 @@
                         else {
                             setPlaying(true);
                             ui(true);
-                            if (box.hasClass('playing')) resumeAt(now); else { send('playVideo'); if (cover && cover.slow) slow(); }
+                            if (box.hasClass('playing')) { var from = reloadAt != null ? reloadAt : now; reloadAt = null; resumeAt(from); }
+                            else { send('playVideo'); if (cover && cover.slow) slow(); }
                         }
                     });
                     // iOS иногда не даёт продолжить ролик со звуком: он висит на загрузке под обложкой.
