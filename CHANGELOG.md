@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.12**
+- If TMDB has no genre, the online page takes it from Trakt, translated into the interface language.
+
 **0.3.11**
 - On the online page the line under the title shows the genre instead of Movie/Series (as on Trakt). Everywhere else the Movie/Series label stays.
 

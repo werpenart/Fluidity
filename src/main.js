@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.11';
+    var VERSION = '0.3.12';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -112,6 +112,28 @@
             }
         } catch (e) { }
         return '';
+    }
+
+    // Жанры Trakt приходят английскими ключами без перевода — свой словарь на три языка
+    var TRAKT_GENRES = {"action": {"ru": "Боевик", "uk": "Бойовик", "en": "Action"}, "adventure": {"ru": "Приключения", "uk": "Пригоди", "en": "Adventure"}, "animation": {"ru": "Мультфильм", "uk": "Мультфільм", "en": "Animation"}, "anime": {"ru": "Аниме", "uk": "Аніме", "en": "Anime"}, "biography": {"ru": "Биография", "uk": "Біографія", "en": "Biography"}, "children": {"ru": "Детский", "uk": "Дитячий", "en": "Children"}, "comedy": {"ru": "Комедия", "uk": "Комедія", "en": "Comedy"}, "crime": {"ru": "Криминал", "uk": "Кримінал", "en": "Crime"}, "documentary": {"ru": "Документальный", "uk": "Документальний", "en": "Documentary"}, "donghua": {"ru": "Дунхуа", "uk": "Дунхуа", "en": "Donghua"}, "drama": {"ru": "Драма", "uk": "Драма", "en": "Drama"}, "family": {"ru": "Семейный", "uk": "Сімейний", "en": "Family"}, "fantasy": {"ru": "Фэнтези", "uk": "Фентезі", "en": "Fantasy"}, "game-show": {"ru": "Игровое шоу", "uk": "Ігрове шоу", "en": "Game Show"}, "history": {"ru": "История", "uk": "Історія", "en": "History"}, "holiday": {"ru": "Праздничный", "uk": "Святковий", "en": "Holiday"}, "home-and-garden": {"ru": "Дом и сад", "uk": "Дім і сад", "en": "Home & Garden"}, "horror": {"ru": "Ужасы", "uk": "Жахи", "en": "Horror"}, "mini-series": {"ru": "Мини-сериал", "uk": "Мінісеріал", "en": "Mini-Series"}, "music": {"ru": "Музыка", "uk": "Музика", "en": "Music"}, "musical": {"ru": "Мюзикл", "uk": "Мюзикл", "en": "Musical"}, "mystery": {"ru": "Детектив", "uk": "Детектив", "en": "Mystery"}, "news": {"ru": "Новости", "uk": "Новини", "en": "News"}, "reality": {"ru": "Реалити-шоу", "uk": "Реаліті-шоу", "en": "Reality"}, "romance": {"ru": "Мелодрама", "uk": "Мелодрама", "en": "Romance"}, "science-fiction": {"ru": "Фантастика", "uk": "Фантастика", "en": "Science Fiction"}, "short": {"ru": "Короткометражный", "uk": "Короткометражний", "en": "Short"}, "soap": {"ru": "Мыльная опера", "uk": "Мильна опера", "en": "Soap"}, "special-interest": {"ru": "Познавательный", "uk": "Пізнавальний", "en": "Special Interest"}, "sporting-event": {"ru": "Спорт", "uk": "Спорт", "en": "Sporting Event"}, "superhero": {"ru": "Супергерои", "uk": "Супергерої", "en": "Superhero"}, "suspense": {"ru": "Саспенс", "uk": "Саспенс", "en": "Suspense"}, "talk-show": {"ru": "Ток-шоу", "uk": "Ток-шоу", "en": "Talk Show"}, "thriller": {"ru": "Триллер", "uk": "Трилер", "en": "Thriller"}, "war": {"ru": "Военный", "uk": "Воєнний", "en": "War"}, "western": {"ru": "Вестерн", "uk": "Вестерн", "en": "Western"}};
+    var traktGenreCache = {};
+
+    // Первый жанр из Trakt, если у TMDB жанра нет
+    function traktGenre(card, cb) {
+        var tv = isSeries(card), key = (tv ? 'tv' : 'movie') + card.id;
+        if (traktGenreCache[key] !== undefined) return cb(traktGenreCache[key]);
+        var hdr = { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': Ratings.TRAKT };
+        $.ajax({ url: 'https://api.trakt.tv/search/tmdb/' + card.id + '?type=' + (tv ? 'show' : 'movie') + '&extended=full', headers: hdr, dataType: 'json', timeout: 10000 })
+            .done(function (res) {
+                var item = res && res[0] && (res[0].show || res[0].movie);
+                var slug = ((item && item.genres) || []).filter(function (g) { return g && g !== 'none'; })[0] || '';
+                var lang = (Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
+                var row = TRAKT_GENRES[slug];
+                var name = row ? (row[lang] || row.en) : slug.replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+                traktGenreCache[key] = name;
+                cb(name);
+            })
+            .fail(function () { cb(''); });
     }
 
     function hms(sec) {
@@ -3695,9 +3717,13 @@
             try { pg = Lampa.Api.sources.tmdb.parsePG(d) || ''; } catch (e) { }
             var run = tv ? ((d.episode_run_time || [])[0] || (d.last_episode_to_air || {}).runtime) : d.runtime;
 
-            // На странице онлайна вместо «Фильм/Сериал» — жанр (как у Trakt); если жанра нет — тип
-            var genre = cardGenre(d) || cardGenre(m) || t(tv ? 'series' : 'movie');
-            head.find('.mobui-online__meta').html(metaLine([genre, year, pg, run ? run + t('o_min') : '']));
+            // На странице онлайна вместо «Фильм/Сериал» — жанр (как у Trakt): из TMDB, иначе из Trakt, иначе тип
+            var rest = [year, pg, run ? run + t('o_min') : ''];
+            var genre = cardGenre(d) || cardGenre(m);
+            head.find('.mobui-online__meta').html(metaLine([genre || t(tv ? 'series' : 'movie')].concat(rest)));
+            if (!genre && m && m.id) traktGenre(m, function (g) {
+                if (g) head.find('.mobui-online__meta').html(metaLine([g].concat(rest)));
+            });
             if (d.name || d.title) head.find('.mobui-online__title').text(d.name || d.title);
             if (d.overview) head.find('.mobui-online__descr').text(d.overview);
             this.moreToggle(object);
