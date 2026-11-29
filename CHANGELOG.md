@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.20**
+- Home no longer jumps when the slider loads: space of the right size is reserved for it right away, and the finished slider takes that space.
+
 **0.3.19**
 - Without Lampac online (a different server), Watch and a card tap open UAFresh in our style when it is installed, instead of Lampa's movie page.
 

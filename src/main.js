@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.19';
+    var VERSION = '0.3.20';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2242,13 +2242,31 @@
 
                 // Свои фильмы уже есть (из кэша или TMDB) — ряд главной не нужен, строим сразу
                 var own = self.movies.length >= 3;
+                // Пока слайдера нет — заглушка его размера, чтобы он потом не сдвигал страницу вниз
+                if (body.length && !body.children('.mobui-hero').length) self.placeholder(body);
+                // Ряд-источник слайдера потом прячется — прячем сразу, иначе страница подпрыгнет вверх
+                var src = self.sourceLine(render);
+                if (src.length) src.addClass('mobui-hero-source');
+
                 if (ready && body.length && (own || (line.length && line.find('.card').length >= 3))) {
-                    if (!body.children('.mobui-hero').length) self.build(body, line);
+                    if (!body.children('.mobui-hero:not(.mobui-hero--wait)').length) self.build(body, line);
                 }
                 else if (tries++ < 400) setTimeout(check, 50);
+                // Так и не дождались — заглушку убираем
+                else {
+                    body.children('.mobui-hero--wait').remove();
+                    body.find('.mobui-hero-source').removeClass('mobui-hero-source');
+                }
             };
 
             check();
+        },
+
+        placeholder: function (body) {
+            body.prepend('<div class="mobui-hero mobui-hero--wait"><div class="mobui-hero__track"><div class="mobui-hero__slide">' +
+                '<div class="mobui-hero__poster"></div></div></div>' +
+                '<div class="mobui-hero__pager"><div class="mobui-hero__dots"><span class="mobui-hero__dot active"></span></div>' +
+                '<div class="mobui-hero__pause">' + icon('pause') + '</div></div></div>');
         },
 
         // Источник слайдера — новинки: ряд «Сейчас смотрят» (в кино/цифре сейчас),
@@ -2306,7 +2324,12 @@
             var self = this;
             var items = this.collect(line);
 
-            if (!items.length) return;
+            // Слайдер не из чего собрать — убираем заглушку и возвращаем ряд
+            if (!items.length) {
+                body.children('.mobui-hero--wait').remove();
+                body.find('.mobui-hero-source').removeClass('mobui-hero-source');
+                return;
+            }
 
             var hero = $('<div class="mobui-hero"><div class="mobui-hero__track"></div><div class="mobui-hero__pager"><div class="mobui-hero__dots"></div><div class="mobui-hero__pause">' + icon('pause') + icon('play-16') + '</div></div></div>');
             var track = hero.find('.mobui-hero__track');
@@ -2371,7 +2394,10 @@
 
             hero.data('items', items);
             hero.data('index', 0);
-            body.prepend(hero);
+            // Встаём на место заглушки того же размера — страница не прыгает
+            var hold = body.children('.mobui-hero--wait');
+            if (hold.length) hold.first().replaceWith(hero);
+            else body.prepend(hero);
 
             // Первый ряд целиком показан в карусели — прячем его, как в макете
             line.addClass('mobui-hero-source');
@@ -2518,7 +2544,7 @@
         },
 
         resume: function () {
-            var hero = $('.activity--active .mobui-hero');
+            var hero = $('.activity--active .mobui-hero:not(.mobui-hero--wait)');
             if (hero.length) {
                 hero.find('.mobui-hero__slide').each(function (i) {
                     var items = hero.data('items') || [];

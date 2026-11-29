@@ -3034,3 +3034,6 @@ body.mobui .category-full .category-full__more,
 body.mobui .mapping--grid > :not(.card) { grid-column: 1 / -1; margin-top: 0; }
 /* Повтор карточки в полном списке (TMDB отдаёт один фильм на соседних страницах) */
 body.mobui .card.mobui-dup { display: none !important; }
+/* Заглушка слайдера, пока он грузится: тот же размер, без содержимого */
+.mobui-hero--wait { pointer-events: none; }
+.mobui-hero--wait .mobui-hero__pager { opacity: 0.4; }
