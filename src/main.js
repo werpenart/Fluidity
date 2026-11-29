@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.2';
+    var VERSION = '0.3.3';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3921,6 +3921,11 @@
             // Серии
             var items = body.find('.online-prestige--full');
             var seasonNum = season ? parseInt(String(season.subtitle || '').replace(/\D+/g, ''), 10) || 1 : 0;
+            // UAFresh не показывает вкладку, если сезон один, — номер есть в данных каждой серии
+            if (!seasonNum && tv && st.uaf) {
+                var it0 = items.first().data('item') || {};
+                seasonNum = parseInt(it0.season, 10) || 1;
+            }
             var self = this;
             var watched = 0;
             var next = null, lastSeen = -1;
@@ -4034,9 +4039,10 @@
                     var qs = [];
                     var items = list.map(function (it) {
                         var parts = String(it.title || '').split(/\s+[·•]\s+/);
-                        qs.push(which === 'source' ? normQuality(parts[1] || '') : '');
+                        // качество знают не все источники UAFresh — у остальных «—», чтобы ряд был ровным
+                        qs.push(which === 'source' ? (normQuality(parts[1] || '') || '—') : '');
                         var o = $.extend({}, it);
-                        o.title = parts[0];
+                        o.title = /^торент/i.test(parts[0]) ? t('w_torrents') + ' (UA)' : parts[0];
                         o.subtitle = '';
                         o.mobuiOrig = it;
                         return o;
@@ -4100,7 +4106,9 @@
                     }
                 }
                 el.find('.online-prestige__episode-number').text(it.episode || '');
-                el.find('.online-prestige__title').text($.trim(String(el.find('.uakino-online__title').text() || '').replace(/^\d+\.\s*/, '')));
+                el.find('.online-prestige__title').text($.trim(String(el.find('.uakino-online__title').text() || '')
+                    .replace(/^\d+\.\s*/, '')
+                    .replace(/^(серія|серия|епізод|эпизод|episode)\s*\d+\s*(?:[·•:.\-–—]\s*|$)/i, '')));
                 // шкала Lampa: переносим к себе (Lampa обновляет тот же элемент)
                 var tl = el.find('.uakino-online__timeline').children();
                 if (tl.length) el.find('.online-prestige__timeline').first().append(tl);
