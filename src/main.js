@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.26';
+    var VERSION = '0.3.27';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -207,13 +207,22 @@
         return c || null;
     }
 
-    function srcParse(title) {
+    function srcParse(title, key) {
+        var raw = String(title || '');
         // Lampac пишет некоторые названия с тегами: «Pid<s>T</s>or»
-        title = String(title || '').replace(/<[^>]*(>|$)/g, '').replace(/\s+/g, ' ').trim();
-        var m = String(title || '').match(/^(.*?)\s*[~\-–—]\s*(\d{3,4})p?\s*$/i);
-        if (!m) return { name: String(title || ''), q: '' };
-        var n = parseInt(m[2], 10);
-        return { name: m[1], q: n >= 2160 ? '4K' : n >= 1080 ? 'FHD' : n >= 720 ? 'HD' : 'SD' };
+        title = raw.replace(/<\/?(s|b|i|u|em|strong|small)\b[^>]*>/gi, '').replace(/<[^>]*(>|$)/g, ' ').replace(/\s+/g, ' ').trim();
+        var m = title.match(/^(.*?)\s*[~\-–—|•]?\s*(\d{3,4})p?\s*$/i);
+        var name = m ? m[1].replace(/\s*[~\-–—|•]\s*$/, '').trim() : title;
+        var q = '';
+        if (m) { var n = parseInt(m[2], 10); q = n >= 2160 ? '4K' : n >= 1080 ? 'FHD' : n >= 720 ? 'HD' : 'SD'; }
+        // Форки (Z01 и др.) иногда кладут имя только в картинку-иконку или отдают одно качество —
+        // берём имя из alt/title тегов, иначе из ключа источника
+        if (!name) {
+            var a = raw.match(/\b(?:alt|title)\s*=\s*["']([^"']+)["']/i);
+            name = a ? a[1].trim() : '';
+        }
+        if (!name && key) name = String(key).replace(/^vip_/, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        return { name: name, q: q };
     }
 
     // «Дубляж [Rus, WinMedia, 4K, SDR]» → «Дубляж (WinMedia)»: из скобок убираем язык и техданные
@@ -4042,7 +4051,7 @@
             if (!f) return;
             var list = f.get('sort') || [];
             var items = list.map(function (x) {
-                var p = srcParse(x.title);
+                var p = srcParse(x.title, x.source);
                 return { title: p.name, source: x.source, selected: !!x.selected, ghost: x.ghost };
             });
 
@@ -4133,7 +4142,7 @@
             var season = filt.filter(function (x) { return x.stype === 'season'; })[0];
             var voice = filt.filter(function (x) { return x.stype === 'voice'; })[0];
 
-            var sp = srcParse(src ? src.title : '');
+            var sp = srcParse(src ? src.title : '', src && src.source);
             st.srcQ = sp.q;
             head.find('.mobui-online__name').text(src ? sp.name : t('o_source'));
             head.find('.mobui-online__q').text(sp.q).toggle(!!sp.q);

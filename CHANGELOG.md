@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.27**
+- The source button shows the name with plugins that format source titles their own way (for example, Z01): if there is no name in the text, it is taken from the icon or from the source key. Long names stay on one line with an ellipsis.
+
 **0.3.26**
 - The online page works with MODSs: its episodes use their own classes (`online_modss__*`), and the plugin maps them to Lampac ones.
 - Source names no longer show HTML scraps (for example, «Collaps<span»).

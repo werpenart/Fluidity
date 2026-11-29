@@ -2219,7 +2219,7 @@ body.mobui-onl .explorer__files-body .scroll__body {
 .mobui-online__ctl svg { width: 18px; height: 18px; flex-shrink: 0; }
 .mobui-online__ctl i { display: flex; }
 .mobui-online__source { flex: 1; min-width: 0; }
-.mobui-online__source .mobui-online__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mobui-online__source .mobui-online__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobui-online__source svg,
 .mobui-online__pick svg { width: 16px; height: 16px; transform: rotate(90deg); opacity: 0.64; }
 
