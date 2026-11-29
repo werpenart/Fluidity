@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.4';
+    var VERSION = '0.3.3';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2471,7 +2471,7 @@
             Lampa.SettingsApi.addComponent({
                 component: 'mobui',
                 name: 'Fluidity',
-                icon: icon('s-fluidity')
+                icon: icon('s-interface')
             });
 
             var add = function (o) { o.component = 'mobui'; Lampa.SettingsApi.addParam(o); };
