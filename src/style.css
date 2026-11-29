@@ -1706,6 +1706,12 @@ body.mobui .selectbox__content {
         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
     }
     body.mobui .selectbox__content .mobui-sheet__border { border: 0; border-left: 1px solid var(--mu-glass-border); border-radius: 0; }
+    /* Lampa задаёт телу списка высоту «экран минус шапка» и не знает про наши отступы —
+       низ списка уходил за край, последний пункт не выбрать. Высоту даёт колонка, список скроллится внутри */
+    body.mobui .selectbox__content { display: flex !important; flex-direction: column; overflow: hidden; }
+    body.mobui .selectbox__head { flex-shrink: 0; }
+    body.mobui .selectbox__body { flex: 1 1 auto; height: auto !important; min-height: 0; }
+    body.mobui .selectbox__body > * { min-height: 0; }
 }
 
 /* Обводка поверх содержимого: на iOS правую сторону рамки перекрывали дочерние слои */
@@ -2991,3 +2997,5 @@ body.mobui-player-open { background: #000 !important; background-color: #000 !im
    с фиксированных слоёв (наш меш-фон, фон Lampa) — отсюда синяя полоса справа */
 body.mobui-player-open .mobui-bg,
 body.mobui-player-open > .background { visibility: hidden !important; }
+/* Диагностика поверх плеера: сверху, не перехватывает касания */
+body.mobui-player-open .mobui-diag { top: 8px; left: 18%; right: 18%; z-index: 100000; pointer-events: none; font-size: 10px; line-height: 14px; }

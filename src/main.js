@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.7';
+    var VERSION = '0.3.8';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2547,6 +2547,8 @@
                 field: { name: t('diag'), description: t('diag_descr') },
                 onChange: function (v) { Diag.toggle(on(v)); }
             });
+            // Версия плагина — последней строкой, чтобы было видно, что обновление подтянулось
+            title('mobui_t_version', 'Fluidity ' + VERSION);
             try { Lampa.Storage.set('mobui_testfill', false); Lampa.Storage.set('mobui_testclear', false); } catch (e) { }
         },
 
@@ -5357,16 +5359,37 @@
                 'gap: css ' + StatusBar.gap + ', js ' + (StatusBar.innerGap || 0),
                 'colors: page ' + getComputedStyle(document.documentElement).backgroundColor + ', theme ' + ((document.querySelector('meta[name="theme-color"]') || {}).content || '-') + ', tint ' + (Bg.color || '-'),
                 'body: ' + Math.round(document.body.getBoundingClientRect().height) + ', tabbar bottom: ' + (tab ? Math.round(tab.getBoundingClientRect().bottom) : '-'),
-                'viewport: ' + ((document.querySelector('meta[name="viewport"]') || {}).content || '')
+                'viewport: ' + ((document.querySelector('meta[name="viewport"]') || {}).content || ''),
+                'width: inner ' + window.innerWidth + ', client ' + document.documentElement.clientWidth + (vv ? ', visual ' + Math.round(vv.width) + ' @' + Math.round(vv.offsetLeft) : '') + ', safe L ' + this.env('left') + ' R ' + this.env('right'),
+                'bg: html ' + getComputedStyle(document.documentElement).backgroundColor + ', body ' + getComputedStyle(document.body).backgroundColor + ', player ' + document.body.classList.contains('mobui-player-open'),
+                'right edge: ' + this.edge(window.innerWidth - 1),
+                'left edge: ' + this.edge(0)
             ];
             return rows.join('\n');
+        },
+
+        // Что лежит у края экрана (сверху вниз по слоям) и какого оно цвета — ищем, откуда полоса
+        edge: function (x) {
+            var out = [];
+            try {
+                (document.elementsFromPoint(x, Math.round(window.innerHeight / 2)) || []).slice(0, 6).forEach(function (n) {
+                    var c = getComputedStyle(n).backgroundColor;
+                    out.push((n.tagName || '').toLowerCase() + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (c && c !== 'rgba(0, 0, 0, 0)' ? ' ' + c : ''));
+                });
+            } catch (e) { }
+            return out.join(' > ') || '-';
         },
 
         toggle: function (on) {
             if (!on) {
                 if (this.el) { this.el.remove(); this.el = null; }
+                clearInterval(this.timer);
                 return;
             }
+            // Обновляется сам: в плеере тапнуть по блоку не выйдет
+            var me = this;
+            clearInterval(this.timer);
+            this.timer = setInterval(function () { if (me.el) me.el.text(me.text()); }, 1500);
 
             if (!this.el) {
                 this.el = $('<pre class="mobui-diag"></pre>');

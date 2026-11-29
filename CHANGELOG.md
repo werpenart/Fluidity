@@ -6,6 +6,11 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.8**
+- On a rotated screen the last item in the sheets (for example the last episode in the playlist) no longer goes past the screen edge, and the list scrolls to the end.
+- The plugin version is shown at the bottom of the Fluidity settings.
+- Screen diagnostics refresh by themselves and work on top of the player: they show the width, the side safe areas and what lies at the screen edges.
+
 **0.3.7**
 - An episode counts as watched only from 90%. Before that it shows the eye, the percentage and a progress bar. Lampac marks an episode as viewed as soon as it starts, so its mark alone is no longer used.
 - After leaving the player, often in a different orientation, the trailer sits right under the header again.
