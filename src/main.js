@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.24';
+    var VERSION = '0.3.25';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -378,14 +378,37 @@
         }
     };
 
+    // Онлайн Lampac: имя компонента сервер может поменять в настройках, поэтому ищем не по имени,
+    // а по самому коду — видео-плагин, у компонента которого есть changeBalanser (онлайн Lampac и
+    // форки на его коде). Первым — 'lampac', если он есть
+    var onlineCache = { n: -1, list: [] };
+    function onlineComponents() {
+        var plugins = [];
+        try { plugins = (Lampa.Manifest && Lampa.Manifest.plugins) || []; } catch (e) { }
+        if (onlineCache.n === plugins.length) return onlineCache.list;
+        var list = [];
+        var check = function (name) {
+            if (!name || list.indexOf(name) >= 0 || name === 'uakino_online') return;
+            try {
+                var c = Lampa.Component.get(name);
+                if (c && /changeBalanser/.test(String(c))) list.push(name);
+            } catch (e) { }
+        };
+        check('lampac');
+        plugins.forEach(function (p) { if (p && p.type === 'video') check(p.component); });
+        onlineCache = { n: plugins.length, list: list };
+        return list;
+    }
+    function isOnlineComponent(name) { return !!name && onlineComponents().indexOf(name) >= 0; }
+
     function watchOnline(card) {
         var act = Lampa.Storage.get('mobui_watch', 'online');
         var m = $.extend({}, card);
         if (!m.title) m.title = m.name || m.original_name || '';
         if (!m.original_title) m.original_title = m.original_name || m.title;
         if (act && act !== 'online' && CardActions.run(m, act)) return;
-        var hasOnline = false;
-        try { hasOnline = !!Lampa.Component.get('lampac'); } catch (e) { }
+        var onlineName = onlineComponents()[0] || '';
+        var hasOnline = !!onlineName;
 
         // Онлайна Lampac нет (другой сервер) — открываем UAFresh в нашем виде, если он подключён,
         // и только потом страницу фильма Lampa
@@ -404,7 +427,7 @@
         Lampa.Activity.push({
             url: '',
             title: Lampa.Lang.translate('title_online'),
-            component: 'lampac',
+            component: onlineName,
             search: all[id] ? all[id] : movie.title,
             search_one: movie.title,
             search_two: movie.original_title,
@@ -471,7 +494,7 @@
                 if (e.type !== 'start') return;
                 if (e.component === 'main') self.fromHero();
                 else if (e.component === 'full') self.fromCard(e.object && e.object.card);
-                else if (e.component === 'lampac' || e.component === 'uakino_online') self.fromCard(e.object && e.object.movie, true);
+                else if (isOnlineComponent(e.component) || e.component === 'uakino_online') self.fromCard(e.object && e.object.movie, true);
             });
 
             Lampa.Listener.follow('full', function (e) {
@@ -3222,7 +3245,7 @@
                 if (e.type !== 'start') return;
                 // UAFresh — та же наша страница: его данные и плеер, наш вид
                 var uaf = e.component === 'uakino_online' && !!e.object;
-                var on = (e.component === 'lampac' && e.object && !self.nova()) || uaf;
+                var on = (isOnlineComponent(e.component) && e.object && !self.nova()) || uaf;
                 document.body.classList.toggle('mobui-onl', !!on);
                 document.body.classList.toggle('mobui-uaf', !!uaf);
                 if (uaf) e.object.mobuiUaf = true;
