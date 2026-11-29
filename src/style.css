@@ -2953,3 +2953,5 @@ body.mobui-uaf .uakino-online__actions .uakino-online__filter {
     background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.08);
     font: 500 14px/20px var(--mu-sans); color: #fff; transform: none !important;
 }
+/* Сезон без озвучки (или наоборот) — кнопка на всю ширину */
+.mobui-online__row--one > * { flex: 1 1 auto !important; max-width: none !important; width: 100% !important; }

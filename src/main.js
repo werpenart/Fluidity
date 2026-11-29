@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.1';
+    var VERSION = '0.3.2';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -169,6 +169,18 @@
     }
 
     // «Phantom ~ 2160p», «ZetflixDB - 1080p» → имя и бейдж качества
+    // Что на самом деле прокручивается: в зависимости от версии Lampa и режима это .scroll или .scroll__content
+    function scrollerOf(el) {
+        var n = el && el.parentElement;
+        while (n && n !== document.body) {
+            var oy = getComputedStyle(n).overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+            n = n.parentElement;
+        }
+        var c = el && el.closest && (el.closest('.scroll') || el.closest('.scroll__content'));
+        return c || null;
+    }
+
     function srcParse(title) {
         // Lampac пишет некоторые названия с тегами: «Pid<s>T</s>or»
         title = String(title || '').replace(/<[^>]*>/g, '');
@@ -3080,7 +3092,7 @@
             st.waitUntil = Date.now() + 5000;
             // Lampac фокусирует последний просмотренный вариант, и Lampa прокручивает к нему —
             // на телефоне страница открывалась не сверху. Пока человек сам не тронул экран, держим верх
-            st.topUntil = Date.now() + 8000;
+            st.topUntil = Infinity;
             setTimeout(function () { self.sync(object); }, 5100);
 
             this.observe(object);
@@ -3414,7 +3426,7 @@
                         // положение считаем «как при прокрутке в самом верху», чтобы отскок
                         // или прокрученный список не сбрасывали отступ
                         cover.style.marginTop = '0px';
-                        var sc = head.closest('.scroll__content')[0];
+                        var sc = scrollerOf(head[0]);
                         var list = head.closest('.scroll__body')[0];
                         var moved = 0;
                         try { moved = list ? new DOMMatrix(getComputedStyle(list).transform).m42 : 0; } catch (e) { }
@@ -3865,7 +3877,7 @@
 
             this.guard(body[0], head[0]);
             if (head[0].parentNode !== body[0] || body[0].firstChild !== head[0]) body.prepend(head);
-            var sc = body.closest('.scroll__content')[0];
+            var sc = scrollerOf(body[0]);
             if (sc && !sc.mobuiTop) {
                 sc.mobuiTop = true;
                 var touched = function () { st.topUntil = 0; };
@@ -3896,7 +3908,7 @@
             head.find('.mobui-online__q').text(sp.q).toggle(!!sp.q);
             head.find('.mobui-online__season').toggle(!!season);
             head.find('.mobui-online__voice').toggle(!!voice);
-            head.find('.mobui-online__row--pick').toggle(!!(season || voice));
+            head.find('.mobui-online__row--pick').toggle(!!(season || voice)).toggleClass('mobui-online__row--one', !(season && voice));
             if (voice) head.find('.mobui-online__voice b').text(voice.subtitle || '');
             if (season) head.find('.mobui-online__season b').text(season.subtitle || '');
 
@@ -4011,7 +4023,36 @@
         uafButton: function (object, which) {
             var p = this.uafParts(object);
             var b = which === 'voice' ? p.voice : p.source;
-            if (b.length) b.trigger('hover:enter');
+            if (!b.length) return;
+            // UAFresh откроет свою шторку через Lampa.Select.show — подменяем её на нашу:
+            // название без «· 1080p», качество бейджем, без второй строки; выбор отдаём ему
+            var orig = Lampa.Select.show;
+            Lampa.Select.show = function (params) {
+                Lampa.Select.show = orig;
+                try {
+                    var list = params.items || [];
+                    var qs = [];
+                    var items = list.map(function (it) {
+                        var parts = String(it.title || '').split(/\s+[·•]\s+/);
+                        qs.push(which === 'source' ? normQuality(parts[1] || '') : '');
+                        var o = $.extend({}, it);
+                        o.title = parts[0];
+                        o.subtitle = '';
+                        o.mobuiOrig = it;
+                        return o;
+                    });
+                    SelectBox.pick = which === 'source' ? { badges: qs } : {};
+                    var onSelect = params.onSelect;
+                    return orig.call(this, $.extend({}, params, {
+                        title: t(which === 'source' ? 'o_source' : 'o_voice'),
+                        items: items,
+                        onSelect: function (a) { return onSelect && onSelect(a.mobuiOrig || a); }
+                    }));
+                } catch (e) { return orig.apply(this, arguments); }
+            };
+            b.trigger('hover:enter');
+            // если UAFresh шторку не открыл — возвращаем как было
+            setTimeout(function () { if (Lampa.Select.show !== orig) Lampa.Select.show = orig; }, 1500);
         },
 
         uafSeason: function (object) {
