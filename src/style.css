@@ -2880,3 +2880,6 @@ body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-ra
 body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep { gap: 16px !important; }
 /* Разделитель по макету: белый 8%, по 24 px до «Подробнее» и до источника (в колонке gap 16 + 8) */
 .mobui-online__sep { background: rgba(255, 255, 255, 0.08); margin: 8px 0 0; }
+/* Пока скелетон, шапка прозрачная, а не скрытая: трейлер уже играет под обложкой, и его
+   5 секунд «загрузки» совпадают с загрузкой страницы (скрытый плеер браузер не запускает) */
+body.mobui-onl .scroll__body.mobui-onl-wait > .mobui-online { visibility: visible !important; opacity: 0; pointer-events: none; }

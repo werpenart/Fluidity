@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.2.2';
+    var VERSION = '0.2.3';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -3271,7 +3271,8 @@
                     // Плеер ровно по блоку 16:9. В Lampa стоит <meta name="referrer" content="never">,
                     // а без referrer YouTube отвечает ошибкой 153 — referrerpolicy на самом iframe
                     var frame = $('<iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" frameborder="0"></iframe>');
-                    frame.attr('src', 'https://www.youtube.com/embed/' + key + '?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin);
+                    // nocookie: без рекламы перед роликом (обычный youtube.com её крутит — под обложкой это выглядело как долгая загрузка)
+                    frame.attr('src', 'https://www.youtube-nocookie.com/embed/' + key + '?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin);
                     box.find('.mobui-online__yt').append(frame);
                     head.find('.mobui-online__cover').prepend(box);
                     // верх трейлера — вплотную к низу шапки, сколько бы ни было отступа у списка
@@ -3341,10 +3342,13 @@
                         // пока ролик идёт под обложкой, для человека это загрузка — шкала стоит
                         // на точке, с которой он увидит видео
                         if (typeof info.currentTime === 'number' && dur) {
+                            // первые COVER секунд ролика всегда под обложкой — человек их не видит,
+                            // поэтому шкала начинается с момента, когда появилась картинка
                             var shown = cover ? cover.until : info.currentTime;
                             if (!started && !cover) shown = 0;
-                            box.find('.mobui-tr__time').text(clock(shown) + ' / ' + clock(dur));
-                            box.find('.mobui-tr__line > div').css('width', Math.min(100, shown / dur * 100) + '%');
+                            var vis = Math.max(0, shown - COVER), vdur = Math.max(1, dur - COVER);
+                            box.find('.mobui-tr__time').text(clock(vis) + ' / ' + clock(vdur));
+                            box.find('.mobui-tr__line > div').css('width', Math.min(100, vis / vdur * 100) + '%');
                         }
                         // YouTube после старта, продолжения и любой перемотки ~5 с держит поверх ролика
                         // название, логотип и «Ещё видео» и сам их гасит. Всё это время ролик идёт
@@ -3422,7 +3426,7 @@
                         if (!document.body.contains(box[0])) { clearInterval(vis); window.removeEventListener('message', onMsg); send('pauseVideo'); return; }
                         // Lampa не прячет страницы из истории, а кладёт новую поверх: смотрим на активную
                         var act = box.closest('.activity');
-                        var shown = !!box[0].offsetParent && (!act.length || act.hasClass('activity--active')) && !box.closest('.mobui-onl-wait').length;
+                        var shown = !!box[0].offsetParent && (!act.length || act.hasClass('activity--active'));
                         // автозапуск мог не пройти, пока страница была под скелетоном — повторяем
                         if (shown && !started && kicks < 6) {
                             kicks++;
