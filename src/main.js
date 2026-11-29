@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.17';
+    var VERSION = '0.3.18';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2087,11 +2087,18 @@
                 if (e.component === 'main' && e.type === 'start') self.resume();
             });
 
+            // Последний список слайдов из кэша: слайдер строится сразу при запуске, не дожидаясь
+            // ответа TMDB и рядов главной. Свежий список приходит в фоне и показывается
+            // при следующем заходе на главную
+            var cached = this.fromCache();
+
             var act = Lampa.Activity.active();
             if (act && act.component === 'main') this.wait(act);
 
+            var before = this.signature();
             this.loadSeries();
             this.loadMovies();
+            if (cached) setTimeout(function () { if (self.signature() !== before) self.stale = true; }, 15000);
 
             // Приложение на iPhone может висеть открытым днями: раз в 3 часа обновляем
             // список, а слайдер пересобираем при следующем заходе на главную
@@ -2104,6 +2111,44 @@
         },
 
         stale: false,
+        CACHE: 'mobui_hero_cache',
+
+        // Только нужные слайдеру поля TMDB — кэш маленький
+        slim: function (c) {
+            var keep = ['id', 'title', 'name', 'original_title', 'original_name', 'poster_path', 'backdrop_path', 'release_date',
+                'first_air_date', 'vote_average', 'genre_ids', 'original_language', 'overview', 'media_type', 'source'];
+            var o = {};
+            keep.forEach(function (k) { if (c[k] !== undefined) o[k] = c[k]; });
+            return o;
+        },
+
+        fromCache: function () {
+            try {
+                var c = Lampa.Storage.get(this.CACHE, '{}');
+                if (typeof c === 'string') c = JSON.parse(c || '{}');
+                // Не старше суток, на том же языке
+                var lang = Lampa.Storage.get('language', 'ru');
+                if (!c || !c.ts || Date.now() - c.ts > 24 * 3600 * 1000 || c.lang !== lang) return false;
+                if (!(c.movies || []).length) return false;
+                this.movies = c.movies;
+                this.series = c.series || [];
+                this.moviesDone = this.seriesDone = true;
+                return true;
+            } catch (e) { return false; }
+        },
+
+        saveCache: function () {
+            if (!this.movies.length) return;
+            var self = this;
+            try {
+                Lampa.Storage.set(this.CACHE, {
+                    ts: Date.now(),
+                    lang: Lampa.Storage.get('language', 'ru'),
+                    movies: this.movies.map(function (c) { return self.slim(c); }),
+                    series: this.series.map(function (c) { return self.slim(c); })
+                });
+            } catch (e) { }
+        },
 
         signature: function () {
             return this.movies.concat(this.series).map(function (c) { return c.id; }).join(',');
@@ -2126,13 +2171,15 @@
             var minYear = new Date().getFullYear() - 1;
             try {
                 Lampa.Api.sources.tmdb.get('trending/movie/day', {}, function (json) {
-                    self.movies = (json.results || []).filter(function (c) {
+                    var list = (json.results || []).filter(function (c) {
                         return c.poster_path && c.backdrop_path && parseInt(cardYear(c), 10) >= minYear;
                     }).slice(0, 6).map(function (c) {
                         c.source = 'tmdb';
                         return c;
                     });
+                    if (list.length) self.movies = list;
                     self.moviesDone = true;
+                    self.saveCache();
                 }, function () { self.moviesDone = true; });
             } catch (e) { this.moviesDone = true; }
         },
@@ -2154,13 +2201,15 @@
 
             try {
                 Lampa.Api.sources.tmdb.get(method, {}, function (json) {
-                    self.series = (json.results || []).filter(function (c) {
+                    var list = (json.results || []).filter(function (c) {
                         return c.poster_path && c.backdrop_path;
                     }).slice(0, 4).map(function (c) {
                         c.source = 'tmdb';
                         return c;
                     });
+                    if (list.length) self.series = list;
                     self.seriesDone = true;
+                    self.saveCache();
                 }, function () { self.seriesDone = true; });
             } catch (e) { this.seriesDone = true; }
         },
@@ -2186,7 +2235,9 @@
                 // Ждём новые сериалы (до ~2,5 с), чтобы слайдер не пересобирался потом
                 var ready = (self.seriesDone && self.moviesDone) || tries > 50;
 
-                if (ready && body.length && line.length && line.find('.card').length >= 3) {
+                // Свои фильмы уже есть (из кэша или TMDB) — ряд главной не нужен, строим сразу
+                var own = self.movies.length >= 3;
+                if (ready && body.length && (own || (line.length && line.find('.card').length >= 3))) {
                     if (!body.children('.mobui-hero').length) self.build(body, line);
                 }
                 else if (tries++ < 400) setTimeout(check, 50);

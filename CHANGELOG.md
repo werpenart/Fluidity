@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.18**
+- The "Trending today" slider appears right away on launch: the last list is kept (up to a day) and the slider no longer waits for the home rows. A fresh list loads in the background and shows the next time you open Home.
+
 **0.3.17**
 - No more duplicates in full lists: TMDB repeats a title on neighbouring pages of the trends, and the repeat is now hidden.
 
