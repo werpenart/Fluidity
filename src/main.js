@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.2.6';
+    var VERSION = '0.2.7';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -209,27 +209,106 @@
 
     // «Смотреть»: сразу онлайн-просмотр Lampac (как кнопка «Онлайн» на странице фильма),
     // если онлайн-плагина нет — открываем страницу фильма
+    // Кнопки карточки фильма Lampa без самой карточки. Плагины (Lampac, UAFresh и др.) добавляют свои
+    // кнопки по событию «full: complite» в разметку страницы фильма. Отдаём им невидимую заготовку
+    // с теми же контейнерами — они вставляют туда кнопки с рабочими обработчиками, и мы нажимаем нужную.
+    // Список вариантов для настроек запоминаем с настоящих карточек, которые открывает человек
+    var CardActions = {
+        KEY: 'mobui_watch_opts',
+        values: null,
+        keyOf: function (b) {
+            var cls = b.attr('class') || '';
+            var label = $.trim(b.find('span').first().text() || b.text());
+            if (/lampac--button|view--online/.test(cls)) return 'online';
+            if (/view--torrent/.test(cls)) return 'torrents';
+            if (/view--trailer/.test(cls)) return 'trailers';
+            if (/uakino|ua\s*-?\s*fresh/i.test(cls + ' ' + label)) return 'uafresh';
+            return label ? 'btn:' + label.toLowerCase() : '';
+        },
+        buttons: function (root) {
+            var self = this, out = [], seen = {};
+            root.find('.full-start__button').not('.cbx-btn').each(function () {
+                var b = $(this);
+                var k = self.keyOf(b);
+                if (!k || seen[k] || /button--(play|reaction|book|options|subscribe)/.test(b.attr('class') || '')) return;
+                seen[k] = 1;
+                out.push({ key: k, label: $.trim(b.find('span').first().text() || b.text()), el: b });
+            });
+            return out;
+        },
+        // запомнить варианты с открытой карточки (для списка в настройках)
+        remember: function (root) {
+            var list = this.buttons(root);
+            if (!list.length) return;
+            var saved = Lampa.Storage.get(this.KEY, '{}') || {};
+            if (typeof saved === 'string') { try { saved = JSON.parse(saved); } catch (e) { saved = {}; } }
+            var changed = false;
+            list.forEach(function (b) { if (b.label && saved[b.key] !== b.label) { saved[b.key] = b.label; changed = true; } });
+            if (changed) Lampa.Storage.set(this.KEY, saved);
+            this.fill();
+        },
+        // варианты для настройки «Кнопка Смотреть»: объект общий с настройкой, дополняем на месте
+        fill: function () {
+            if (!this.values) return;
+            var saved = Lampa.Storage.get(this.KEY, '{}') || {};
+            if (typeof saved === 'string') { try { saved = JSON.parse(saved); } catch (e) { saved = {}; } }
+            for (var k in saved) if (!this.values[k] && k !== 'trailers') this.values[k] = saved[k];
+        },
+        collect: function (card) {
+            var root = $('<div class="mobui-ghost-card" style="display:none">' +
+                '<div class="full-start-new__buttons full-start__buttons"></div>' +
+                '<div class="buttons--container"><div class="full-start__button selector view--torrent"><span>' + esc(Lampa.Lang.translate('title_torrents')) + '</span></div></div>' +
+            '</div>');
+            var ctrl = Lampa.Controller.enabled && Lampa.Controller.enabled();
+            try {
+                Lampa.Listener.send('full', {
+                    type: 'complite',
+                    mobui_ghost: true,
+                    data: { movie: card },
+                    object: { card: card, method: isSeries(card) ? 'tv' : 'movie', activity: { render: function () { return root; } } }
+                });
+            } catch (e) { }
+            // плагины не должны перехватывать управление пустой заготовкой
+            try { if (ctrl && Lampa.Controller.enabled().name !== ctrl.name) Lampa.Controller.toggle(ctrl.name); } catch (e) { }
+            return this.buttons(root);
+        },
+        run: function (card, key) {
+            var list = this.collect(card);
+            var hit = null;
+            list.forEach(function (b) { if (!hit && b.key === key) hit = b; });
+            if (!hit) return false;
+            if (key === 'torrents') {
+                Lampa.Activity.push({
+                    url: '',
+                    title: Lampa.Lang.translate('title_torrents'),
+                    component: 'torrents',
+                    search: card.original_title || card.title,
+                    search_one: card.title,
+                    search_two: card.original_title,
+                    movie: card,
+                    page: 1
+                });
+                return true;
+            }
+            hit.el.trigger('hover:enter');
+            return true;
+        },
+        init: function () {
+            var self = this;
+            Lampa.Listener.follow('full', function (e) {
+                if (e.type !== 'complite' || e.mobui_ghost) return;
+                // кнопки плагинов появляются в тот же момент или чуть позже
+                setTimeout(function () { try { self.remember($(e.object.activity.render())); } catch (x) { } }, 600);
+            });
+        }
+    };
+
     function watchOnline(card) {
         var act = Lampa.Storage.get('mobui_watch', 'online');
-        var has = function (c) { try { return !!Lampa.Component.get(c); } catch (e) { return false; } };
         var m = $.extend({}, card);
         if (!m.title) m.title = m.name || m.original_name || '';
         if (!m.original_title) m.original_title = m.original_name || m.title;
-        if (act === 'uafresh' && has('uakino_online')) {
-            return Lampa.Activity.push({ url: '', title: 'UAFresh', component: 'uakino_online', movie: m, page: 1 });
-        }
-        if (act === 'torrents' && has('torrents')) {
-            return Lampa.Activity.push({
-                url: '',
-                title: Lampa.Lang.translate('title_torrents'),
-                component: 'torrents',
-                search: m.original_title || m.title,
-                search_one: m.title,
-                search_two: m.original_title,
-                movie: m,
-                page: 1
-            });
-        }
+        if (act && act !== 'online' && CardActions.run(m, act)) return;
         var hasOnline = false;
         try { hasOnline = !!Lampa.Component.get('lampac'); } catch (e) { }
 
@@ -2335,6 +2414,18 @@
 
             Lampa.Settings.listener.follow('open', function (e) {
                 if (e.name === 'mobui' && e.body) $(e.body).addClass('mobui-settings-own');
+                // варианты «Смотреть» — кнопки, которые сейчас добавляют в карточку установленные плагины
+                if (e.name === 'mobui') {
+                    try {
+                        var probe = CardActions.collect({ id: 0, title: '', original_title: '', name: '', source: 'tmdb' });
+                        var saved = {};
+                        probe.forEach(function (b) { if (b.key !== 'trailers' && b.label) saved[b.key] = b.label; });
+                        var old = Lampa.Storage.get(CardActions.KEY, '{}') || {};
+                        if (typeof old === 'string') { try { old = JSON.parse(old); } catch (x) { old = {}; } }
+                        Lampa.Storage.set(CardActions.KEY, $.extend(old, saved));
+                        CardActions.fill();
+                    } catch (x) { }
+                }
                 if (e.name === 'main') setTimeout(function () { self.decorate(e.body || $('.settings__body')); }, 0);
             });
 
@@ -2356,8 +2447,9 @@
 
             // ---- Главная ----
             title('mobui_t_home', t('s_home'));
+            CardActions.fill && setTimeout(function () { CardActions.fill(); }, 0);
             add({
-                param: { name: 'mobui_watch', type: 'select', values: { online: t('w_online'), uafresh: t('w_uafresh'), torrents: t('w_torrents') }, default: 'online' },
+                param: { name: 'mobui_watch', type: 'select', values: (CardActions.values = { online: t('w_online'), torrents: t('w_torrents') }), default: 'online' },
                 field: { name: t('watch_act'), description: t('watch_act_descr') }
             });
             add({
@@ -2926,6 +3018,7 @@
                     old.wait = true;
                     old.lastMut = Date.now();
                     old.waitUntil = Date.now() + 4000;
+                    old.topUntil = Date.now() + 6000;
                     setTimeout(function () { self.sync(object); }, 4100);
                     this.observe(object);
                 }
@@ -2949,6 +3042,9 @@
             // Пока данные не собрались — скелетон, потом всё проявляется разом
             st.wait = true;
             st.waitUntil = Date.now() + 5000;
+            // Lampac фокусирует последний просмотренный вариант, и Lampa прокручивает к нему —
+            // на телефоне страница открывалась не сверху. Пока человек сам не тронул экран, держим верх
+            st.topUntil = Date.now() + 8000;
             setTimeout(function () { self.sync(object); }, 5100);
 
             this.observe(object);
@@ -3731,6 +3827,17 @@
 
             this.guard(body[0], head[0]);
             if (head[0].parentNode !== body[0] || body[0].firstChild !== head[0]) body.prepend(head);
+            var sc = body.closest('.scroll__content')[0];
+            if (sc && !sc.mobuiTop) {
+                sc.mobuiTop = true;
+                var touched = function () { st.topUntil = 0; };
+                sc.addEventListener('touchstart', touched, { passive: true });
+                sc.addEventListener('wheel', touched, { passive: true });
+                sc.addEventListener('scroll', function () {
+                    if (Date.now() < (st.topUntil || 0) && sc.scrollTop > 0) sc.scrollTop = 0;
+                }, { passive: true });
+            }
+            if (sc && Date.now() < (st.topUntil || 0) && sc.scrollTop > 0) sc.scrollTop = 0;
             if (st.rel && body[0].lastChild !== st.rel[0]) body.append(st.rel);
             body.toggleClass('mobui-ep--list', st.view === 'list').toggleClass('mobui-ep--grid', st.view !== 'list').toggleClass('mobui-ep--movie', !isSeries(st.movie));
 
@@ -5071,7 +5178,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, CardPress, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search, RelSource, Online];
+        var parts = [TapGuard, CardPress, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, Online];
 
         parts.forEach(function (part) {
             try { part.init(); }
