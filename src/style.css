@@ -3042,24 +3042,36 @@ body.mobui .card.mobui-dup { display: none !important; }
 .mobui-hero--wait .mobui-hero-skel__watch { display: block; width: 180px; height: 48px; border-radius: 999px; }
 .mobui-hero--wait .mobui-hero-skel__book { display: block; width: 48px; height: 48px; border-radius: 50%; }
 
-/* ---------- Плейлист плеера (макет «Online - Player (Playlist)») ---------- */
-body.mobui .mobui-pl .selectbox-item { padding: 6px 8px !important; margin: 0 8px; min-height: 0; }
-body.mobui .mobui-pl .selectbox-item.selected { background: transparent !important; }
+/* ---------- Плейлист плеера (макет «Online - Player (Playlist)», 320 px) ---------- */
+@media screen and (min-width: 481px) {
+    body.mobui .selectbox.mobui-pl .selectbox__content { width: 320px !important; padding-top: var(--mu-safe-top) !important; }
+}
+body.mobui .mobui-pl .selectbox__head { padding: 12px 12px 12px 16px !important; min-height: 56px; box-sizing: border-box; }
+body.mobui .mobui-pl .selectbox__title { font: 500 20px/24px var(--mu-sans) !important; }
+body.mobui .mobui-pl .mobui-sheet__close { width: 32px; height: 32px; }
+body.mobui .mobui-pl .mobui-sheet__close svg { width: 17.5px; height: 17.5px; }
+body.mobui .mobui-pl .scroll__content { padding: 8px 0 16px !important; }
+body.mobui .mobui-pl .selectbox-item { padding: 0 !important; margin: 0 16px 12px !important; min-height: 0; border: 0 !important; border-radius: 4px; background: transparent !important; }
+body.mobui .mobui-pl .selectbox-item.focus,
+body.mobui .mobui-pl .selectbox-item:active { background: transparent !important; }
+body.mobui .mobui-pl .selectbox-item:active .mobui-pl__row { opacity: 0.7; }
 body.mobui .mobui-pl .selectbox-item .mobui-pl__hidden { display: none !important; }
 body.mobui .mobui-pl .selectbox-item::after,
 body.mobui .mobui-pl .selectbox-item.selected::after { display: none !important; }
-.mobui-pl__row { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
-.mobui-pl__thumb { position: relative; flex-shrink: 0; width: 88px; height: 50px; border-radius: 8px; overflow: hidden; background: rgba(255, 255, 255, 0.06); }
+.mobui-pl__row { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; min-width: 0; }
+.mobui-pl__thumb { position: relative; flex-shrink: 0; width: 88px; height: 50px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.06); }
 .mobui-pl__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mobui-pl__time { position: absolute; left: 4px; bottom: 4px; }
+body.mobui .mobui-pl__time { position: absolute; left: 4px; bottom: 4px; padding: 3px 4px; border-radius: 6px; font: 700 10px/12px var(--mu-mono); }
 .mobui-pl--started .mobui-pl__time { bottom: 9px; }
 .mobui-pl__bar { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.24); overflow: hidden; }
 .mobui-pl__bar > div { height: 100%; background: #fff; border-radius: 2px; }
 .mobui-pl__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .mobui-pl__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 20px; }
-.mobui-pl__date { font: 400 12px/14px var(--mu-sans); color: var(--mu-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.mobui .mobui-pl__top .mobui-rating { padding: 3px 4px; border-radius: 6px; gap: 2px; font: 500 10px/12px var(--mu-mono); }
+body.mobui .mobui-pl__top .mobui-rating svg { width: 10px; height: 10px; }
+.mobui-pl__date { font: 500 12px/14px var(--mu-sans); color: rgba(255, 255, 255, 0.48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mobui-pl__seen { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; font: 700 10px/12px var(--mu-mono); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; }
 .mobui-pl__seen svg { width: 16px; height: 16px; }
-.mobui-pl__title { font: 400 16px/16px var(--mu-sans); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-pl__title { font: 500 14px/16px var(--mu-sans); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mobui-pl--seen .mobui-pl__thumb img { opacity: 0.5; }
-.mobui-pl--seen .mobui-pl__title { color: var(--mu-text-2); }
+.mobui-pl--seen .mobui-pl__title { color: rgba(255, 255, 255, 0.48); }

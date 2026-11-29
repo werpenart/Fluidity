@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.23';
+    var VERSION = '0.3.24';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4550,6 +4550,13 @@
                 var tl = item.timeline || {};
                 try { if (tl.hash) tl = Lampa.Timeline.view(tl.hash) || tl; } catch (e) { }
                 var pct = Math.max(0, Math.min(100, tl.percent || 0));
+                // Текущая серия: сохранённый процент отстаёт, пока она играет — берём из самого видео
+                if (item.selected) {
+                    try {
+                        var v = document.querySelector('.player video');
+                        if (v && v.duration > 0) pct = Math.max(pct, Math.min(100, v.currentTime / v.duration * 100));
+                    } catch (x) { }
+                }
                 var seen = pct >= 90;
                 var sn = parseInt(item.season, 10) || 0, en = parseInt(item.episode, 10) || 0;
                 var cid = String((item.timeline && item.timeline.card) || '').replace(/^\D+_/, '');

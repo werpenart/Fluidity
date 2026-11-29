@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.24**
+- Playlist exactly to the mockup: sheet 320 px, 56 px header with a 20 px title and a 32 px close button, 50 px rows with 12 px gaps and 16 px side margins, title 14/16, date 12/14 at 48%.
+- The episode playing now gets Watched from 90% too: its progress is taken from the video itself, not from the saved timecode that lags behind.
+
 **0.3.23**
 - While the slider is being built, its place shows a skeleton: a shimmering poster with the Watch button, bookmark and dots, in the same style as the online page.
 
