@@ -1592,6 +1592,8 @@ body.mobui .modal__content { padding-bottom: var(--mu-safe-bottom); }
 
 /* Диагностика экрана */
 .mobui-diag {
+    /* Только показывает — касания проходят насквозь, иначе блок закрывал переключатели в настройках */
+    pointer-events: none;
     position: fixed;
     left: 16px;
     right: 16px;
