@@ -2878,3 +2878,5 @@ body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active { background: rg
 body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img,
 body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 8px; }
 body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep { gap: 16px !important; }
+/* Разделитель по макету: белый 8%, по 24 px до «Подробнее» и до источника (в колонке gap 16 + 8) */
+.mobui-online__sep { background: rgba(255, 255, 255, 0.08); margin: 8px 0; }
