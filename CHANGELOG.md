@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.22**
+- The player playlist follows the new mockup: a still with the runtime, rating and air date, title. A started episode has a thin progress bar on the still, a watched one (from 90%) is dimmed and shows Watched instead of the date. Rows never change height.
+
 **0.3.21**
 - Home opens at the very top: Lampa scrolled to the first row of cards and the slider ended up above the screen. For the first seconds, until you touch the screen, Home stays at the top.
 
