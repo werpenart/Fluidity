@@ -6,6 +6,12 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.7**
+- An episode counts as watched only from 90%. Before that it shows the eye, the percentage and a progress bar. Lampac marks an episode as viewed as soon as it starts, so its mark alone is no longer used.
+- After leaving the player, often in a different orientation, the trailer sits right under the header again.
+- The player playlist no longer highlights the current episode with a white plate. The playlist will be redesigned separately.
+- The page background layers are hidden under the player, so the screen edge stays black.
+
 **0.3.6**
 - While a video plays, the margins around it on a rotated screen are black, not the page colour or the colour of the last sheet. This also fixes the Lampa bug where the colour stays after the ⋯ menu or the playlist.
 - On a rotated screen the selection sheets look exactly like the settings panel: no rounding, 296 px wide, a border on the left.

@@ -2987,3 +2987,7 @@ body.mobui-uaf .uakino-online__actions .uakino-online__filter {
 html.mobui-player-black,
 html.mobui-player-black body,
 body.mobui-player-open { background: #000 !important; background-color: #000 !important; }
+/* Фоновые слои страницы под плеером не нужны: iOS берёт цвет поля у края экрана
+   с фиксированных слоёв (наш меш-фон, фон Lampa) — отсюда синяя полоса справа */
+body.mobui-player-open .mobui-bg,
+body.mobui-player-open > .background { visibility: hidden !important; }

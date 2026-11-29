@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.6';
+    var VERSION = '0.3.7';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -191,6 +191,16 @@
     }
 
     // «Дубляж [Rus, WinMedia, 4K, SDR]» → «Дубляж (WinMedia)»: из скобок убираем язык и техданные
+    // Просмотрено ли: Lampac ставит свою отметку «просмотрено» сразу при запуске серии,
+    // поэтому опираемся на шкалу Lampa: «просмотрено» — от 90%, иначе это начатая серия с процентом.
+    // Отметка без шкалы (поставили вручную) — тоже «просмотрено»
+    function epState(el) {
+        var bar = el.find('.online-prestige__timeline .time-line > div').first();
+        var pct = bar.length ? parseFloat(bar[0].style.width) || 0 : 0;
+        var mark = el.find('.online-prestige__viewed').length > 0;
+        return { pct: pct, seen: pct >= 90 || (mark && pct <= 0) };
+    }
+
     function voiceName(title) {
         title = String(title || '').trim();
         var m = title.match(/^(.*?)\s*\[(.*)\]\s*$/);
@@ -3420,6 +3430,8 @@
                     head.find('.mobui-online__cover').prepend(box);
                     // верх трейлера — вплотную к низу шапки, сколько бы ни было отступа у списка
                     var dock = function () {
+                        // Пока открыт плеер (и экран мог быть повёрнут), страница скрыта — замеры неверные
+                        if (document.body.classList.contains('mobui-player-open')) return;
                         var hd = document.querySelector('.mobui-head');
                         var cover = head.find('.mobui-online__cover')[0];
                         if (!hd || !cover || !cover.offsetParent) return;
@@ -3935,8 +3947,9 @@
                 self.episode(object, el, tv ? seasonNum : 0, i);
                 // Отрицательный order: псевдоэлементы списка Lampa (order 0) остаются в конце
                 el.css('order', st.reversed ? String(-(i + 1)) : '');
-                var done = el.find('.online-prestige__viewed').length > 0;
-                var started = !!el.find('.online-prestige__timeline [style*="width"]').filter(function () { return parseFloat(this.style.width) > 0; }).length;
+                var es = epState(el);
+                var done = es.seen;
+                var started = es.pct > 0;
                 el.find('.online-prestige__timeline').toggleClass('mobui-started', started && !done);
                 if (done) watched++;
                 if (done || started) lastSeen = i;
@@ -3945,7 +3958,7 @@
             if (items.length) {
                 var target = lastSeen < 0 ? 0 : lastSeen;
                 var t0 = items.eq(target);
-                if (t0.find('.online-prestige__viewed').length && target + 1 < items.length) t0 = items.eq(target + 1);
+                if (epState(t0).seen && target + 1 < items.length) t0 = items.eq(target + 1);
                 next = t0;
             }
             st.next = next;
@@ -4251,10 +4264,8 @@
             }
 
             // Сколько посмотрено: шкала Lampa лежит в .time-line, просмотренные помечены значком
-            var seen = el.find('.online-prestige__viewed').length > 0;
-            var bar = el.find('.online-prestige__timeline .time-line > div').first();
-            var pct = bar.length ? parseFloat(bar[0].style.width) || 0 : 0;
-            if (pct >= 95) seen = true;
+            var es = epState(el);
+            var seen = es.seen, pct = es.pct;
             // У фильма нет «просмотрено» — это для серий
             if (!season) { seen = false; if (pct >= 95) pct = 0; }
 
@@ -4377,7 +4388,8 @@
             // у источника — бейдж качества и точка «работает»
             var pick = this.pick;
             // Любая шторка с одиночным выбором (настройки и пр.) — в том же виде, что шторки онлайна
-            if (!pick && box.find('.selectbox-item').length && !box.find('.selectbox-item__checkbox').length) pick = {};
+            // Кроме списков с картинками (плейлист плеера): там текущая серия не выделяется плашкой — его перерисуем отдельно
+            if (!pick && box.find('.selectbox-item').length && !box.find('.selectbox-item__checkbox').length && !box.find('.selectbox-item img').length) pick = {};
             box.toggleClass('mobui-select--pick', !!pick);
             if (pick) {
                 box.find('.selectbox-item').each(function (i) {
@@ -5395,8 +5407,14 @@
         // Встроенный плеер Lampa: наши шапка и табы над ним не нужны
         try {
             var setOpen = function (open) {
+                var was = document.body.classList.contains('mobui-player-open');
                 document.body.classList.toggle('mobui-player-open', !!open);
                 try { StatusBar.player(open); } catch (e) { }
+                // Вышли из плеера (часто уже в другой ориентации) — пересчитать раскладку страницы,
+                // иначе трейлер остаётся с отступом, посчитанным для повёрнутого экрана
+                if (was && !open) [0, 300, 800].forEach(function (ms) {
+                    setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) { } }, ms);
+                });
             };
             var syncPlayer = function () {
                 var open = false;
