@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.18';
+    var VERSION = '0.3.19';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -383,7 +383,12 @@
         var hasOnline = false;
         try { hasOnline = !!Lampa.Component.get('lampac'); } catch (e) { }
 
-        if (!hasOnline) return openCard(card, true);
+        // Онлайна Lampac нет (другой сервер) — открываем UAFresh в нашем виде, если он подключён,
+        // и только потом страницу фильма Lampa
+        if (!hasOnline) {
+            if (act !== 'uafresh' && CardActions.run(m, 'uafresh')) return;
+            return openCard(card, true);
+        }
 
         var movie = $.extend({}, card);
         if (!movie.title) movie.title = movie.name || movie.original_name || '';
