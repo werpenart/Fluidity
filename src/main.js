@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.8';
+    var VERSION = '0.3.10';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -705,8 +705,10 @@
 
         paint: function () {
             if (!this.color) return;
+            // Пока открыт плеер — чёрный: iOS заливает этим цветом поля по бокам видео на повёрнутом экране
+            var c = document.documentElement.classList.contains('mobui-player-black') ? '#000' : Bg.color;
             [document.documentElement, document.body].forEach(function (el) {
-                if (el) el.style.setProperty('background-color', Bg.color, 'important');
+                if (el) el.style.setProperty('background-color', c, 'important');
             });
 
             // Непрозрачный статус-бар iOS красит цветом theme-color — ставим тот же цвет,
@@ -1536,15 +1538,23 @@
                 ctx.drawImage(img, 0, 0, w, h);
 
                 var px = ctx.getImageData(0, 0, w, h).data;
-                var sum = 0, n = 0;
+                var sum = 0, n = 0, soft = 0;
 
                 for (var i = 0; i < px.length; i += 4) {
-                    if (px[i + 3] < 128) continue;
+                    var a = px[i + 3];
+                    if (a > 10 && a < 200) soft++;
+                    if (a < 128) continue;
                     sum += (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
                     n++;
                 }
 
-                return n > 0 && sum / n < 0.55;
+                if (!(n > 0 && sum / n < 0.55)) return false;
+                // Белый силуэт годится только для «чистых» логотипов-надписей. Если у логотипа есть
+                // подложка (закрашена большая часть кадра) или мягкие тени и свечение
+                // (много полупрозрачных пикселей), силуэт превращается в белое пятно — такой не трогаем
+                var cover = n / (w * h);
+                if (cover > 0.5 || soft > n * 0.35) return false;
+                return true;
             } catch (e) { return false; }
         },
 
@@ -4408,6 +4418,16 @@
                 });
             }
 
+            // Меню «Ещё» плеера: огромные спрайты Lampa меняем на иконки Lucide того же размера, что в меню и настройках
+            var PL = { 'sprite-hd': 'pl-quality', 'sprite-player-flow': 'pl-flow', 'sprite-player-subtitles': 'pl-subs',
+                'sprite-player-voice': 'pl-tracks', 'sprite-player-info': 'pl-info', 'sprite-player-settings': 'pl-settings',
+                'sprite-player-pip': 'pl-pip', 'sprite-player-volume': 'pl-volume' };
+            box.find('.selectbox-item__icon use').each(function () {
+                var id = (this.getAttribute('xlink:href') || this.getAttribute('href') || '').replace('#', '');
+                var svg = $(this).closest('svg');
+                if (PL[id] && svg.length) svg.replaceWith(icon(PL[id]));
+            });
+
             // Флажки — как в редакторе меню, замок — из Lucide
             box.find('.selectbox-item__checkbox').each(function () {
                 if (!this.querySelector('svg')) this.innerHTML = icon('checkbox-on') + icon('checkbox-off');
@@ -5086,6 +5106,12 @@
             var btn = document.querySelector('.player-panel__pip');
             if (!btn) return;
 
+            // В приложении с экрана «Домой» iOS не даёт видео уйти в «Картинку в картинке»
+            // (ограничение WebKit для web-приложений) — кнопку не показываем, как и сама Lampa
+            var pwa = false;
+            try { pwa = StatusBar.standalone(); } catch (e) { }
+            if (pwa) { btn.classList.add('hide'); return; }
+
             btn.classList.remove('hide');
 
             if (this.bound) return;
@@ -5327,8 +5353,12 @@
         player: function (open) {
             var root = document.documentElement;
             root.classList.toggle('mobui-player-black', !!open);
-            root.style.backgroundColor = open ? '#000' : this.color;
-            if (document.body) document.body.style.backgroundColor = open ? '#000' : this.color;
+            // Фон страницы держит модуль фона (инлайн с !important) — перекрашиваем через него
+            if (Bg.color) Bg.paint();
+            else {
+                root.style.setProperty('background-color', open ? '#000' : this.color, 'important');
+                if (document.body) document.body.style.setProperty('background-color', open ? '#000' : this.color, 'important');
+            }
             if (this.lockTheme) this.lockTheme();
         }
     };

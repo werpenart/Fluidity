@@ -8,7 +8,7 @@
 
 It turns on only on phones. On TVs and desktops Lampa stays as it was.
 
-Current version: **0.3.8**. See [CHANGELOG.md](CHANGELOG.md) for the version history.
+Current version: **0.3.10**. See [CHANGELOG.md](CHANGELOG.md) for the version history.
 
 ## Install
 
@@ -54,7 +54,7 @@ In the settings you choose what to open: Online, Torrents, UAFresh, or the butto
 | Search | field with clear button, history as chips, source pills with counts, results in rows |
 | Notifications | our own instead of CUB: movies and series released in good quality, and new episodes of what you watch |
 | Selection sheets | one look everywhere: the selected item on a white plate, quality badges, checkboxes like in the menu editor |
-| Lampa player | iOS safe areas, Picture in Picture on iPhone |
+| Lampa player | iOS safe areas, Picture in Picture in Safari (iOS does not allow it in a Home Screen app) |
 
 ## Settings
 

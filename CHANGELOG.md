@@ -6,6 +6,12 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.9–0.3.10**
+- Fixed the blue strip next to the video on a rotated screen. The page background module painted the page in the poster colour over everything; while the player is open it is now black.
+- Logos with a backing or glow (for example *What We Do in the Shadows*) are no longer turned into a white blob and are shown in their own colours.
+- The player's More menu: Lucide icons at 24 px, the same as in the menu and settings.
+- Picture in Picture: iOS does not allow it in a Home Screen app (a WebKit limitation), so the button is hidden there. It works in Safari.
+
 **0.3.8**
 - On a rotated screen the last item in the sheets (for example the last episode in the playlist) no longer goes past the screen edge, and the list scrolls to the end.
 - The plugin version is shown at the bottom of the Fluidity settings.
@@ -108,4 +114,4 @@ The highlights of each stage. The full list of changes is in the [commit history
 - Settings, search and notifications in the new look.
 - Quality badges on posters: Alloha, JacRed, Lampa parser.
 - Continue watching with stills, logos and progress.
-- Picture in Picture in the Lampa player on iPhone.
+- Picture in Picture in the Lampa player on iPhone (Safari only; see 0.3.10).

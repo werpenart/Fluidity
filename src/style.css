@@ -2999,3 +2999,6 @@ body.mobui-player-open .mobui-bg,
 body.mobui-player-open > .background { visibility: hidden !important; }
 /* Диагностика поверх плеера: сверху, не перехватывает касания */
 body.mobui-player-open .mobui-diag { top: 8px; left: 18%; right: 18%; z-index: 100000; pointer-events: none; font-size: 10px; line-height: 14px; }
+/* Иконки в пунктах шторок (меню «Ещё» плеера и т. п.) — 24px, как в меню и настройках */
+body.mobui .selectbox-item__icon:has(> svg) { margin-right: 16px !important; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
+body.mobui .selectbox-item__icon > svg { width: 24px !important; height: 24px !important; display: block; color: #fff; }
