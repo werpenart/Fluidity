@@ -1,6 +1,6 @@
 /*!
  * Fluidity — мобильный интерфейс для Lampa по макетам из Figma (файл «lampac»).
- * https://github.com/werpenart/Lampa-Mob-UI-
+ * https://github.com/werpenart/Fluidity
  */
 (function () {
     'use strict';

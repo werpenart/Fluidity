@@ -2,7 +2,7 @@
 
 # История версий
 
-Здесь главное по каждому этапу. Полный список правок — в [истории коммитов](https://github.com/werpenart/Lampa-Mob-UI-/commits/main).
+Здесь главное по каждому этапу. Полный список правок — в [истории коммитов](https://github.com/werpenart/Fluidity/commits/main).
 
 ## 0.3 — UAFresh в нашем виде · 29 ноября 2026
 

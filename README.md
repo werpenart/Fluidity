@@ -15,7 +15,7 @@ Current version: **0.3.4**. See [CHANGELOG.md](CHANGELOG.md) for the version his
 **Settings → Extensions → Add plugin**, URL:
 
 ```
-https://werpenart.github.io/Lampa-Mob-UI-/mob-ui.js
+https://werpenart.github.io/Fluidity/mob-ui.js
 ```
 
 Restart Lampa after adding it.

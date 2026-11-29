@@ -15,7 +15,7 @@
 **Налаштування → Розширення → Додати плагін**, адреса:
 
 ```
-https://werpenart.github.io/Lampa-Mob-UI-/mob-ui.js
+https://werpenart.github.io/Fluidity/mob-ui.js
 ```
 
 Після додавання перезапустіть Lampa.

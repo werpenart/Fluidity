@@ -2,7 +2,7 @@
 
 # Version history
 
-The highlights of each stage. The full list of changes is in the [commit history](https://github.com/werpenart/Lampa-Mob-UI-/commits/main).
+The highlights of each stage. The full list of changes is in the [commit history](https://github.com/werpenart/Fluidity/commits/main).
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
