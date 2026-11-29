@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.28';
+    var VERSION = '0.3.29';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4046,6 +4046,17 @@
 
         // ---------- выбор источника, сезона, озвучки ----------
 
+        // Узкий экран или длинные подписи («Зворотний», «Список»): если имени источника остаётся
+        // меньше ~72px, «Обратный» и «Сетка/Список» сжимаются до иконок
+        fitCtl: function (head) {
+            var row = head.find('.mobui-online__source').closest('.mobui-online__row');
+            var name = head.find('.mobui-online__name')[0];
+            if (!row.length || !name) return;
+            row.removeClass('mobui-online__row--icons');
+            if (!name.offsetParent) return;
+            if (name.clientWidth < 72 || name.scrollWidth > name.clientWidth + 1) row.addClass('mobui-online__row--icons');
+        },
+
         sources: function (object) {
             object = this.cur(object);
             if (object.mobuiOnline && object.mobuiOnline.uaf) return this.uafButton(object, 'source');
@@ -4159,6 +4170,7 @@
             // Сортировка только у сериала; подпись — что будет по нажатию
             head.find('.mobui-online__sort').toggle(tv);
             head.find('.mobui-online__sort span').text(t(st.reversed ? 'o_original' : 'o_reversed'));
+            this.fitCtl(head);
 
             // Серии (MODSs рисует их своими классами — дописываем классы Lampac)
             aliasPrestige(body);
