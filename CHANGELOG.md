@@ -8,6 +8,7 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 **0.3.4**
 - New plugin icon in the settings: the Fluidity drop.
+- The repository is now `werpenart/Fluidity`, and the plugin file is `fluidity.js`. New URL: `https://werpenart.github.io/Fluidity/fluidity.js`.
 
 **0.3.3**
 - UAFresh: when a series has one season, episodes are now shown in full: S•E number, runtime, date and description.

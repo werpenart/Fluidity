@@ -15,7 +15,7 @@
 **Налаштування → Розширення → Додати плагін**, адреса:
 
 ```
-https://werpenart.github.io/Fluidity/mob-ui.js
+https://werpenart.github.io/Fluidity/fluidity.js
 ```
 
 Після додавання перезапустіть Lampa.
@@ -85,7 +85,7 @@ https://werpenart.github.io/Fluidity/mob-ui.js
 - `src/style.css` — стилі (px 1:1 з макетом 402×874);
 - `src/icons/*.svg` — іконки, експортовані з Figma.
 
-Збірка в один файл `mob-ui.js`:
+Збірка в один файл `fluidity.js`:
 
 ```
 python3 build.py

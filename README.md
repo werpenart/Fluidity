@@ -15,7 +15,7 @@ Current version: **0.3.4**. See [CHANGELOG.md](CHANGELOG.md) for the version his
 **Settings → Extensions → Add plugin**, URL:
 
 ```
-https://werpenart.github.io/Fluidity/mob-ui.js
+https://werpenart.github.io/Fluidity/fluidity.js
 ```
 
 Restart Lampa after adding it.
@@ -85,7 +85,7 @@ Sources are in `src/`:
 - `src/style.css` — styles (px 1:1 with the 402×874 mockup);
 - `src/icons/*.svg` — icons exported from Figma.
 
-Build into a single `mob-ui.js`:
+Build into a single `fluidity.js`:
 
 ```
 python3 build.py

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Собирает mob-ui.js из src/: иконки (SVG из Figma) + стили + код."""
+"""Собирает fluidity.js из src/: иконки (SVG из Figma) + стили + код."""
 import json
 import os
 import re
@@ -45,9 +45,9 @@ def main():
     js = js.replace('/*@ICONS@*/{}', json.dumps(icons, ensure_ascii=False))
     js = js.replace("/*@CSS@*/''", json.dumps(css, ensure_ascii=False))
 
-    with open(os.path.join(ROOT, 'mob-ui.js'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(ROOT, 'fluidity.js'), 'w', encoding='utf-8') as fh:
         fh.write(js)
-    print('mob-ui.js: %d bytes, %d icons' % (len(js), len(icons)))
+    print('fluidity.js: %d bytes, %d icons' % (len(js), len(icons)))
 
 
 if __name__ == '__main__':
