@@ -1,89 +1,91 @@
-![Fluidity — мобильный интерфейс для Lampa](assets/cover.png)
+**English** · [Українська](README.uk.md) · [Русский](README.ru.md)
+
+![Fluidity — a mobile interface for Lampa](assets/cover-en.png)
 
 # Fluidity
 
-**Мобильный интерфейс для [Lampa](https://github.com/yumata/lampa).** Плагин перерисовывает Lampa под телефон: новая главная со слайдером, своя страница онлайн-просмотра с трейлером, рейтингами и подборкой похожих, нижняя панель, боковое меню, поиск, уведомления и настройки. Всё собрано по макетам в Figma, пиксель в пиксель под экран 402×874.
+**A mobile interface for [Lampa](https://github.com/yumata/lampa).** The plugin redraws Lampa for phones: a new home screen with a slider, its own online page with a trailer, ratings and related titles, a bottom bar, a side menu, search, notifications and settings. Everything is built from Figma mockups, pixel for pixel on a 402×874 screen.
 
-Включается только на телефонах. На ТВ и ПК Lampa остаётся как была.
+It turns on only on phones. On TVs and desktops Lampa stays as it was.
 
-Текущая версия — **0.3.3**. История изменений — в [CHANGELOG.md](CHANGELOG.md).
+Current version: **0.3.3**. See [CHANGELOG.md](CHANGELOG.md) for the version history.
 
-## Подключение
+## Install
 
-**Настройки → Расширения → Добавить плагин**, адрес:
+**Settings → Extensions → Add plugin**, URL:
 
 ```
 https://werpenart.github.io/Lampa-Mob-UI-/mob-ui.js
 ```
 
-После добавления перезапустите Lampa.
+Restart Lampa after adding it.
 
-> Если у вас стоит **Nova Skin Plus**, выключите его: он перерисовывает ту же страницу онлайна, и вдвоём получаются дубли. Пока Nova включена, наша страница онлайна не включается.
+> If you use **Nova Skin Plus**, turn it off: it redraws the same online page, and the two together produce duplicates. While Nova is on, our online page stays off.
 
-## Что внутри
+## What's inside
 
-### Главная
-- Шапка: меню, заголовок, уведомления, аватар.
-- Слайдер «Сегодня в тренде» с автопрокруткой, паузой, бейджами и кнопками «Смотреть» и «В закладки».
-- Ряды карточек с бейджами «Фильм/Сериал», качеством, рейтингом, жанром и годом.
-- «Продолжить просмотр»: широкие карточки с кадром, логотипом, прогрессом, сезоном и серией.
-- Фон страницы — мягкий меш-градиент по цветам обложки.
+### Home
+- Header: menu, title, notifications, avatar.
+- "Trending today" slider with autoplay, pause, badges, and Watch and Bookmark buttons.
+- Card rows with Movie/Series badges, quality, rating, genre and year.
+- Continue watching: wide cards with a still, logo, progress, season and episode.
+- The page background is a soft mesh gradient taken from the poster colours.
 
-### Онлайн
-Своя страница вместо промежуточной карточки фильма Lampa. Работает поверх онлайна Lampac и плагина UAFresh: их источники и плееры, наш вид.
+### Online
+Our own page instead of Lampa's intermediate movie page. It runs on top of Lampac online and the UAFresh plugin: their sources and players, our look.
 
-- **Обложка или трейлер.** Трейлер с YouTube стартует сам, без звука и без интерфейса YouTube. Есть свои пауза, звук и шкала, язык трейлера выбирается в настройках.
-- **Рейтинги** IMDb, Rotten Tomatoes (критики и зрители), Кинопоиск, Metacritic, Trakt, Letterboxd, TMDB. До четырёх на выбор.
-- **«Подробнее»:** полное описание, бюджет и сборы, режиссёр или создатели, актёры с переходом на их страницы.
-- **Источник, сезон, озвучка** — кнопками и шторками с бейджами качества.
-- **Серии и варианты** — сеткой или списком: кадр из TMDB, S•E, длительность, рейтинг, дата, описание, процент просмотра, «Просмотрено». Есть обратный порядок.
-- **«Смотреть / Продолжить S1•E2»** — сразу с нужной серии.
-- **«Похожие фильмы»** — подборка Trakt. «Ещё» открывает полный список: Trakt, затем рекомендации и похожие из TMDB.
+- **Poster or trailer.** The YouTube trailer starts on its own, muted and without the YouTube interface. It has its own pause, sound and timeline; the trailer language is set in the settings.
+- **Ratings** from IMDb, Rotten Tomatoes (critics and audience), Kinopoisk, Metacritic, Trakt, Letterboxd and TMDB. Pick up to four.
+- **Details:** full description, budget and box office, director or creators, cast with links to their pages.
+- **Source, season, voice-over** as buttons and sheets with quality badges.
+- **Episodes and variants** as a grid or a list: TMDB still, S•E, runtime, rating, date, description, watch progress, Watched mark. Reverse order is available.
+- **Watch / Continue S1•E2** starts from the right episode.
+- **Related Movies** from Trakt. More opens the full list: Trakt first, then TMDB recommendations and similar titles.
 
-### Кнопка «Смотреть» и тап по карточке
-В настройках выбирается, что открывать: Онлайн, Торренты, UAFresh или кнопку любого другого плагина, который добавляет её в карточку фильма. Тап по карточке фильма на главной, в поиске и подборках делает то же самое, без промежуточной страницы Lampa. Это тоже переключается в настройках.
+### Watch button and card tap
+In the settings you choose what to open: Online, Torrents, UAFresh, or the button of any other plugin that adds one to the movie page. Tapping a movie card on the home screen, in search and in collections does the same, without Lampa's intermediate page. This can be switched off in the settings too.
 
-### Остальное
-| Экран | Что меняется |
+### Everything else
+| Screen | What changes |
 |---|---|
-| Нижняя панель | Главная, Поиск, Избранное, Настройки, «Назад» (кроме главной) |
-| Боковое меню | профиль, пункты Lampa и плагинов с новыми иконками, активный раздел |
-| Редактирование меню | видимость, перетаскивание, «Сбросить»/«Готово». Пишет в те же ключи, что и стандартный редактор (`menu_sort`, `menu_hide`) |
-| Поиск | поле с очисткой, история чипами, источники-таблетки со счётчиком, результаты рядами |
-| Уведомления | свои вместо CUB: фильмы и сериалы, вышедшие в качестве, и новые серии того, что вы смотрите |
-| Шторки выбора | единый вид: выбранный пункт на белой плашке, бейджи качества, флажки как в редакторе меню |
-| Плеер Lampa | безопасные зоны iOS, «Картинка в картинке» на iPhone |
+| Bottom bar | Home, Search, Favourites, Settings, Back (except on Home) |
+| Side menu | profile, Lampa and plugin items with new icons, active section |
+| Menu editing | visibility, drag and drop, Reset/Done. Writes to the same keys as the standard editor (`menu_sort`, `menu_hide`) |
+| Search | field with clear button, history as chips, source pills with counts, results in rows |
+| Notifications | our own instead of CUB: movies and series released in good quality, and new episodes of what you watch |
+| Selection sheets | one look everywhere: the selected item on a white plate, quality badges, checkboxes like in the menu editor |
+| Lampa player | iOS safe areas, Picture in Picture on iPhone |
 
-## Настройки
+## Settings
 
-Раздел **Fluidity** в настройках Lampa:
+The **Fluidity** section in Lampa settings:
 
-- **Имя в меню** — показывается в шапке бокового меню, буква аватара берётся из него.
-- **Главная:** кнопка «Смотреть», тап по карточке, качество на постерах.
-- **Онлайн:** трейлер, язык трейлера, какие рейтинги показывать.
-- **Для тестов:** экспериментальные переключатели, внизу списка.
+- **Menu name**, shown in the side menu header; the avatar letter is taken from it.
+- **Home:** Watch button, card tap, quality on posters.
+- **Online:** trailer, trailer language, which ratings to show.
+- **For testing:** experimental switches, at the bottom of the list.
 
-## Откуда данные
+## Where the data comes from
 
-| Что | Откуда |
+| What | Source |
 |---|---|
-| Описания, кадры серий, актёры, трейлеры | TMDB (через источник Lampa) |
-| Рейтинги, похожие фильмы | Trakt — публичный API, в плагин вшит только Client ID |
-| Кинопоиск и IMDb, качество на постерах | Alloha — публичные токены вшиты |
-| Качество, если Alloha не знает | JacRed, затем парсер торрентов из настроек Lampa |
-| Источники и файлы для просмотра | Lampac и UAFresh — те, что у вас подключены |
+| Descriptions, episode stills, cast, trailers | TMDB (through the Lampa source) |
+| Ratings, related titles | Trakt public API; only the Client ID is built in |
+| Kinopoisk and IMDb, quality on posters | Alloha, public tokens built in |
+| Quality when Alloha doesn't know it | JacRed, then the torrent parser from Lampa settings |
+| Sources and files to watch | Lampac and UAFresh, whichever you have connected |
 
-Плагин ничего не меняет на сервере: всё работает у человека в Lampa одинаково, какой бы сервер он ни использовал.
+The plugin changes nothing on the server: it works the same for everyone in Lampa, whatever server they use.
 
-## Разработка
+## Development
 
-Исходники лежат в `src/`:
+Sources are in `src/`:
 
-- `src/main.js` — логика плагина;
-- `src/style.css` — стили (px 1:1 с макетом 402×874);
-- `src/icons/*.svg` — иконки, экспортированные из Figma.
+- `src/main.js` — plugin logic;
+- `src/style.css` — styles (px 1:1 with the 402×874 mockup);
+- `src/icons/*.svg` — icons exported from Figma.
 
-Сборка в один файл `mob-ui.js`:
+Build into a single `mob-ui.js`:
 
 ```
 python3 build.py

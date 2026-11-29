@@ -1,87 +1,89 @@
-# История версий
+**English** · [Українська](CHANGELOG.uk.md) · [Русский](CHANGELOG.ru.md)
 
-Здесь главное по каждому этапу. Полный список правок — в [истории коммитов](https://github.com/werpenart/Lampa-Mob-UI-/commits/main).
+# Version history
 
-## 0.3 — UAFresh в нашем виде · 29 ноября 2026
+The highlights of each stage. The full list of changes is in the [commit history](https://github.com/werpenart/Lampa-Mob-UI-/commits/main).
+
+## 0.3 — UAFresh in our look · 29 November 2026
 
 **0.3.3**
-- UAFresh: если у сериала один сезон, серии теперь показываются полностью — номер S•E, время, дата и описание.
-- Из названий серий убрана приставка вида «Серія 2 · ».
-- В шторке источников UAFresh бейдж есть у каждого пункта; если качество неизвестно — «—».
+- UAFresh: when a series has one season, episodes are now shown in full: S•E number, runtime, date and description.
+- The "Серія 2 · " style prefix is removed from episode titles.
+- In the UAFresh source sheet every item has a badge; if the quality is unknown it shows "—".
 
 **0.3.2**
-- Страница онлайна открывается сверху и не прокручивается сама к последней серии.
-- Трейлер снова вплотную к шапке.
-- Если у источника есть только сезоны или только озвучки, кнопка растягивается на всю ширину.
-- Шторки источника и озвучки UAFresh — в нашем виде, с бейджами качества.
+- The online page opens at the top and no longer scrolls to the last episode by itself.
+- The trailer sits right under the header again.
+- If a source has only seasons or only voice-overs, the button stretches to full width.
+- The UAFresh source and voice-over sheets use our look, with quality badges.
 
 **0.3.0–0.3.1**
-- UAFresh открывается в нашем стиле. Его страница работает невидимо: источники, сезоны, озвучки и воспроизведение — его, а шапка, трейлер, рейтинги, карточки серий и «Похожие» — наши.
+- UAFresh opens in our style. Its page runs invisibly: sources, seasons, voice-overs and playback are its own, while the header, trailer, ratings, episode cards and Related are ours.
 
-## 0.2 — «Смотреть» по-новому и правки по макетам · 29 ноября 2026
+## 0.2 — a new Watch button and mockup fixes · 29 November 2026
 
 **0.2.9**
-- Тап по карточке фильма открывает то же, что «Смотреть», без промежуточной страницы Lampa. Переключается в настройках.
-- Все шторки с выбором — в едином виде, как в онлайне.
-- В списке источников название PidTor показывается без лишней разметки.
+- Tapping a movie card opens the same thing as Watch, without Lampa's intermediate page. Switchable in the settings.
+- All selection sheets share one look, as in Online.
+- In the source list the PidTor name is shown without stray markup.
 
 **0.2.7–0.2.8**
-- «Смотреть» берёт варианты из кнопок карточки фильма: Онлайн, Торренты, UAFresh и кнопки других плагинов.
-- Страница онлайна открывается сверху.
+- Watch takes its options from the movie page buttons: Online, Torrents, UAFresh and buttons of other plugins.
+- The online page opens at the top.
 
 **0.2.6**
-- Настройки разбиты на разделы с линиями: Главная, Онлайн, Для тестов.
-- Токен Alloha и ключи OMDb и Кинопоиска убраны из настроек — вшитых хватает.
-- В слайдере убран «+», по нажатию на закладку показывается уведомление.
+- Settings are split into sections with dividers: Home, Online, For testing.
+- The Alloha token and the OMDb and Kinopoisk keys are removed from the settings; the built-in ones are enough.
+- The "+" is removed from the slider; tapping the bookmark shows a notification.
 
 **0.2.5**
-- Колонка с текстом в списке тянется на всю ширину.
-- Длинные названия вариантов обрезаются на двух строках.
-- После смены источника трейлер продолжается с того же места.
+- The text column in the list stretches to full width.
+- Long variant names are cut after two lines.
+- After a source change the trailer continues from the same spot.
 
 **0.2.3–0.2.4**
-- Трейлер без рекламы YouTube (плеер youtube-nocookie).
-- Первые секунды трейлер идёт под обложкой на скорости 0,25×: теряется около 1,5 секунды вместо пяти.
-- Шкала трейлера без скачков.
+- Trailer without YouTube ads (youtube-nocookie player).
+- For the first seconds the trailer plays under the poster at 0.25× speed: about 1.5 seconds are lost instead of five.
+- The trailer timeline no longer jumps.
 
 **0.1.99–0.2.2**
-- Карточки по новым макетам: глаз и процент на кадре; у фильма сетка в две колонки, озвучка без технических скобок, дата выхода и слоган.
-- Разделитель под «Подробнее».
+- Cards follow the new mockups: eye and percentage on the still; movies in a two-column grid, voice-over without technical brackets, release date and tagline.
+- A divider under Details.
 
-## 0.1.65–0.1.98 — страница онлайна · 28 ноября 2026
+## 0.1.65–0.1.98 — the online page · 28 November 2026
 
-- Своя страница онлайна поверх Lampac, работает без Nova Plus.
-- Обложка или трейлер; бейджи качества, источника и озвучки; «Продолжить S1•E2».
-- Рейтинги из Trakt, Alloha и Кинопоиска, до четырёх на выбор.
-- «Подробнее»: бюджет и сборы, режиссёр, актёры.
-- Сетка и список серий с кадрами TMDB, прогрессом и отметкой «Просмотрено», обратный порядок.
-- Скелетон, пока данные не загрузились; кнопки работают после смены источника.
-- Трейлер без интерфейса YouTube: свои пауза, звук и шкала; язык трейлера в настройках; трейлер ставится на паузу, когда страница скрыта.
-- «Похожие фильмы» из Trakt, полный список по «Ещё».
+- Our own online page on top of Lampac, works without Nova Plus.
+- Poster or trailer; quality, source and voice-over badges; Continue S1•E2.
+- Ratings from Trakt, Alloha and Kinopoisk, up to four to choose from.
+- Details: budget and box office, director, cast.
+- Episode grid and list with TMDB stills, progress and a Watched mark, reverse order.
+- A skeleton while data loads; buttons keep working after a source change.
+- Trailer without the YouTube interface: its own pause, sound and timeline; trailer language in the settings; the trailer pauses when the page is hidden.
+- Related Movies from Trakt, the full list under More.
 
-## 0.1.46–0.1.64 — Fluidity · 26–28 ноября 2026
+## 0.1.46–0.1.64 — Fluidity · 26–28 November 2026
 
-- Плагин получил имя **Fluidity**.
-- Свои уведомления вместо CUB: фильмы и сериалы в качестве, новые серии.
-- Слайдер из TMDB «Сегодня в тренде».
-- Защита от случайных нажатий при прокрутке.
-- Окно выбора Lampa (долгий тап) — в стиле шторки.
-- Фон — меш-градиент по палитре обложки с лёгким зерном.
-- Ряды актёров с фото, именем и ролями.
+- The plugin is named **Fluidity**.
+- Our own notifications instead of CUB: movies and series in good quality, new episodes.
+- "Trending today" slider from TMDB.
+- Protection against accidental taps while scrolling.
+- Lampa's selection window (long tap) styled as a sheet.
+- Background: a mesh gradient from the poster palette with light grain.
+- Cast rows with photo, name and roles.
 
-## 0.1.26–0.1.45 — «Продолжить просмотр» и iOS · 24 ноября 2026
+## 0.1.26–0.1.45 — Continue watching and iOS · 24 November 2026
 
-- «Продолжить просмотр» по обновлённому макету главной.
-- Цвет фона и статус-бара под открытую страницу.
-- Безопасные зоны iOS для плеера и окон Lampa.
-- Эксперименты с прозрачным статус-баром iOS (выключены по умолчанию).
-- Диагностика экрана в настройках.
+- Continue watching from the updated home mockup.
+- Background and status bar colour match the open page.
+- iOS safe areas for the player and Lampa windows.
+- Experiments with a transparent iOS status bar (off by default).
+- Screen diagnostics in the settings.
 
-## 0.1.0–0.1.25 — первая версия · 23 ноября 2026
+## 0.1.0–0.1.25 — first version · 23 November 2026
 
-- Мобильная главная: шапка, слайдер, ряды карточек.
-- Нижняя панель, боковое меню и его редактирование.
-- Настройки, поиск и уведомления в новом виде.
-- Бейджи качества на постерах: Alloha, JacRed, парсер Lampa.
-- «Продолжить просмотр» с кадрами, логотипами и прогрессом.
-- «Картинка в картинке» в плеере Lampa на iPhone.
+- Mobile home screen: header, slider, card rows.
+- Bottom bar, side menu and menu editing.
+- Settings, search and notifications in the new look.
+- Quality badges on posters: Alloha, JacRed, Lampa parser.
+- Continue watching with stills, logos and progress.
+- Picture in Picture in the Lampa player on iPhone.
