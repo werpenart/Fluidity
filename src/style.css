@@ -2833,3 +2833,42 @@ body.mobui-onl .mobui-related .scroll__body { padding: 0 16px !important; flex-d
 
 /* Разделитель между описанием и выбором источника */
 .mobui-online__sep { height: 1px; flex: none; background: rgba(255, 255, 255, 0.2); }
+
+/* ---------- Карточки вариантов: макеты 376:1568, 381:1076, 384:30, 384:333 ---------- */
+/* Кадр: сверху S•E и глаз (начатая серия/фильм), снизу процент слева и время справа, под ними шкала */
+.mobui-ep__tags { align-items: stretch; }
+.mobui-ep__ttop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mobui-ep__eye { display: none; margin-left: auto; line-height: 0; }
+.mobui-ep__eye svg { width: 16px; height: 16px; }
+.mobui-ep--grid:not(.mobui-ep--movie) .mobui-ep__eye svg { width: 24px; height: 24px; }
+.mobui-ep__trow { display: flex; align-items: center; justify-content: space-between; gap: 8px; align-self: stretch; }
+.mobui-ep__tbot { align-items: stretch !important; }
+.mobui-ep__pct:empty { display: none !important; }
+/* без процента время остаётся слева, как раньше */
+.mobui-ep__trow .mobui-ep__time:only-child,
+.mobui-ep__pct[style*="none"] + .mobui-ep__time { margin-right: auto; }
+
+/* ---------- Фильм ---------- */
+/* Сетка: две колонки 177×100, между карточками 16 */
+body.mobui-onl .explorer__files-body .scroll__body.mobui-ep--grid.mobui-ep--movie {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
+}
+body.mobui-onl .scroll__body.mobui-ep--grid.mobui-ep--movie > *:not(.online-prestige) { grid-column: 1 / -1; }
+body.mobui-onl .scroll__body.mobui-ep--grid.mobui-ep--movie > .mobui-online { margin-bottom: 8px; }
+body.mobui-onl .mobui-ep--grid.mobui-ep--movie .online-prestige.mobui-ep { gap: 12px !important; min-width: 0; }
+body.mobui-onl .mobui-ep--grid.mobui-ep--movie .mobui-ep .online-prestige__img { height: 100px !important; border-radius: 8px; }
+body.mobui-onl .mobui-ep--grid.mobui-ep--movie .mobui-ep .online-prestige__img > img { border-radius: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__tags { inset: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep--started .mobui-ep__tags { bottom: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__tbot { gap: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__ibar,
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__ibar > div { height: 4px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__info { gap: 12px; min-width: 0; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__head + .mobui-ep__descr { margin-top: -4px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__descr { font: 500 12px/16px var(--mu-sans); color: rgba(255, 255, 255, 0.48); -webkit-line-clamp: 2; }
+/* Список фильма: название 16/20, слоган 12/16 */
+.mobui-ep--list.mobui-ep--movie .mobui-ep__title { font: 500 16px/20px var(--mu-sans); white-space: normal; }

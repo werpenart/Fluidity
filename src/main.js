@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.1.98';
+    var VERSION = '0.1.99';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -174,6 +174,16 @@
         if (!m) return { name: String(title || ''), q: '' };
         var n = parseInt(m[2], 10);
         return { name: m[1], q: n >= 2160 ? '4K' : n >= 1080 ? 'FHD' : n >= 720 ? 'HD' : 'SD' };
+    }
+
+    // «Дубляж [Rus, WinMedia, 4K, SDR]» → «Дубляж (WinMedia)»: из скобок убираем язык и техданные
+    function voiceName(title) {
+        title = String(title || '').trim();
+        var m = title.match(/^(.*?)\s*\[(.*)\]\s*$/);
+        if (!m) return title;
+        var tech = /^(rus?|ru|ukr?|ua|eng?|en|uk|org|orig|4k|uhd|fhd|hd|sd|sdr|hdr\d*\+?|dv|dolby\s*vision|hevc|avc|h\.?26[45]|x26[45]|\d{3,4}p?|web-?dl|webrip|bdrip|bluray|remux|\d+(\.\d+)?\s*(gb|mb))$/i;
+        var rest = m[2].split(/\s*,\s*/).filter(function (x) { return x && !tech.test(x); });
+        return (m[1] || title) + (rest.length ? ' (' + rest.join(', ') + ')' : '');
     }
 
     function rating(vote, big) {
@@ -3684,7 +3694,7 @@
             this.guard(body[0], head[0]);
             if (head[0].parentNode !== body[0] || body[0].firstChild !== head[0]) body.prepend(head);
             if (st.rel && body[0].lastChild !== st.rel[0]) body.append(st.rel);
-            body.toggleClass('mobui-ep--list', st.view === 'list').toggleClass('mobui-ep--grid', st.view !== 'list');
+            body.toggleClass('mobui-ep--list', st.view === 'list').toggleClass('mobui-ep--grid', st.view !== 'list').toggleClass('mobui-ep--movie', !isSeries(st.movie));
 
             var m = st.movie;
             var tv = isSeries(m);
@@ -3868,7 +3878,10 @@
             if (!el.hasClass('mobui-ep')) {
                 el.addClass('mobui-ep');
                 var img = el.find('.online-prestige__img');
-                img.append('<div class="mobui-ep__tags"><span class="mobui-badge mobui-ep__se"></span><div class="mobui-ep__tbot"><span class="mobui-badge mobui-ep__time"></span><div class="mobui-ep__ibar"><div></div></div></div></div>');
+                img.append('<div class="mobui-ep__tags">' +
+                    '<div class="mobui-ep__ttop"><span class="mobui-badge mobui-ep__se"></span><span class="mobui-ep__eye">' + icon('eye') + '</span></div>' +
+                    '<div class="mobui-ep__tbot"><div class="mobui-ep__trow"><span class="mobui-badge mobui-ep__pct"></span><span class="mobui-badge mobui-ep__time"></span></div><div class="mobui-ep__ibar"><div></div></div></div>' +
+                '</div>');
                 el.find('.online-prestige__timeline').appendTo(img);
                 $('<div class="mobui-ep__info">' +
                     '<div class="mobui-ep__top"><div class="mobui-ep__badges"></div><div class="mobui-ep__date"></div></div>' +
@@ -3887,13 +3900,16 @@
             if (!season) { seen = false; if (pct >= 95) pct = 0; }
 
             var e = st.epi[key] || {};
-            var stamp = key + '|' + !!st.desc[key] + '|' + !!st.epi[key] + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
+            var stamp = key + '|' + !!st.desc[key] + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
             if (el.data('mobuiKey') === stamp) return;
             el.data('mobuiKey', stamp).data('mobuiEp', num);
 
+            var isMovie = !isSeries(st.movie);
             var title = el.find('.online-prestige__title').text();
+            var rawTitle = title;
+            if (isMovie) title = voiceName(title);
             var time = String(el.find('.online-prestige__time').text() || '').trim();
-            var quality = normQuality(el.find('.online-prestige__quality').text().trim()) || st.srcQ || '';
+            var quality = (isMovie && normQuality(rawTitle.replace(/^[^\[]*/, ''))) || normQuality(el.find('.online-prestige__quality').text().trim()) || st.srcQ || '';
             var rate = parseFloat(e.vote || el.find('.online-prestige-rate span').first().text() || 0);
 
             // Длительность: из TMDB, иначе из «чч:мм» Lampac
@@ -3905,6 +3921,8 @@
             }
 
             var date = e.date ? fmtDate(e.date) : '';
+            // У фильма — дата выхода из TMDB
+            if (!date && isMovie && st.details && st.details.release_date) date = fmtDate(st.details.release_date);
             if (!date) {
                 el.find('.online-prestige__info > span').each(function () {
                     var s = $(this).text();
@@ -3918,6 +3936,8 @@
             el.find('.mobui-ep__date').html(metaLine([date, mins ? fmtDur(mins) : '']));
             el.find('.mobui-ep__title').text(title);
             var d = st.desc[key];
+            // У фильма вместо описания серии — слоган
+            if (!d && isMovie && st.details && st.details.tagline) d = st.details.tagline;
             el.find('.mobui-ep__descr').text(d || '').toggle(!!d);
 
             var state = el.find('.mobui-ep__state');
@@ -3929,6 +3949,8 @@
             } else state.empty();
             // В сетке та же шкала — на кадре, под временем
             var started = !seen && pct > 0;
+            el.find('.mobui-ep__pct').text(started ? Math.round(pct) + '%' : '').toggle(started);
+            el.find('.mobui-ep__eye').toggle(started);
             el.find('.mobui-ep__ibar').toggle(started).children().css('width', Math.min(100, pct) + '%');
             el.toggleClass('mobui-ep--seen', seen).toggleClass('mobui-ep--started', started);
         },
