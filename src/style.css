@@ -2894,3 +2894,20 @@ body.mobui-onl .scroll__body.mobui-onl-wait > .mobui-online { visibility: visibl
     overflow: hidden;
     word-break: break-word;
 }
+
+/* ---------- Настройки Fluidity: разделы через линию, как в шторке меню ---------- */
+body.mobui .mobui-settings-own .settings-param-title {
+    position: relative;
+    margin-top: 12px !important;
+    padding-top: 20px !important;
+    padding-bottom: 4px !important;
+}
+body.mobui .mobui-settings-own .settings-param-title::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+}
