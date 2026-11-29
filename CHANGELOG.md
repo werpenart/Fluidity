@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.5**
+- With the screen rotated, the closed selection sheet no longer hangs over the video. In landscape the sheet now opens as a panel on the right, as in Lampa.
+
 **0.3.4**
 - New plugin icon in the settings: the Fluidity drop.
 - The repository is now `werpenart/Fluidity`, and the plugin file is `fluidity.js`. New URL: `https://werpenart.github.io/Fluidity/fluidity.js`.

@@ -1666,13 +1666,7 @@ body.mobui .selectbox__layer {
 }
 
 body.mobui .selectbox__content {
-    /* iOS считает 100% шире окна, и правая обводка уезжала за край */
-    left: 0 !important;
-    right: 0 !important;
-    width: auto !important;
     box-sizing: border-box;
-    max-height: calc(100% - var(--mu-safe-top) - 64px);
-    border-radius: 32px 32px 0 0 !important;
     border: 0 !important;
     background: var(--mu-glass) !important;
     -webkit-backdrop-filter: blur(32px);
@@ -1680,6 +1674,35 @@ body.mobui .selectbox__content {
     box-shadow: 0 0 24px rgba(0, 0, 0, 0.32);
     padding-bottom: calc(16px + var(--mu-safe-bottom));
     font-size: 16px;
+}
+
+/* Портрет (до 480px, как в Lampa): шторка снизу на всю ширину */
+@media screen and (max-width: 480px) {
+    body.mobui .selectbox__content {
+        /* iOS считает 100% шире окна, и правая обводка уезжала за край */
+        left: 0 !important;
+        right: 0 !important;
+        width: auto !important;
+        max-height: calc(100% - var(--mu-safe-top) - 64px);
+        border-radius: 32px 32px 0 0 !important;
+    }
+}
+
+/* Повёрнутый экран (шире 480px): панель справа, как у Lampa. Закрытая стоит за правым краем
+   (left: 100% из Lampa), поэтому left/right здесь не трогаем — иначе она висит поверх видео */
+@media screen and (min-width: 481px) {
+    body.mobui .selectbox__content {
+        top: 0 !important;
+        bottom: auto !important;
+        height: 100% !important;
+        max-height: none;
+        width: min(420px, 60%) !important;
+        border-radius: 32px 0 0 32px !important;
+        padding-top: 8px;
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: calc(8px + var(--mu-safe-bottom));
+    }
+    body.mobui .selectbox__content .mobui-sheet__border { border-bottom: 1px solid var(--mu-glass-border); border-right: 0; }
 }
 
 /* Обводка поверх содержимого: на iOS правую сторону рамки перекрывали дочерние слои */
