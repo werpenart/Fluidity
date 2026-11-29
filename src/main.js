@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.29';
+    var VERSION = '0.3.30';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4046,15 +4046,15 @@
 
         // ---------- выбор источника, сезона, озвучки ----------
 
-        // Узкий экран или длинные подписи («Зворотний», «Список»): если имени источника остаётся
-        // меньше ~72px, «Обратный» и «Сетка/Список» сжимаются до иконок
+        // Узкий экран или длинные подписи («Зворотний», «Список»): если имени источника тесно,
+        // источник встаёт на всю ширину, а «Обратный» и «Сетка/Список» — строкой ниже
         fitCtl: function (head) {
             var row = head.find('.mobui-online__source').closest('.mobui-online__row');
             var name = head.find('.mobui-online__name')[0];
             if (!row.length || !name) return;
-            row.removeClass('mobui-online__row--icons');
+            row.removeClass('mobui-online__row--wrap');
             if (!name.offsetParent) return;
-            if (name.clientWidth < 72 || name.scrollWidth > name.clientWidth + 1) row.addClass('mobui-online__row--icons');
+            if (name.clientWidth < 72 || name.scrollWidth > name.clientWidth + 1) row.addClass('mobui-online__row--wrap');
         },
 
         sources: function (object) {

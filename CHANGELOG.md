@@ -6,8 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.29**
-- The source name no longer disappears on narrow screens and with long labels: if it has less than ~72 px, the Reversed and Grid/List buttons shrink to icons.
+**0.3.29–0.3.30**
+- The source name no longer disappears on narrow screens and with long labels: if it is squeezed, the source button takes the full width and Reversed and Grid/List move to the line below.
 
 **0.3.28**
 - A source name without a single letter or digit (zero-width spaces, icons) counts as missing, and the name is taken from the icon or the source key.

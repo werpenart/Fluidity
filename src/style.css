@@ -3075,8 +3075,8 @@ body.mobui .mobui-pl__top .mobui-rating svg { width: 10px; height: 10px; }
 .mobui-pl__title { font: 500 14px/16px var(--mu-sans); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mobui-pl--seen .mobui-pl__thumb img { opacity: 0.5; }
 .mobui-pl--seen .mobui-pl__title { color: rgba(255, 255, 255, 0.48); }
-/* Мало места под имя источника — «Обратный» и «Сетка/Список» только иконками */
-.mobui-online__row--icons .mobui-online__sort span,
-.mobui-online__row--icons .mobui-online__view span { display: none; }
-.mobui-online__row--icons .mobui-online__sort,
-.mobui-online__row--icons .mobui-online__view { padding-left: 12px; padding-right: 12px; flex-shrink: 0; }
+/* Мало места под имя источника — источник на всю ширину, «Обратный» и «Вид» строкой ниже */
+.mobui-online__row--wrap { flex-wrap: wrap; }
+.mobui-online__row--wrap .mobui-online__source { flex: 1 1 100%; }
+.mobui-online__row--wrap .mobui-online__sort,
+.mobui-online__row--wrap .mobui-online__view { flex: 1 1 0; justify-content: center; }
