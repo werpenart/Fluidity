@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.15';
+    var VERSION = '0.3.16';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -779,6 +779,8 @@
             this.updateBell();
 
             setInterval(function () { self.updateBell(); }, 10000);
+            window.addEventListener('resize', function () { self.fitTitle(); });
+            setTimeout(function () { self.fitTitle(); }, 300);
         },
         // Подзаголовок под названием раздела — на странице онлайна там название фильма
         setSub: function (text) {
@@ -788,6 +790,22 @@
         setTitle: function (text) {
             text = (text || '').split(' - ')[0].trim();
             this.el.find('.mobui-head__title').text(text);
+            this.fitTitle();
+        },
+        // Длинное название раздела («Історія переглядів») не обрезаем сразу: сначала уменьшаем
+        // шрифт до 18px, и только если и так не влезает — многоточие
+        fitTitle: function () {
+            var el = this.el && this.el.find('.mobui-head__title')[0];
+            if (!el) return;
+            var size = 24;
+            el.style.fontSize = '';
+            el.style.lineHeight = '';
+            if (!el.clientWidth) return;
+            while (el.scrollWidth > el.clientWidth + 1 && size > 18) {
+                size -= 1;
+                el.style.fontSize = size + 'px';
+                el.style.lineHeight = '32px';
+            }
         },
         profileName: function () {
             var custom = Lampa.Storage.get('mobui_profile_name', '');
