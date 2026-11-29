@@ -1692,17 +1692,20 @@ body.mobui .selectbox__content {
    (left: 100% из Lampa), поэтому left/right здесь не трогаем — иначе она висит поверх видео */
 @media screen and (min-width: 481px) {
     body.mobui .selectbox__content {
+        /* точь-в-точь как панель настроек и меню: без скругления, ширина 296, обводка слева */
         top: 0 !important;
         bottom: auto !important;
         height: 100% !important;
         max-height: none;
-        width: min(420px, 60%) !important;
-        border-radius: 32px 0 0 32px !important;
-        padding-top: 8px;
+        width: 296px !important;
+        max-width: 86vw;
+        border-radius: 0 !important;
+        padding-top: calc(var(--mu-safe-top) + 12px);
         padding-right: env(safe-area-inset-right, 0px);
-        padding-bottom: calc(8px + var(--mu-safe-bottom));
+        padding-bottom: var(--mu-safe-bottom);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
     }
-    body.mobui .selectbox__content .mobui-sheet__border { border-bottom: 1px solid var(--mu-glass-border); border-right: 0; }
+    body.mobui .selectbox__content .mobui-sheet__border { border: 0; border-left: 1px solid var(--mu-glass-border); border-radius: 0; }
 }
 
 /* Обводка поверх содержимого: на iOS правую сторону рамки перекрывали дочерние слои */
@@ -2978,3 +2981,9 @@ body.mobui-uaf .uakino-online__actions .uakino-online__filter {
 }
 /* Сезон без озвучки (или наоборот) — кнопка на всю ширину */
 .mobui-online__row--one > * { flex: 1 1 auto !important; max-width: none !important; width: 100% !important; }
+
+/* Во время проигрывания поля вокруг видео (безопасные зоны на повёрнутом экране) — чёрные,
+   а не цвет страницы или последней открытой шторки */
+html.mobui-player-black,
+html.mobui-player-black body,
+body.mobui-player-open { background: #000 !important; background-color: #000 !important; }

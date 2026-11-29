@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.6**
+- While a video plays, the margins around it on a rotated screen are black, not the page colour or the colour of the last sheet. This also fixes the Lampa bug where the colour stays after the ⋯ menu or the playlist.
+- On a rotated screen the selection sheets look exactly like the settings panel: no rounding, 296 px wide, a border on the left.
+
 **0.3.5**
 - With the screen rotated, the closed selection sheet no longer hangs over the video. In landscape the sheet now opens as a panel on the right, as in Lampa.
 

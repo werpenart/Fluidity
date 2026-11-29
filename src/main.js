@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.5';
+    var VERSION = '0.3.6';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -5293,8 +5293,8 @@
             }
 
             var lock = function () {
-                // Цвет фона под шапкой, если его удалось подобрать, иначе базовый
-                var c = Bg.color || self.color;
+                // Во время проигрывания — чёрный; иначе цвет фона под шапкой, если его удалось подобрать, иначе базовый
+                var c = document.documentElement.classList.contains('mobui-player-black') ? '#000000' : (Bg.color || self.color);
                 if (theme.getAttribute('content') !== c) theme.setAttribute('content', c);
             };
 
@@ -5306,6 +5306,16 @@
             this.lockTheme = lock;
 
             document.documentElement.style.backgroundColor = self.color;
+        },
+
+        // Плеер открыт: поля вокруг видео и статус-бар чёрные. Lampa после шторок оставляет
+        // там цвет страницы/шторки — класс на <html> и !important в CSS это перекрывают
+        player: function (open) {
+            var root = document.documentElement;
+            root.classList.toggle('mobui-player-black', !!open);
+            root.style.backgroundColor = open ? '#000' : this.color;
+            if (document.body) document.body.style.backgroundColor = open ? '#000' : this.color;
+            if (this.lockTheme) this.lockTheme();
         }
     };
 
@@ -5384,13 +5394,17 @@
 
         // Встроенный плеер Lampa: наши шапка и табы над ним не нужны
         try {
+            var setOpen = function (open) {
+                document.body.classList.toggle('mobui-player-open', !!open);
+                try { StatusBar.player(open); } catch (e) { }
+            };
             var syncPlayer = function () {
                 var open = false;
                 try { open = Lampa.Player.opened(); } catch (e) { }
-                document.body.classList.toggle('mobui-player-open', !!open);
+                setOpen(open);
             };
-            Lampa.Player.listener.follow('start', function () { document.body.classList.add('mobui-player-open'); Pip.enable(); });
-            Lampa.Player.listener.follow('ready', function () { document.body.classList.add('mobui-player-open'); Pip.enable(); });
+            Lampa.Player.listener.follow('start', function () { setOpen(true); Pip.enable(); });
+            Lampa.Player.listener.follow('ready', function () { setOpen(true); Pip.enable(); });
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
