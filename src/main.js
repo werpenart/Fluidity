@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.44';
+    var VERSION = '0.3.45';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4291,18 +4291,38 @@
             // считая, что номера у источника и TMDB совпадают. При сквозной нумерации (озвучка с
             // 931–960, а 1-й сезон TMDB — 61 серия) это серии 31–61, которых у озвучки нет. Прячем те,
             // что меньше последней настоящей серии; настоящие будущие серии остаются
+            var realMax = 0, realMin = 0;
             if (tv) {
-                var all = body.find('.online-prestige--full'), realMax = 0;
+                var all = body.find('.online-prestige--full');
                 var epNum = function (n) { return parseInt($(n).find('.online-prestige__episode-number').first().text(), 10) || 0; };
                 var ghost = function (n) { return n.style && n.style.opacity === '0.5'; };
-                all.each(function () { if (!ghost(this)) realMax = Math.max(realMax, epNum(this)); });
+                all.each(function () {
+                    if (ghost(this)) return;
+                    var n = epNum(this);
+                    if (!n) return;
+                    realMax = Math.max(realMax, n);
+                    realMin = realMin ? Math.min(realMin, n) : n;
+                });
                 all.each(function () { $(this).toggleClass('mobui-ep--ghost', ghost(this) && epNum(this) <= realMax); });
             }
             var listLen = body.find('.online-prestige--full').not('.mobui-ep--ghost').length;
-            var flat = tv && !st.uaf && seasonsN <= 1 && listLen > 50;
-            // Пока список серий не пришёл (открыли страницу или сменили озвучку) — скелетон вместо
-            // «1 сезон», чтобы поле не прыгало между сезоном и диапазоном серий
-            head.toggleClass('mobui-online--loading', tv && !listLen);
+            // Новый вид («Эпизоды 931–960») — когда источник отдаёт не сезон, а набор серий со сквозной
+            // нумерацией: сезона у него нет или он один, но серии не укладываются в этот сезон на TMDB
+            // (номера больше, чем серий в 1-м сезоне TMDB, или начинаются не с 1). Настоящий сезон
+            // (мини-сериал, Санта-Барбара по сезонам) — прежний вид «Серий: 200 / Сезон 1»
+            var oneSeason = tv && !st.uaf && seasonsN <= 1 && listLen > 0 &&
+                (!season || (parseInt(String(season.subtitle || '').replace(/\D+/g, ''), 10) || 1) === 1);
+            var c1 = st.tmdbCount && st.tmdbCount[1];
+            var asked1 = st.seasonDone && st.seasonDone[1];
+            var flat = false, pending = false;
+            if (oneSeason) {
+                if (c1) flat = realMax > c1 || realMin > 1;
+                else if (asked1 || !m.id) flat = realMin > 1;
+                else pending = true;
+            }
+            // Пока список серий не пришёл (открыли страницу или сменили озвучку) или ещё не ясно,
+            // сезон это или набор серий, — скелетон, чтобы поле не прыгало
+            head.toggleClass('mobui-online--loading', tv && (!listLen || pending));
             head.toggleClass('mobui-online--flat', flat);
             var showSeason = !!season || flat;
             head.find('.mobui-online__season').toggle(showSeason);
@@ -4328,7 +4348,7 @@
                 var it0 = items.first().data('item') || {};
                 seasonNum = parseInt(it0.season, 10) || 1;
             }
-            if (!seasonNum && flat) seasonNum = 1;
+            if (!seasonNum && (flat || pending)) seasonNum = 1;
             var self = this;
             var watched = 0;
             var next = null, lastSeen = -1;
