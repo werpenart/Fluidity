@@ -6,7 +6,7 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.37**
+**0.3.37–0.3.38**
 - Long anime numbered straight through (One Piece: 1100+ episodes in one list, while TMDB splits it into 20+ seasons): episodes after the first TMDB season now get their stills, descriptions, dates and ratings from the right TMDB season.
 - Episode descriptions fall back to English when TMDB has none in the interface language (Ukrainian ones are often missing).
 - For cards from a non-TMDB catalog, episode data is looked up by the card's TMDB id, as Lampac does.

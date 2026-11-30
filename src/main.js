@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.37';
+    var VERSION = '0.3.38';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4692,7 +4692,8 @@
         // Описаний на языке интерфейса нет (на TMDB по-украински их часто нет) — берём английские
         english: function (object, path, srcSeason, offset, absolute) {
             var st = object.mobuiOnline, self = this;
-            var lang = String(Lampa.Storage.get('language', 'ru') || '');
+            // Язык запросов к TMDB — отдельная настройка Lampa (tmdb_lang), не язык интерфейса
+            var lang = String(Lampa.Storage.get('tmdb_lang', '') || Lampa.Storage.get('language', 'ru') || '');
             if (lang === 'en' || !Lampa.TMDB || !Lampa.TMDB.api || !Lampa.TMDB.key) return;
             try {
                 $.getJSON(Lampa.TMDB.api(path + '?api_key=' + Lampa.TMDB.key() + '&language=en'), function (json) {
