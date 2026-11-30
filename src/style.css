@@ -305,9 +305,12 @@ body.mobui .items-line .scroll__content { padding: 0; }
 body.mobui .items-line .scroll__body {
     display: flex;
     gap: 16px;
-    padding: 0 32px 0 24px;
+    padding: 0 24px;
     width: max-content;
 }
+/* Lampa на тач-экранах добавляет в конец ряда пустой хвост (1.5em + отступ) — из-за него
+   последняя карточка не доходила до края кнопки «Ещё». Хвост убираем, справа ровно 24px */
+body.mobui .items-line .scroll > .scroll__content > .scroll__body::after { display: none !important; }
 
 body.mobui .card.mobui-card-el {
     width: 160px !important;
@@ -1840,11 +1843,7 @@ body.mobui .items-line .scroll--horizontal {
     padding-bottom: 24px !important;
     margin-top: -16px !important;
     margin-bottom: -24px !important;
-    /* После прокрутки ряд встаёт ровно по краю: первая видимая карточка — на отступе 24px */
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: 24px;
 }
-body.mobui .items-line .scroll__body > .card { scroll-snap-align: start; scroll-snap-stop: normal; }
 
 body.mobui .selectbox .scroll__content { padding: 0 0 8px !important; }
 body.mobui .selectbox .scroll--mask { -webkit-mask-image: none !important; mask-image: none !important; }
