@@ -3180,3 +3180,12 @@ body.mobui-onl .online-prestige.mobui-ep--ghost { display: none !important; }
 .mobui-online--loading .mobui-online__season b { width: 72px; }
 .mobui-online--loading .mobui-online__season svg,
 .mobui-online--loading .mobui-online__ranges { visibility: hidden; }
+
+/* Кнопка «Смотреть/Продолжить», пока список серий не пришёл */
+.mobui-online__watch.mobui-skel-btn {
+    color: transparent !important; pointer-events: none; min-width: 180px; border-color: transparent !important;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.10) 100%) !important;
+    background-size: 200% 100% !important; animation: mobui-skel 1.4s ease-in-out infinite;
+}
+.mobui-online__watch.mobui-skel-btn svg,
+.mobui-online__watch.mobui-skel-btn span { visibility: hidden; }

@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.47';
+    var VERSION = '0.3.48';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2191,10 +2191,13 @@
 
             return list.filter(function (c) {
                 if (!c.id || !(c.poster_path || c.backdrop_path)) return false;
-                if (isSeries(c)) return true;
+                // Lampac кладёт в историю уже по нажатию на серию, даже если видео не пошло.
+                // В ряд «Продолжить» — только то, что реально начали смотреть
+                if (isSeries(c)) return !!stoppedAt(c);
                 try {
                     var tl = Lampa.Timeline.watched(c, true);
-                    if (tl && tl.percent > 0 && tl.percent >= doneAt(tl.duration > 0 ? tl.duration / 60 : c.runtime)) return false;
+                    if (!tl || !(tl.percent > 0 || tl.time > 0)) return false;
+                    if (tl.percent > 0 && tl.percent >= doneAt(tl.duration > 0 ? tl.duration / 60 : c.runtime)) return false;
                 } catch (e) { }
                 return true;
             }).slice(0, 20).map(function (c) {
@@ -3376,6 +3379,7 @@
                     old.wait = true;
                     old.lastMut = Date.now();
                     old.waitUntil = Date.now() + 4000;
+                    old.holdTop = 0;
                     old.topUntil = Date.now() + 6000;
                     setTimeout(function () { self.sync(object); }, 4100);
                     this.observe(object);
@@ -3403,6 +3407,7 @@
             st.waitUntil = Date.now() + 5000;
             // Lampac фокусирует последний просмотренный вариант, и Lampa прокручивает к нему —
             // на телефоне страница открывалась не сверху. Пока человек сам не тронул экран, держим верх
+            st.holdTop = 0;
             st.topUntil = Infinity;
             setTimeout(function () { self.sync(object); }, 5100);
 
@@ -4182,6 +4187,7 @@
 
         sources: function (object) {
             object = this.cur(object);
+            this.hold(object);
             if (object.mobuiOnline && object.mobuiOnline.uaf) return this.uafButton(object, 'source');
             var f = object.mobuiFilter;
             if (!f) return;
@@ -4207,8 +4213,19 @@
             });
         },
 
+        // Сменили источник, сезон или озвучку: Lampac перерисует список, сбросит прокрутку наверх и
+        // прокрутит к последней просмотренной серии этого сезона (если такая есть — поэтому «иногда»).
+        // Держим страницу там, где человек нажал, пока он сам не тронет экран
+        hold: function (object) {
+            var st = object && object.mobuiOnline;
+            if (!st || !st.sc) return;
+            st.holdTop = st.sc.scrollTop;
+            st.topUntil = Date.now() + 10000;
+        },
+
         pick: function (object, type) {
             object = this.cur(object);
+            this.hold(object);
             if (object.mobuiOnline && object.mobuiOnline.uaf) return type === 'voice' ? this.uafButton(object, 'voice') : this.uafSeason(object);
             var f = object.mobuiFilter;
             if (!f) return;
@@ -4260,10 +4277,12 @@
                 sc.addEventListener('touchstart', touched, { passive: true });
                 sc.addEventListener('wheel', touched, { passive: true });
                 sc.addEventListener('scroll', function () {
-                    if (Date.now() < (st.topUntil || 0) && sc.scrollTop > 0) sc.scrollTop = 0;
+                    var top = st.holdTop || 0;
+                    if (Date.now() < (st.topUntil || 0) && Math.abs(sc.scrollTop - top) > 1) sc.scrollTop = top;
                 }, { passive: true });
             }
-            if (sc && Date.now() < (st.topUntil || 0) && sc.scrollTop > 0) sc.scrollTop = 0;
+            st.sc = sc;
+            if (sc && Date.now() < (st.topUntil || 0) && Math.abs(sc.scrollTop - (st.holdTop || 0)) > 1) sc.scrollTop = st.holdTop || 0;
             if (st.rel && body[0].lastChild !== st.rel[0]) body.append(st.rel);
             body.toggleClass('mobui-ep--list', st.view === 'list').toggleClass('mobui-ep--grid', st.view !== 'list').toggleClass('mobui-ep--movie', !isSeries(st.movie));
 
@@ -4396,7 +4415,9 @@
                 if (en) watchLabel += ' S' + (seasonNum || 1) + '•E' + en;
             }
             head.find('.mobui-online__watch span').text(watchLabel);
-            head.find('.mobui-online__watch').css('visibility', next ? '' : 'hidden');
+            // Список ещё не пришёл (и это не «ничего не найдено») — кнопка скелетоном, а не пустое место
+            var waiting = !items.length && !body.find('.online-empty').length;
+            head.find('.mobui-online__watch').toggleClass('mobui-skel-btn', waiting && !next).css('visibility', (next || waiting) ? '' : 'hidden');
             head.find('.mobui-online__progress').text(tv && items.length ? t('o_watched').replace('{a}', watched).replace('{b}', items.length).replace('{c}', items.length - watched) : '');
 
             // Бейджи на обложке: качество, источник, озвучка

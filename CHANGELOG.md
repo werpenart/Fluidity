@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.48**
+- Continue watching on Home shows only titles you actually started (Lampac adds a title to history as soon as an episode is tapped, even if playback never began).
+- Online page: the Watch/Continue button shows a skeleton while the episode list loads instead of popping in; after switching source, season or voice-over the page stays where you tapped instead of jumping to the last watched episode of that season.
+
 **0.3.46–0.3.47**
 - The season field says "Episodes: N" (Ukrainian "Епізодів: N", Russian "Эпизодов: N"); the episode-set field in Russian says "Эпизоды".
 
