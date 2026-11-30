@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.42';
+    var VERSION = '0.3.43';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4128,7 +4128,7 @@
 
         // Узкий экран или длинные подписи («Зворотний», «Список»): если имени источника тесно,
         // источник встаёт на всю ширину, а «Обратный» и «Сетка/Список» — строкой ниже
-        // Диапазоны серий по 50 от первой серии озвучки: 151–200, 201–250…
+        // Диапазоны серий по 50 от первой серии в списке: 151–200, 201–250…
         // Показываем выбранный, остальные серии прячем (и не грузим для них кадры).
         // По умолчанию — диапазон, где серия «Продолжить»; при смене озвучки, если серий
         // выбранного диапазона нет, — тоже он
@@ -4322,7 +4322,9 @@
             var nums = items.toArray().map(function (n, i) {
                 return parseInt($(n).find('.online-prestige__episode-number').first().text(), 10) || (seasonNum ? i + 1 : 0);
             });
-            var range = this.ranges(object, head, flat ? nums : [], items);
+            // Диапазоны — у любого сериала, где в списке больше 50 серий (и с сезонами: Санта-Барбара)
+            if (st.rangeSeason !== seasonNum) { st.rangeSeason = seasonNum; st.range = null; }
+            var range = this.ranges(object, head, tv && !st.uaf ? nums : [], items);
 
             items.each(function (i) {
                 var el = $(this);

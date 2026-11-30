@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.43**
+- Ranges of 50 episodes also appear for series with seasons when a season has more than 50 episodes (Santa Barbara); the season view itself stays as before. Switching seasons opens the range with the episode to continue.
+
 **0.3.40–0.3.42**
 - Online page controls follow the new mockup: the source has its own full-width row; season (or episodes) and voice-over below; then Reversed and Grid/List at the edges.
 - Series without season grouping and more than 50 episodes (anime like One Piece): instead of the season, the episode range of the chosen voice-over (for example 1–325), with no sheet, and ranges of 50 (1–50, 51–100…); only the chosen range is shown and loaded. With 50 or fewer, the view stays as before: episode count on top, season below.
