@@ -3119,3 +3119,49 @@ body.mobui .loading-layer__text { font: 500 15px/20px var(--mu-sans); margin: 0 
 .mobui-autoplay__btn path { fill: #fff; }
 body.mobui-autoplay-wait .player-video__loader,
 body.mobui-autoplay-wait .loading-layer { display: none !important; }
+
+/* ---------- Ряды управления онлайна по макету «Online - Anime Cover (List) - UA» ----------
+   Источник — своей строкой, под ним серии/сезон и озвучка, черта, «Обратный» и «Сетка»
+   по краям, ниже — диапазоны серий (только у сериала без сезонов и больше 50 серий) */
+.mobui-online__row { margin-top: 0; }
+.mobui-online__ctl,
+.mobui-online__pick { border-radius: 8px; }
+.mobui-online__pick > div { gap: 4px; }
+.mobui-online__pick small { font: 500 10px/12px var(--mu-mono); color: rgba(255, 255, 255, 0.64); }
+.mobui-online__pick { min-height: 48px; padding: 7px 12px; }
+
+.mobui-online__source.mobui-online__pick { flex: none; width: 100%; min-height: 64px; padding: 11px 12px; }
+.mobui-online__source.mobui-online__pick > div { gap: 8px; flex: 1; }
+.mobui-online__srcline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mobui-online__source .mobui-online__q {
+    flex: none; padding: 3px 8px; border-radius: 4px; background: #fff; color: #292929;
+    font: 700 12px/14px var(--mu-mono); text-transform: uppercase;
+}
+.mobui-online__source .mobui-online__name { font: 500 14px/16px var(--mu-sans); color: #fff; }
+
+.mobui-online--flat .mobui-online__season { cursor: default; }
+.mobui-online--flat .mobui-online__season svg { display: none; }
+.mobui-online--flat .mobui-online__season:active { background: var(--mu-glass); }
+
+.mobui-online__sep--tools { margin: 2px 0 0 !important; }
+.mobui-online__row--tools { justify-content: space-between; }
+.mobui-online__row--tools .mobui-online__ctl { flex: none; height: 36px; padding: 7px 12px; }
+.mobui-online__row--end { justify-content: flex-end; }
+
+.mobui-online__ranges {
+    display: flex; gap: 8px; margin: 8px -16px 0; padding: 0 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.mobui-online__ranges:empty { display: none; }
+.mobui-online__ranges::-webkit-scrollbar { display: none; }
+.mobui-online__range {
+    flex: none; height: 36px; box-sizing: border-box; padding: 9px 12px; border-radius: 999px;
+    border: 1px solid var(--mu-glass-border); background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    font: 500 14px/16px var(--mu-sans); color: #fff; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mobui-online__range.on { background: #fff; border-color: #fff; color: #292929; }
+
+/* Серии вне выбранного диапазона */
+body.mobui-onl .online-prestige.mobui-ep.mobui-ep--out { display: none !important; }
