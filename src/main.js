@@ -1602,7 +1602,12 @@
             // Подпись: жанр • год
             if (!person) {
                 var meta = metaLine([cardGenre(data), cardYear(data)]);
-                $(el).find('.card__title').after('<div class="mobui-card mobui-meta">' + meta + '</div>');
+                var metaEl = $('<div class="mobui-card mobui-meta">' + meta + '</div>');
+                $(el).find('.card__title').after(metaEl);
+                // Карточки из закладок и истории Lampa хранит без жанров — берём жанр из TMDB
+                if (!cardGenre(data) && !wide && data.id) {
+                    try { Art.get(data, function (art) { if (art && art.genre) metaEl.html(metaLine([art.genre, cardYear(data)])); }); } catch (e) { }
+                }
             }
 
             if (wide) this.wide(el, data, view);

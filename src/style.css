@@ -3210,7 +3210,8 @@ body.mobui .mobui-line--wide .card__icons { display: none !important; }
 
 /* ---------- Страница «Избранное» ---------- */
 .mobui-fav__body { display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
-.mobui-fav__tabs { display: flex; gap: 12px; padding: 0 24px; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
+.mobui-fav__sec + .mobui-fav__sec { margin-top: 8px; }
+.mobui-fav__tabs { display: flex; gap: 12px; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
 .mobui-fav__tabs::-webkit-scrollbar { display: none; }
 .mobui-fav__tab {
     flex: none; display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box;
@@ -3226,7 +3227,7 @@ body.mobui .mobui-line--wide .card__icons { display: none !important; }
 .mobui-fav__tab.on b { background: #292929; color: #fff; }
 
 .mobui-fav__sec { display: flex; flex-direction: column; gap: 16px; }
-.mobui-fav__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; }
+.mobui-fav__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; }
 .mobui-fav__title { font: 500 20px/24px var(--mu-sans); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mobui-fav__title span { color: rgba(255, 255, 255, 0.48); margin-left: 4px; }
 .mobui-fav__all {
@@ -3236,7 +3237,7 @@ body.mobui .mobui-line--wide .card__icons { display: none !important; }
     font: 400 14px/16px var(--mu-mono); color: #fff; cursor: pointer;
 }
 .mobui-fav__all svg { width: 16px; height: 16px; }
-.mobui-fav__row { display: flex; gap: 16px; padding: 0 16px; margin: 0 -8px; padding-left: 24px; padding-right: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.mobui-fav__row { display: flex; gap: 16px; padding: 0 24px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .mobui-fav__row::-webkit-scrollbar { display: none; }
 
 .mobui-fav--empty .mobui-fav__body { min-height: calc(100vh - 260px); justify-content: center; }
