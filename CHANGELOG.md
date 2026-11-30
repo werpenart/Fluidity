@@ -6,7 +6,7 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.35**
+**0.3.35–0.3.36**
 - Continue watching on Home and the Continue notification now point to the same episode, by one rule: the episode watched most recently in Lampa; if it was watched up to the credits, the next one.
 
 **0.3.34**

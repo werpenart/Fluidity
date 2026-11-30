@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.35';
+    var VERSION = '0.3.36';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -61,22 +61,13 @@
         }
     }
 
-    // Прогресс серии по шкале Lampa: хеш как у Lampa (сезон, «:» после 10-го, серия, название).
-    // Название пробуем все — у карточки из истории и из TMDB они бывают разные
-    function epTitles(card) {
-        var out = [];
-        [card.original_name, card.original_title, card.name, card.title].forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
-        return out;
-    }
-    function epView(titles, s, e) {
-        var best = null;
-        for (var i = 0; i < titles.length; i++) {
-            try {
-                var v = Lampa.Timeline.view(Lampa.Utils.hash([s, s > 10 ? ':' : '', e, titles[i]].join('')));
-                if (v && (v.percent > 0 || v.time > 0) && (!best || (v.updated || 0) > (best.updated || 0))) best = v;
-            } catch (x) { }
-        }
-        return best;
+    // Прогресс серии по шкале Lampa. watchedEpisode, а не свой хеш: Lampa находит прогресс
+    // и по привязке к карточке, если название с тех пор поменялось
+    function epView(card, s, e) {
+        try {
+            var v = Lampa.Timeline.watchedEpisode(card, s, e, true);
+            return v && (v.percent > 0 || v.time > 0) ? v : null;
+        } catch (x) { return null; }
     }
     function epDone(v) {
         if (!v) return false;
@@ -88,8 +79,7 @@
     // а если времени нет — самая поздняя по номеру). Одно правило для карточки
     // «Продолжить просмотр» и уведомлений. seasons — [{n, c}] из TMDB, если есть
     function stoppedAt(card, seasons) {
-        var titles = epTitles(card);
-        if (!titles.length) return null;
+        if (!(card && (card.original_name || card.original_title))) return null;
         var list = seasons && seasons.length ? seasons : null;
         var maxS = list ? list[list.length - 1].n : Math.min(card.number_of_seasons || 15, 40);
         var best = null;
@@ -97,7 +87,7 @@
             var cnt = 40;
             if (list) { cnt = 0; list.forEach(function (x) { if (x.n === s) cnt = x.c; }); }
             for (var e = 1; e <= cnt; e++) {
-                var v = epView(titles, s, e);
+                var v = epView(card, s, e);
                 if (!v) continue;
                 var u = v.updated || 0;
                 if (!best || u > best.u || (u === best.u && (s > best.s || (s === best.s && e > best.e)))) best = { s: s, e: e, v: v, u: u };
