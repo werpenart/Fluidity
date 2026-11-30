@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.36';
+    var VERSION = '0.3.37';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4303,7 +4303,9 @@
                 Quality.get(m, function (qq) { if (qq) { st.quality = qq; self.sync(object); } });
             }
 
-            if (tv && seasonNum && m.id) this.descr(object, seasonNum);
+            var maxEp = 0;
+            items.each(function () { var n = parseInt($(this).data('mobuiEp'), 10) || 0; if (n > maxEp) maxEp = n; });
+            if (tv && seasonNum && m.id) this.descr(object, seasonNum, maxEp);
             this.waitState(object, items.length, tv ? seasonNum : 0);
         },
 
@@ -4562,6 +4564,19 @@
             }
             var key = season + ':' + num;
 
+            // Кадр серии, которую Lampac не нашёл в TMDB (сквозная нумерация аниме) — ставим сами
+            var still = st.still && st.still[key];
+            if (still && !el.data('mobuiStill')) {
+                var box = el.find('.online-prestige__img');
+                var im = box.find('> img')[0];
+                if (im && !(im.getAttribute('src') || '')) {
+                    el.data('mobuiStill', 1);
+                    im.mobuiHd = true;
+                    im.onload = function () { box.addClass('online-prestige__img--loaded'); box.find('.online-prestige__loader').remove(); };
+                    im.src = tmdbImg(still, 'w780');
+                }
+            }
+
             if (!el.hasClass('mobui-ep')) {
                 el.addClass('mobui-ep');
                 var img = el.find('.online-prestige__img');
@@ -4590,7 +4605,7 @@
             }
 
             var e = st.epi[key] || {};
-            var stamp = key + '|' + !!st.desc[key] + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
+            var stamp = key + '|' + !!st.desc[key] + '|' + !!(st.still && st.still[key]) + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
             if (el.data('mobuiKey') === stamp) return;
             el.data('mobuiKey', stamp).data('mobuiEp', num);
 
@@ -4645,28 +4660,109 @@
             el.toggleClass('mobui-ep--seen', seen).toggleClass('mobui-ep--started', started);
         },
 
-        descr: function (object, season) {
+        // Номер сериала на TMDB: у карточек не из TMDB (CUB-каталог, свои каталоги приложений)
+        // он лежит в tmdb_id — так же решает и сам Lampac
+        tmdbId: function (m) {
+            if (!m) return 0;
+            if (['cub', 'tmdb'].indexOf(m.source || 'tmdb') === -1 && m.tmdb_id) return m.tmdb_id;
+            return m.id;
+        },
+
+        // Сезон TMDB → данные серий под номерами источника (srcSeason:номер).
+        // offset — сколько серий в предыдущих сезонах TMDB, если источник нумерует сквозь все сезоны
+        fillSeason: function (object, srcSeason, offset, json) {
             var st = object.mobuiOnline;
-            st.seasonsAsked = st.seasonsAsked || {};
-            if (st.seasonsAsked[season]) return;
-            st.seasonsAsked[season] = true;
-            var self = this;
+            st.still = st.still || {};
+            var eps = json.episodes || [];
+            // У части аниме (One Piece) TMDB и в поздних сезонах держит сквозные номера: 62, 63…
+            var absolute = offset > 0 && eps.length && eps[0].episode_number > 1;
+            var missing = [];
+            eps.forEach(function (e) {
+                var n = absolute ? e.episode_number : offset + e.episode_number;
+                var k = srcSeason + ':' + n;
+                if (e.overview) st.desc[k] = e.overview;
+                else missing.push(k);
+                st.epi[k] = { date: e.air_date || '', vote: e.vote_average || 0, run: e.runtime || 0 };
+                if (e.still_path && offset > 0) st.still[k] = e.still_path;
+            });
+            EPI[st.movie.id] = st.epi;
+            return { absolute: absolute, missing: missing };
+        },
+
+        // Описаний на языке интерфейса нет (на TMDB по-украински их часто нет) — берём английские
+        english: function (object, path, srcSeason, offset, absolute) {
+            var st = object.mobuiOnline, self = this;
+            var lang = String(Lampa.Storage.get('language', 'ru') || '');
+            if (lang === 'en' || !Lampa.TMDB || !Lampa.TMDB.api || !Lampa.TMDB.key) return;
             try {
-                Lampa.Api.sources.tmdb.get('tv/' + st.movie.id + '/season/' + season, {}, function (json) {
-                    st.seasonDone = st.seasonDone || {};
-                    st.seasonDone[season] = true;
+                $.getJSON(Lampa.TMDB.api(path + '?api_key=' + Lampa.TMDB.key() + '&language=en'), function (json) {
+                    var got = false;
                     (json.episodes || []).forEach(function (e) {
-                        var k = season + ':' + e.episode_number;
-                        if (e.overview) st.desc[k] = e.overview;
-                        st.epi[k] = { date: e.air_date || '', vote: e.vote_average || 0, run: e.runtime || 0 };
-                        EPI[st.movie.id] = st.epi;
+                        var n = absolute ? e.episode_number : offset + e.episode_number;
+                        var k = srcSeason + ':' + n;
+                        if (!st.desc[k] && e.overview) { st.desc[k] = e.overview; got = true; }
                     });
-                    self.sync(object);
-                }, function () {
+                    if (got) self.sync(object);
+                });
+            } catch (e) { }
+        },
+
+        tmdbSeason: function (object, tid, tmdbSeason, done) {
+            try {
+                Lampa.Api.sources.tmdb.get('tv/' + tid + '/season/' + tmdbSeason, {}, function (json) { done(json || {}); }, function () { done(null); });
+            } catch (e) { done(null); }
+        },
+
+        descr: function (object, season, maxEp) {
+            var st = object.mobuiOnline;
+            var self = this;
+            var tid = this.tmdbId(st.movie);
+            st.seasonsAsked = st.seasonsAsked || {};
+            st.tmdbCount = st.tmdbCount || {};
+
+            if (!st.seasonsAsked[season]) {
+                st.seasonsAsked[season] = true;
+                this.tmdbSeason(object, tid, season, function (json) {
                     st.seasonDone = st.seasonDone || {};
                     st.seasonDone[season] = true;
+                    if (json) {
+                        st.tmdbCount[season] = (json.episodes || []).length;
+                        var r = self.fillSeason(object, season, 0, json);
+                        if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + season, season, 0, false);
+                    }
                     self.sync(object);
                 });
+                return;
+            }
+
+            // Сквозная нумерация: у источника в 1-м сезоне серий больше, чем в 1-м сезоне TMDB
+            // (аниме вроде One Piece: 1100+ серий одним списком, а на TMDB — 20+ сезонов по аркам).
+            // Серию 62 и дальше ищем в следующих сезонах TMDB, по одному сезону за раз
+            if (season !== 1 || !st.tmdbCount[1] || !(maxEp > st.tmdbCount[1]) || st.absStarted) return;
+            st.absStarted = true;
+            try {
+                Lampa.Api.sources.tmdb.get('tv/' + tid, {}, function (show) {
+                    var list = ((show && show.seasons) || []).filter(function (x) { return x.season_number > 0; })
+                        .sort(function (a, b) { return a.season_number - b.season_number; });
+                    var offset = 0, queue = [];
+                    list.forEach(function (x) {
+                        if (x.season_number > 1 && offset < maxEp) queue.push({ n: x.season_number, offset: offset });
+                        offset += x.episode_count || 0;
+                    });
+                    var next = function () {
+                        var q = queue.shift();
+                        if (!q) return;
+                        self.tmdbSeason(object, tid, q.n, function (json) {
+                            if (json) {
+                                var r = self.fillSeason(object, 1, q.offset, json);
+                                if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + q.n, 1, q.offset, r.absolute);
+                                self.sync(object);
+                            }
+                            next();
+                        });
+                    };
+                    next();
+                }, function () { });
             } catch (e) { }
         }
     };
