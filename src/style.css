@@ -3189,3 +3189,59 @@ body.mobui-onl .online-prestige.mobui-ep--ghost { display: none !important; }
 }
 .mobui-online__watch.mobui-skel-btn svg,
 .mobui-online__watch.mobui-skel-btn span { visibility: hidden; }
+
+/* ---------- Значки «в закладках / нравится / позже» на карточках Lampa ----------
+   Сами значки рисует Lampa (.card__icon.icon--book/like/wath), меняем только вид:
+   столбик стеклянных кружков 24px справа внизу постера. «История» и ряд «Продолжить» — без значков */
+body.mobui .card.mobui-card-el .card__icons { top: auto !important; left: auto !important; right: 8px !important; bottom: 8px !important; display: block; }
+body.mobui .card.mobui-card-el .card__icons-inner { display: flex; flex-direction: column; gap: 4px; background: none !important; border-radius: 0; padding: 0; }
+body.mobui .card.mobui-card-el .card__icons-inner::before { display: none !important; }
+body.mobui .card.mobui-card-el .card__icon {
+    width: 24px; height: 24px; margin: 0; box-sizing: border-box; border-radius: 12px;
+    border: 1px solid var(--mu-glass-border); background-color: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background-repeat: no-repeat; background-position: 50% 50%; background-size: 12px 12px;
+}
+body.mobui .card.mobui-card-el .card__icon.icon--book { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M19%2021l-7-4-7%204V5a2%202%200%200%201%202-2h10a2%202%200%200%201%202%202z%22/%3E%3C/svg%3E"); background-size: 16px 16px; }
+body.mobui .card.mobui-card-el .card__icon.icon--like { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M19%2014c1.49-1.46%203-3.21%203-5.5A5.5%205.5%200%200%200%2016.5%203c-1.76%200-3%20.5-4.5%202-1.5-1.5-2.74-2-4.5-2A5.5%205.5%200%200%200%202%208.5c0%202.3%201.5%204.05%203%205.5l7%207z%22/%3E%3C/svg%3E"); }
+body.mobui .card.mobui-card-el .card__icon.icon--wath { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2211%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M12%206v6l4%202%22%20fill%3D%22none%22%20stroke%3D%22%23292929%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"); }
+body.mobui .card.mobui-card-el .card__icon.icon--history { display: none !important; }
+body.mobui .mobui-line--wide .card__icons { display: none !important; }
+
+/* ---------- Страница «Избранное» ---------- */
+.mobui-fav__body { display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
+.mobui-fav__tabs { display: flex; gap: 12px; padding: 0 24px; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
+.mobui-fav__tabs::-webkit-scrollbar { display: none; }
+.mobui-fav__tab {
+    flex: none; display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box;
+    padding: 9px 10px 9px 16px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mobui-fav__tab span { font: 600 12px/16px var(--mu-mono); text-transform: uppercase; color: rgba(255, 255, 255, 0.64); }
+.mobui-fav__tab b { font: 500 12px/16px var(--mu-mono); color: #fff; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.mobui-fav__tab.on { background: #fff; border-color: #fff; }
+.mobui-fav__tab.on span { color: #292929; }
+.mobui-fav__tab.on b { background: #292929; color: #fff; }
+
+.mobui-fav__sec { display: flex; flex-direction: column; gap: 16px; }
+.mobui-fav__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; }
+.mobui-fav__title { font: 500 20px/24px var(--mu-sans); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-fav__title span { color: rgba(255, 255, 255, 0.48); margin-left: 4px; }
+.mobui-fav__all {
+    flex: none; display: flex; align-items: center; gap: 4px; padding: 7px 5px 7px 12px; border-radius: 8px;
+    border: 1px solid var(--mu-glass-border); background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    font: 400 14px/16px var(--mu-mono); color: #fff; cursor: pointer;
+}
+.mobui-fav__all svg { width: 16px; height: 16px; }
+.mobui-fav__row { display: flex; gap: 16px; padding: 0 16px; margin: 0 -8px; padding-left: 24px; padding-right: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.mobui-fav__row::-webkit-scrollbar { display: none; }
+
+.mobui-fav--empty .mobui-fav__body { min-height: calc(100vh - 260px); justify-content: center; }
+.mobui-fav__empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
+.mobui-fav__empty-t { font: 500 32px/40px var(--mu-sans); color: #fff; }
+.mobui-fav__empty-d { font: 400 16px/24px var(--mu-sans); color: rgba(255, 255, 255, 0.64); margin-top: 24px; max-width: 338px; }
+.mobui-fav__update { margin-top: 32px; }
+.mobui-fav__update svg { width: 20px; height: 20px; }
