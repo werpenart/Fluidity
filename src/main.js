@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.41';
+    var VERSION = '0.3.42';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4285,7 +4285,9 @@
             // Сериал без деления на сезоны (у источника один сезон или вкладки нет): вместо сезона —
             // какие серии есть у этой озвучки, без шторки; длинный список делим на диапазоны по 50
             var seasonsN = season && season.items ? season.items.length : 0;
-            var flat = tv && !st.uaf && seasonsN <= 1;
+            // Больше 50 серий — диапазоны; меньше — прежний вид: «Серий: 16» сверху, сезон снизу
+            aliasPrestige(body);
+            var flat = tv && !st.uaf && seasonsN <= 1 && body.find('.online-prestige--full').length > 50;
             head.toggleClass('mobui-online--flat', flat);
             var showSeason = !!season || flat;
             head.find('.mobui-online__season').toggle(showSeason);
