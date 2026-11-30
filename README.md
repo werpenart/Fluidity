@@ -11,7 +11,11 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.57**
+Current version: **0.3.58**
+
+**0.3.58**
+- Home slider changes more often: a pool of up to 20 trending movies and 10 new series, and each launch shows a random 6 + 4 of them. The pool is cached, so the slider still appears instantly; the fresh pool from TMDB is used on the next launch.
+- New setting "Slider on Home" in Fluidity → Home. Turning it off brings back Lampa's own "Now watching" row right away.
 
 **0.3.57**
 - Faster online page with long lists (One Piece, 1000+ episodes): the page redraws at most every 120 ms, not while it is hidden behind another page, and episodes outside the chosen range are not redrawn. The tab bar no longer stalls after switching sources and voice-overs there.
@@ -25,10 +29,6 @@ Current version: **0.3.57**
 - Card favorite icons: no blurred plate from Lampa behind the column of circles on iOS and in browsers.
 - Card favorite icons are the exact ones from the mockup: bookmark 16 px, heart and clock 12 px in a 24 px circle.
 - Favorites: the All button appears only when a row has more than two titles (more than fit on screen).
-
-**0.3.52**
-- An episode the source already has but TMDB doesn't yet (TMDB 15, source 16) shows the series backdrop instead of an empty grey frame, and a localized "Episode 16" instead of the source's "16 серия".
-- A season where the source is only a few episodes ahead of TMDB is no longer mistaken for a straight-through episode set.
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 <!-- whats-new:end -->
