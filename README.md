@@ -11,9 +11,11 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.66**
+Current version: **0.3.67**
 
-**0.3.61–0.3.66**
+**0.3.61–0.3.67**
+- Home rows now stop exactly at the screen padding after a swipe instead of halfway through a card.
+- Turning the slider off or on in settings takes effect on Home right away, with «Watching now», «Continue watching» and «You checked out» back in Lampa's order — no restart needed.
 - With the slider on, «You checked out» now follows «Continue watching» right under the slider.
 - Home: «Continue watching» and «You checked out» now sit where Lampa puts its own Continue row — after «Watching now» and «We recommend» — instead of jumping to the very top.
 - Favorites: tapping Update spins the arrows while it works; with a CUB account it pulls bookmarks from the server (Lampa's own sync), otherwise it rereads the lists.

@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.66';
+    var VERSION = '0.3.67';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -2483,13 +2483,46 @@
             var render = $(object.activity.render());
             render.find('.mobui-hero').remove();
             render.find('.mobui-hero-source').removeClass('mobui-hero-source');
+            this.restoreOrder(render.find('.scroll__body').eq(0));
+        },
+
+        // Без слайдера «Продолжить просмотр» и «Вы интересовались» возвращаются туда,
+        // где их ставит Lampa: после «Сейчас смотрят» и «Рекомендуем посмотреть»
+        restoreOrder: function (body) {
+            if (!body.length) return;
+            var cont = body.children('.mobui-own-continue').first();
+            if (!cont.length) cont = body.children('.items-line.mobui-line--wide').not('.mobui-hidden-line').first();
+            var il = body.children('.mobui-interested-line').first();
+            var titles = ['title_now_watch', 'title_recomend_watch'].map(function (k) { return Lampa.Lang.translate(k); });
+            var anchor = $();
+            body.children('.items-line').each(function () {
+                var tt = $(this).find('.items-line__title').eq(0).text().trim();
+                if (titles.indexOf(tt) >= 0) anchor = $(this);
+            });
+            if (!anchor.length) return;
+            var last = anchor;
+            if (cont.length) { cont.insertAfter(last); last = cont; }
+            if (il.length) il.insertAfter(last);
+        },
+
+        // Главная может быть не на переднем плане (настройки открыты поверх) — ищем её среди всех
+        mains: function () {
+            var list = [];
+            try { (Lampa.Activity.all() || []).forEach(function (a) { if (a && a.component === 'main') list.push(a); }); } catch (e) { }
+            if (!list.length) { var act = Lampa.Activity.active(); if (act && act.component === 'main') list.push(act); }
+            return list;
         },
 
         toggle: function () {
-            var act = Lampa.Activity.active();
-            if (!act || act.component !== 'main') return;
-            if (this.on()) this.wait(act);
-            else this.off(act);
+            var self = this;
+            this.mains().forEach(function (act) {
+                if (self.on()) {
+                    var body = $(act.activity.render()).find('.scroll__body').eq(0);
+                    // Слайдер есть в памяти — ставим его сразу, без заглушки и ожидания
+                    if (!body.children('.mobui-hero').length) self.wait(act);
+                }
+                else self.off(act);
+            });
         },
 
         wait: function (object) {

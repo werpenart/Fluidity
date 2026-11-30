@@ -1840,7 +1840,11 @@ body.mobui .items-line .scroll--horizontal {
     padding-bottom: 24px !important;
     margin-top: -16px !important;
     margin-bottom: -24px !important;
+    /* После прокрутки ряд встаёт ровно по краю: первая видимая карточка — на отступе 24px */
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 24px;
 }
+body.mobui .items-line .scroll__body > .card { scroll-snap-align: start; scroll-snap-stop: normal; }
 
 body.mobui .selectbox .scroll__content { padding: 0 0 8px !important; }
 body.mobui .selectbox .scroll--mask { -webkit-mask-image: none !important; mask-image: none !important; }
