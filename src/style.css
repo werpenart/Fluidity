@@ -3194,10 +3194,15 @@ body.mobui-onl .online-prestige.mobui-ep--ghost { display: none !important; }
    Сами значки рисует Lampa (.card__icon.icon--book/like/wath), меняем только вид:
    столбик стеклянных кружков 24px справа внизу постера. «История» и ряд «Продолжить» — без значков */
 body.mobui .card.mobui-card-el .card__icons { top: auto !important; left: auto !important; right: 8px !important; bottom: 8px !important; display: block; }
-body.mobui .card.mobui-card-el .card__icons-inner { display: flex; flex-direction: column; gap: 4px; background: none !important; border-radius: 0; padding: 0; }
+body.mobui .card.mobui-card-el .card__icons-inner {
+    display: flex; flex-direction: column; gap: 4px; padding: 0 !important; margin: 0 !important; border-radius: 0 !important;
+    background: none !important; box-shadow: none !important;
+    /* Lampa на iOS и в браузере кладёт под значки размытую подложку — у нас кружки сами стеклянные */
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
 body.mobui .card.mobui-card-el .card__icons-inner::before { display: none !important; }
 body.mobui .card.mobui-card-el .card__icon {
-    width: 24px; height: 24px; margin: 0; box-sizing: border-box; border-radius: 12px;
+    width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0 !important; flex: none; box-sizing: border-box; border-radius: 12px !important;
     border: 1px solid var(--mu-glass-border); background-color: var(--mu-glass);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     background-repeat: no-repeat; background-position: 50% 50%; background-size: 12px 12px;
