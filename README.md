@@ -8,7 +8,24 @@
 
 It turns on only on phones. On TVs and desktops Lampa stays as it was.
 
-Current version: **0.3.52**. See [CHANGELOG.md](CHANGELOG.md) for the version history.
+<!-- whats-new:start -->
+## What's New
+
+Current version: **0.3.52**
+
+**0.3.52**
+- An episode the source already has but TMDB doesn't yet (TMDB 15, source 16) shows the series backdrop instead of an empty grey frame, and a localized "Episode 16" instead of the source's "16 серия".
+- A season where the source is only a few episodes ahead of TMDB is no longer mistaken for a straight-through episode set.
+
+**0.3.50–0.3.51**
+- New Home row "You checked out" right after Continue watching: titles you opened and tapped an episode of but haven't started watching. A title moves to Continue watching once you start it.
+
+**0.3.48–0.3.49**
+- Continue watching on Home shows only titles you actually started (Lampac adds a title to history as soon as an episode is tapped, even if playback never began).
+- Online page: the Watch/Continue button shows a skeleton while the episode list loads instead of popping in; after switching source, season or voice-over the page stays where you tapped instead of jumping to the last watched episode of that season.
+
+Full history: [CHANGELOG.md](CHANGELOG.md).
+<!-- whats-new:end -->
 
 ## Install
 
