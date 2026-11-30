@@ -6,7 +6,7 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.50**
+**0.3.50–0.3.51**
 - New Home row "You checked out" right after Continue watching: titles you opened and tapped an episode of but haven't started watching. A title moves to Continue watching once you start it.
 
 **0.3.48–0.3.49**

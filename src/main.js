@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.50';
+    var VERSION = '0.3.51';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1491,7 +1491,21 @@
             if (!line.length || line.hasClass('mobui-own-continue')) return;
 
             line.addClass('mobui-own-continue');
+            var il = line.parent().children('.mobui-interested-line').first();
+            if (il.length && line.next()[0] !== il[0]) il.insertAfter(line);
             this.hideDuplicates(line.parent());
+        },
+
+        // Ряд «Вы интересовались» — сразу под «Продолжить просмотр» (Lampa ставит ряды плагинов
+        // по очереди регистрации, и он уезжал вниз). Ряд «Продолжить» может дорисоваться позже —
+        // тогда его ownContinue подтянет этот ряд следом
+        afterContinue: function (cardEl) {
+            var line = $(cardEl).closest('.items-line');
+            if (!line.length) return;
+            line.addClass('mobui-interested-line');
+            var cont = line.parent().children('.mobui-own-continue').first();
+            if (cont.length) { if (cont.next()[0] !== line[0]) line.insertAfter(cont); }
+            else if (line.prev().length) line.parent().prepend(line);
         },
 
         hideDuplicates: function (body) {
@@ -1555,6 +1569,7 @@
             }
 
             if (data.mobui_continue) this.ownContinue(el);
+            if (data.mobui_interested) this.afterContinue(el);
 
             var view = $(el).find('.card__view');
             var wide = $(el).closest('.mobui-line--wide').length > 0;
@@ -2198,7 +2213,7 @@
             var self = this;
             return this.base().filter(function (c) {
                 return c.id && (c.poster_path || c.backdrop_path) && self.progress(c) === 'none';
-            }).slice(0, 20).map(function (c) { return $.extend({}, c); });
+            }).slice(0, 20).map(function (c) { var card = $.extend({}, c); card.mobui_interested = true; return card; });
         },
 
         // Список берём у самой Lampa (Favorite.continues: история без «просмотрено» и «брошено»).
