@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.32';
+    var VERSION = '0.3.33';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -230,14 +230,41 @@
     }
 
     // «Дубляж [Rus, WinMedia, 4K, SDR]» → «Дубляж (WinMedia)»: из скобок убираем язык и техданные
-    // Просмотрено ли: Lampac ставит свою отметку «просмотрено» сразу при запуске серии,
-    // поэтому опираемся на шкалу Lampa: «просмотрено» — от 90%, иначе это начатая серия с процентом.
-    // Отметка без шкалы (поставили вручную) — тоже «просмотрено»
+    // Когда считать досмотренным: запас на титры зависит от длительности
+    // (30 мин — 7, 60 — 9, 90 — 10, 120 — 12, 150 — 14, от 165 — 15 мин).
+    // Выходит 77% у получасовой серии, 85% у часовой, 90% у двухчасового фильма.
+    // Длительность неизвестна — 90%
+    var CREDITS = [[30, 7], [60, 9], [90, 10], [100, 11], [120, 12], [135, 13], [150, 14], [165, 15]];
+    function doneAt(mins) {
+        mins = +mins || 0;
+        if (mins <= 0) return 90;
+        var r;
+        if (mins <= 30) r = mins * 7 / 30;
+        else if (mins >= 165) r = 15;
+        else for (var i = 1; i < CREDITS.length; i++) {
+            var a = CREDITS[i - 1], b = CREDITS[i];
+            if (mins <= b[0]) { r = a[1] + (b[1] - a[1]) * (mins - a[0]) / (b[0] - a[0]); break; }
+        }
+        return 100 * (mins - r) / mins;
+    }
+
+    // Просмотрено ли: Lampac ставит свою отметку «просмотрено» уже при запуске серии,
+    // поэтому решаем только по шкале Lampa и длительности (doneAt).
+    // Ручную отметку «Отметить» превращаем в 100% на шкале — см. MarkSeen
     function epState(el) {
-        var bar = el.find('.online-prestige__timeline .time-line > div').first();
+        var line = el.find('.online-prestige__timeline .time-line').first();
+        var bar = line.children('div').first();
         var pct = bar.length ? parseFloat(bar[0].style.width) || 0 : 0;
-        var mark = el.find('.online-prestige__viewed').length > 0;
-        return { pct: pct, seen: pct >= 90 || (mark && pct <= 0) };
+        var mins = 0;
+        try {
+            var v = line.attr('data-hash') ? Lampa.Timeline.view(line.attr('data-hash')) : null;
+            if (v && v.duration > 0) mins = v.duration / 60;
+        } catch (e) { }
+        if (!mins) {
+            var tm = String(el.find('.online-prestige__time').text() || '').trim().split(':').map(function (x) { return parseInt(x, 10) || 0; });
+            if (tm.length >= 2) mins = tm[0] * 60 + tm[1];
+        }
+        return { pct: pct, seen: pct > 0 && pct >= doneAt(mins) };
     }
 
     function voiceName(title) {
@@ -2108,20 +2135,36 @@
             });
         },
 
+        // Список берём у самой Lampa (Favorite.continues: история без «просмотрено» и «брошено»).
+        // Её ряд на главной — только сериалы, поэтому складываем сериалы, аниме и фильмы
+        // в порядке истории. Фильм уходит из ряда, когда досмотрен до титров (doneAt)
         items: function () {
-            var history = [], viewed = [], thrown = [];
+            var history = [], list = [];
+            try { history = Lampa.Favorite.get({ type: 'history' }) || []; } catch (e) { return []; }
 
-            try {
-                history = Lampa.Favorite.get({ type: 'history' }) || [];
-                viewed = Lampa.Favorite.get({ type: 'viewed' }) || [];
-                thrown = Lampa.Favorite.get({ type: 'thrown' }) || [];
-            } catch (e) { return []; }
+            var F = Lampa.Favorite;
+            if (F && typeof F.continues === 'function') {
+                var keep = {};
+                ['tv', 'anime', 'movie'].forEach(function (k) {
+                    try { (F.continues(k) || []).forEach(function (c) { if (c) keep[c.id] = true; }); } catch (e) { }
+                });
+                list = history.filter(function (c) { return c && keep[c.id]; });
+            } else {
+                var skip = {};
+                try {
+                    (F.get({ type: 'viewed' }) || []).concat(F.get({ type: 'thrown' }) || []).forEach(function (c) { if (c) skip[c.id] = true; });
+                } catch (e) { }
+                list = history.filter(function (c) { return c && !skip[c.id]; });
+            }
 
-            var skip = {};
-            viewed.concat(thrown).forEach(function (c) { if (c) skip[c.id] = true; });
-
-            return history.filter(function (c) {
-                return c && c.id && !skip[c.id] && (c.poster_path || c.backdrop_path);
+            return list.filter(function (c) {
+                if (!c.id || !(c.poster_path || c.backdrop_path)) return false;
+                if (isSeries(c)) return true;
+                try {
+                    var tl = Lampa.Timeline.watched(c, true);
+                    if (tl && tl.percent > 0 && tl.percent >= doneAt(tl.duration > 0 ? tl.duration / 60 : c.runtime)) return false;
+                } catch (e) { }
+                return true;
             }).slice(0, 20).map(function (c) {
                 var card = $.extend({}, c);
                 card.mobui_continue = true;
@@ -4634,8 +4677,8 @@
                 // берём решение страницы онлайна, если оно есть
                 var known = (SEEN[cid] || {})[sn + ':' + en];
                 if (known && !item.selected) pct = Math.max(pct, known.pct || 0);
-                var seen = pct >= 90 || !!(known && known.seen && !item.selected);
                 var e = ((EPI[cid] || {})[sn + ':' + en]) || {};
+                var seen = pct > 0 && pct >= doneAt(tl.duration > 0 ? tl.duration / 60 : (e.run || 0)) || !!(known && known.seen && !item.selected);
 
                 // Данных серии ещё нет (открыли плеер не с нашей страницы) — догружаем сезон из TMDB
                 if (cid && sn && !e.date && !fetched[cid + ':' + sn]) {
@@ -4655,7 +4698,7 @@
                 var secs = tl.duration > 0 ? Math.round(tl.duration) : (e.run || 0) * 60;
                 var mins = Math.round(secs / 60);
                 var time = mins ? (mins >= 60 ? Math.floor(mins / 60) + ':' + pad2(mins % 60) + ':00' : mins + ':00') : '';
-                var stamp = [pct >= 90, Math.round(pct), e.date, e.vote, time].join('|');
+                var stamp = [seen, Math.round(pct), e.date, e.vote, time].join('|');
                 if (el.data('mobuiPl') === stamp) return;
                 el.data('mobuiPl', stamp);
 
@@ -5455,6 +5498,105 @@
         }
     };
 
+    /* ------------------------------------------------------------------ */
+    /* Ручная отметка «просмотрено» в онлайне Lampac                       */
+    /* ------------------------------------------------------------------ */
+
+    // Lampac ставит один и тот же значок и при запуске серии, и по пункту меню «Отметить»,
+    // поэтому значок мы не учитываем (epState). Чтобы ручная отметка всё же работала,
+    // переносим её на шкалу Lampa: «Отметить» — 100%, «Снять отметку» — 0%
+    var MarkSeen = {
+        last: null,
+        init: function () {
+            var self = this;
+            var remember = function (e) {
+                var el = e.target && e.target.closest ? e.target.closest('.online-prestige') : null;
+                if (el) self.last = el;
+            };
+            ['touchstart', 'mousedown', 'hover:long', 'hover:focus'].forEach(function (n) {
+                document.addEventListener(n, remember, true);
+            });
+
+            var show = Lampa.Select.show;
+            Lampa.Select.show = function (params) {
+                try {
+                    var items = (params && params.items) || [];
+                    var lampac = items.some(function (a) { return a && a.mark; }) && items.some(function (a) { return a && a.unmark; });
+                    if (lampac && typeof params.onSelect === 'function' && self.last) {
+                        var target = self.last, orig = params.onSelect;
+                        params.onSelect = function (a) {
+                            var r = orig.apply(this, arguments);
+                            try { if (a && (a.mark || a.unmark)) self.apply(target, !!a.mark); } catch (e) { }
+                            return r;
+                        };
+                    }
+                } catch (e) { }
+                return show.apply(this, arguments);
+            };
+        },
+
+        apply: function (el, on) {
+            var hash = $(el).find('.time-line').first().attr('data-hash');
+            if (!hash) return;
+            var v = Lampa.Timeline.view(hash) || {};
+            var dur = v.duration || 0;
+            Lampa.Timeline.update({ hash: hash, percent: on ? 100 : 0, time: on ? dur : 0, duration: dur });
+        }
+    };
+
+    /* ------------------------------------------------------------------ */
+    /* Автопереход на следующую серию                                      */
+    /* ------------------------------------------------------------------ */
+
+    // Серия закончилась — Lampa сама запускает следующую в новом элементе video. iOS (и другие
+    // браузеры) не дают новому видео стартовать со звуком без нажатия: play() отклоняется,
+    // а Lampa этого не замечает — крутится загрузка, и нажатие по экрану тоже не помогает.
+    // Ловим такой отказ и показываем кнопку «Смотреть»: нажатие запускает видео
+    var Autoplay = {
+        btn: null,
+        init: function () {
+            var self = this;
+            var proto = window.HTMLMediaElement && HTMLMediaElement.prototype;
+            if (!proto || !proto.play) return;
+            var play = proto.play;
+            proto.play = function () {
+                var video = this;
+                var p = play.apply(this, arguments);
+                if (p && typeof p.then === 'function') {
+                    p.then(function () { self.hide(); }, function (e) {
+                        if (e && e.name === 'NotAllowedError' && video.closest && video.closest('.player')) self.show(video);
+                    });
+                }
+                return p;
+            };
+            try { Lampa.Player.listener.follow('destroy', function () { self.hide(); }); } catch (e) { }
+        },
+
+        show: function (video) {
+            this.hide();
+            var self = this;
+            var btn = $('<div class="mobui-autoplay"><div class="mobui-autoplay__btn">' + icon('play') + '<span>' + esc(t('watch')) + '</span></div></div>');
+            var go = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                self.hide();
+                try {
+                    var p = video.play();
+                    if (p && p.then) p.then(function () { $('.player-video').removeClass('video--load'); }, function () { });
+                } catch (x) { }
+            };
+            btn[0].addEventListener('click', go, true);
+            btn[0].addEventListener('touchend', go, true);
+            $('body').append(btn);
+            this.btn = btn;
+            video.addEventListener('playing', function () { self.hide(); }, { once: true });
+        },
+
+        hide: function () {
+            if (this.btn) { this.btn.remove(); this.btn = null; }
+        }
+    };
+
     /* Статус-бар iOS: страница уходит под него, без отдельной подложки */
     var StatusBar = {
         color: '#120705',
@@ -5817,7 +5959,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, CardPress, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online];
+        var parts = [TapGuard, CardPress, MarkSeen, Autoplay, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online];
 
         parts.forEach(function (part) {
             try { part.init(); }

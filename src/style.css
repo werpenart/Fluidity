@@ -3100,3 +3100,19 @@ body.mobui .loading-layer__box {
 }
 body.mobui .loading-layer__ico { width: 24px; height: 24px; order: -1; }
 body.mobui .loading-layer__text { font: 500 15px/20px var(--mu-sans); margin: 0 !important; padding: 0 !important; }
+
+/* Следующая серия не стартовала сама (браузер ждёт нажатия) — кнопка по центру плеера */
+.mobui-autoplay {
+    position: fixed; inset: 0; z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .35);
+}
+.mobui-autoplay__btn {
+    display: flex; align-items: center; gap: 8px;
+    height: 48px; padding: 0 22px 0 16px; border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    color: #fff; font: 500 16px/20px var(--mu-sans);
+}
+.mobui-autoplay__btn svg { width: 24px; height: 24px; }
