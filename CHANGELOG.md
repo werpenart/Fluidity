@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.34**
+- The button shown when the next episode does not start on its own is now Next with a white icon, without the dark overlay, and Lampa's spinner is hidden while it waits.
+- Continue watching: a movie watched for less than 1% (Lampa stores 0%) still shows a small progress bar.
+
 **0.3.33**
 - Watched now depends on the runtime: the credits allowance grows from 7 min (30-min episode, 77%) to 15 min (165 min and longer, about 92%). Merely opening an episode no longer marks it watched, and Continue no longer jumps to the next episode. Lampac's Mark as watched / Unmark menu items now set Lampa's progress to 100% / 0%.
 - Continue watching on Home is built from Lampa's own list (history without watched and dropped), now with movies; a movie leaves the row once watched up to the credits.
