@@ -1,6 +1,6 @@
 [English](README.md) · **Українська** · [Русский](README.ru.md)
 
-![Fluidity — мобільний інтерфейс для Lampa](assets/cover.jpg)
+![Fluidity — мобільний інтерфейс для Lampa](assets/cover.uk.jpg)
 
 # Fluidity
 
