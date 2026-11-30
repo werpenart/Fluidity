@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.61';
+    var VERSION = '0.3.62';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1041,8 +1041,21 @@
 
             var act = Lampa.Activity.active();
             var onMain = id === 'main' && act && act.component === 'main' && !$('body').hasClass('search--open') && !this.overlay();
+            // Главная уже открыта под поиском или настройками — закрываем их и показываем её,
+            // а не собираем главную заново (из-за этого возврат из поиска дёргался)
+            var underOverlay = id === 'main' && act && act.component === 'main' && !onMain;
 
             this.closeOverlays();
+
+            if (underOverlay) {
+                var page = act.activity && act.activity.render ? $(act.activity.render()) : $();
+                page.removeClass('mobui-reveal');
+                if (page[0]) void page[0].offsetWidth;
+                page.addClass('mobui-reveal');
+                setTimeout(function () { page.removeClass('mobui-reveal'); }, 300);
+                this.update();
+                return;
+            }
 
             // Уже на главной — не пересоздаём её, а просто поднимаемся наверх
             if (onMain) {
