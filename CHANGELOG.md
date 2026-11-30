@@ -6,10 +6,11 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.62**
+**0.3.61–0.3.63**
 - Favorites: tapping Update spins the arrows while it works; with a CUB account it pulls bookmarks from the server (Lampa's own sync), otherwise it rereads the lists.
 - The Update icon points clockwise and spins clockwise.
 - Going Home from Search (or Settings) opened over Home no longer rebuilds Home: the overlay closes and Home fades back in.
+- The Back button now also slides out to the left when it hides, instead of vanishing.
 
 **0.3.59–0.3.60**
 - Smoother navigation: the white pill of the active tab slides to the tapped tab right away instead of jumping after the page loads; pages no longer cross-fade through an empty dark screen — the old one leaves at once and the new one fades in with a slight rise (off when the system asks for reduced motion).
