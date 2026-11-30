@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.55';
+    var VERSION = '0.3.56';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -5219,7 +5219,8 @@
                 if (!g.list.length) return;
                 var sec = $('<div class="mobui-fav__sec">' +
                     '<div class="mobui-fav__head"><div class="mobui-fav__title">' + esc(g.title) + ' <span>' + g.list.length + '</span></div>' +
-                    '<div class="mobui-fav__all selector"><span>' + esc(t('all')) + '</span>' + icon('chevron-right') + '</div></div>' +
+                    // «Все» — когда карточки не помещаются на экран (больше двух)
+                    (g.list.length > 2 ? '<div class="mobui-fav__all selector"><span>' + esc(t('all')) + '</span>' + icon('chevron-right') + '</div>' : '') + '</div>' +
                     '<div class="mobui-fav__row"></div></div>');
                 onTap(sec.find('.mobui-fav__all'), function () {
                     Lampa.Activity.push({ url: '', component: 'favorite', type: cur, filter: g.media, page: 1,
