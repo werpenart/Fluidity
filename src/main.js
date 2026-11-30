@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.43';
+    var VERSION = '0.3.44';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4287,7 +4287,22 @@
             var seasonsN = season && season.items ? season.items.length : 0;
             // Больше 50 серий — диапазоны; меньше — прежний вид: «Серий: 16» сверху, сезон снизу
             aliasPrestige(body);
-            var flat = tv && !st.uaf && seasonsN <= 1 && body.find('.online-prestige--full').length > 50;
+            // Lampac дописывает в конец «ещё не вышедшие» серии из TMDB (полупрозрачные, без запуска),
+            // считая, что номера у источника и TMDB совпадают. При сквозной нумерации (озвучка с
+            // 931–960, а 1-й сезон TMDB — 61 серия) это серии 31–61, которых у озвучки нет. Прячем те,
+            // что меньше последней настоящей серии; настоящие будущие серии остаются
+            if (tv) {
+                var all = body.find('.online-prestige--full'), realMax = 0;
+                var epNum = function (n) { return parseInt($(n).find('.online-prestige__episode-number').first().text(), 10) || 0; };
+                var ghost = function (n) { return n.style && n.style.opacity === '0.5'; };
+                all.each(function () { if (!ghost(this)) realMax = Math.max(realMax, epNum(this)); });
+                all.each(function () { $(this).toggleClass('mobui-ep--ghost', ghost(this) && epNum(this) <= realMax); });
+            }
+            var listLen = body.find('.online-prestige--full').not('.mobui-ep--ghost').length;
+            var flat = tv && !st.uaf && seasonsN <= 1 && listLen > 50;
+            // Пока список серий не пришёл (открыли страницу или сменили озвучку) — скелетон вместо
+            // «1 сезон», чтобы поле не прыгало между сезоном и диапазоном серий
+            head.toggleClass('mobui-online--loading', tv && !listLen);
             head.toggleClass('mobui-online--flat', flat);
             var showSeason = !!season || flat;
             head.find('.mobui-online__season').toggle(showSeason);
@@ -4306,7 +4321,7 @@
 
             // Серии (MODSs рисует их своими классами — дописываем классы Lampac)
             aliasPrestige(body);
-            var items = body.find('.online-prestige--full');
+            var items = body.find('.online-prestige--full').not('.mobui-ep--ghost');
             var seasonNum = season ? parseInt(String(season.subtitle || '').replace(/\D+/g, ''), 10) || 1 : 0;
             // UAFresh не показывает вкладку, если сезон один, — номер есть в данных каждой серии
             if (!seasonNum && tv && st.uaf) {

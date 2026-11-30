@@ -3165,3 +3165,18 @@ body.mobui-autoplay-wait .loading-layer { display: none !important; }
 
 /* Серии вне выбранного диапазона */
 body.mobui-onl .online-prestige.mobui-ep.mobui-ep--out { display: none !important; }
+
+/* «Невышедшие» серии Lampac, которых на самом деле нет у озвучки (сквозная нумерация) */
+body.mobui-onl .online-prestige.mobui-ep--ghost { display: none !important; }
+
+/* Список серий ещё грузится: поле сезона/серий — скелетоном */
+.mobui-online--loading .mobui-online__season small,
+.mobui-online--loading .mobui-online__season b {
+    color: transparent !important; border-radius: 4px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 100%);
+    background-size: 200% 100%; animation: mobui-skel 1.4s ease-in-out infinite;
+}
+.mobui-online--loading .mobui-online__season small { width: 56px; }
+.mobui-online--loading .mobui-online__season b { width: 72px; }
+.mobui-online--loading .mobui-online__season svg,
+.mobui-online--loading .mobui-online__ranges { visibility: hidden; }

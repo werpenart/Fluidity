@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.44**
+- A voice-over with straight-through numbering (One Piece, AniDUB: episodes 931–960) no longer shows Lampac's dimmed "not yet released" episodes 31–61 that don't exist for it; the episode range and ranges are counted from real episodes only.
+- While the episode list is loading (opening the page, switching the voice-over), the season/episodes field shows a skeleton instead of jumping from "Season 1" to the episode range.
+
 **0.3.43**
 - Ranges of 50 episodes also appear for series with seasons when a season has more than 50 episodes (Santa Barbara); the season view itself stays as before. Switching seasons opens the range with the episode to continue.
 
