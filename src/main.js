@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.64';
+    var VERSION = '0.3.65';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1546,8 +1546,7 @@
             if (!line.length) return;
             line.addClass('mobui-interested-line');
             var cont = line.parent().children('.mobui-own-continue').first();
-            if (cont.length) { if (cont.next()[0] !== line[0]) line.insertAfter(cont); }
-            else if (line.prev().length) line.parent().prepend(line);
+            if (cont.length && cont.next()[0] !== line[0]) line.insertAfter(cont);
         },
 
         hideDuplicates: function (body) {
@@ -2209,6 +2208,20 @@
     var Continue = {
         registered: false,
 
+        // Покажет ли Lampa ряд «Рекомендуем посмотреть» (та же проверка, что в её recomend.js)
+        hasRecomend: function (params) {
+            try {
+                if (params && params.url == 'anime') return false;
+                var on = Lampa.Storage.get('content_rows_recomend_watch', 'true');
+                if (on === false || on === 'false') return false;
+                var all = Lampa.Storage.get('recomends_list', '[]') || [];
+                var hist = Lampa.Favorite.get({ type: 'history' }) || [];
+                return all.some(function (e) {
+                    return !(e.number_of_seasons || e.first_air_date) && !hist.some(function (h) { return h.id == e.id; });
+                });
+            } catch (e) { return false; }
+        },
+
         register: function () {
             if (this.registered || !Lampa.ContentRows || !Lampa.ContentRows.add) return;
             this.registered = true;
@@ -2216,9 +2229,12 @@
             Lampa.ContentRows.add({
                 name: 'mobui_continue',
                 title: Lampa.Lang.translate('title_continue'),
-                index: 0,
+                index: 1,
                 screen: ['main'],
-                call: function () {
+                call: function (params) {
+                    // Встаём туда же, где Lampa ставит свой ряд: после «Сейчас смотрят»
+                    // и «Рекомендуем посмотреть» (если он есть)
+                    this.index = 1 + (Continue.hasRecomend(params) ? 1 : 0);
                     var results = Continue.items();
                     if (!results.length) return;
 
@@ -2232,10 +2248,11 @@
             Lampa.ContentRows.add({
                 name: 'mobui_interested',
                 title: t('interested'),
-                index: 1,
+                index: 2,
                 screen: ['main'],
-                call: function () {
+                call: function (params) {
                     var results = Continue.interested();
+                    this.index = 1 + (Continue.hasRecomend(params) ? 1 : 0) + (Continue.items().length ? 1 : 0);
                     if (!results.length) return;
 
                     return function (call) {
