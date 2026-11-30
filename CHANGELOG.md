@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.46**
+- Ukrainian: the season field says "Епізодів: N".
+
 **0.3.45**
 - The new "Episodes 931–960" view is chosen by how the source returns episodes, not by their count: a set of episodes with straight-through numbering (no season, or one season whose numbers don't fit that TMDB season) gets the new view at any size; a real season keeps the "Episodes: 16 / Season 1" view. Ranges of 50 appear in both when there are more than 50 episodes.
 
