@@ -6,7 +6,7 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.40**
+**0.3.40–0.3.41**
 - Online page controls follow the new mockup: the source has its own full-width row; season (or episodes) and voice-over below; then Reversed and Grid/List at the edges.
 - Series without season grouping (anime like One Piece): instead of a season, the episode range of the chosen voice-over (for example 1–325), with no sheet; more than 50 episodes are split into ranges of 50 (1–50, 51–100…), and only the chosen range is shown and loaded.
 

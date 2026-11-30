@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.40';
+    var VERSION = '0.3.41';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4134,7 +4134,7 @@
         // выбранного диапазона нет, — тоже он
         ranges: function (object, head, nums, items) {
             var st = object.mobuiOnline, box = head.find('.mobui-online__ranges');
-            if (nums.length <= 50) { box.empty().hide(); st.range = null; return null; }
+            if (nums.length <= 50) { box.empty().css('display', 'none'); st.range = null; return null; }
             var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums), list = [];
             for (var a = lo; a <= hi; a += 50) {
                 var b = a + 49;
@@ -4154,7 +4154,7 @@
             }
             var sig = list.map(function (r) { return r.from + '-' + r.to; }).join(',') + '|' + cur.from;
             if (box.data('sig') !== sig) {
-                box.data('sig', sig).empty().show();
+                box.data('sig', sig).empty().css('display', '');
                 var self = this;
                 list.forEach(function (r) {
                     var chip = $('<div class="mobui-online__range selector">' + r.from + ' - ' + r.to + '</div>');

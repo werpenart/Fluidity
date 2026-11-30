@@ -8,7 +8,7 @@
 
 It turns on only on phones. On TVs and desktops Lampa stays as it was.
 
-Current version: **0.3.40**. See [CHANGELOG.md](CHANGELOG.md) for the version history.
+Current version: **0.3.41**. See [CHANGELOG.md](CHANGELOG.md) for the version history.
 
 ## Install
 
