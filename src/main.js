@@ -1606,7 +1606,7 @@
                 $(el).find('.card__title').after(metaEl);
                 // Карточки из закладок и истории Lampa хранит без жанров — берём жанр из TMDB
                 if (!cardGenre(data) && !wide && data.id) {
-                    try { Art.get(data, function (art) { if (art && art.genre) metaEl.html(metaLine([art.genre, cardYear(data)])); }); } catch (e) { }
+                    try { Art.get(data, function (art) { if (art && art.genre) metaEl.html(metaLine([art.genre.charAt(0).toUpperCase() + art.genre.slice(1), cardYear(data)])); }); } catch (e) { }
                 }
             }
 
@@ -5238,7 +5238,10 @@
 
         this.card = function (raw) {
             var data = $.extend(true, {}, raw);
+            var opened = 0;
             var open = function () {
+                if (Date.now() - opened < 800) return;
+                opened = Date.now();
                 Lampa.Activity.push({ url: data.url || '', component: 'full', id: data.id, method: isSeries(data) ? 'tv' : 'movie', card: data, source: data.source || 'tmdb' });
             };
             data.params = { emit: { onEnter: open } };
@@ -5246,7 +5249,11 @@
                 var c = Lampa.Maker.make('Card', data);
                 c.create();
                 cards.push(c);
-                return c.render(true);
+                var el = c.render(true);
+                // На телефоне Lampa сама нажатие в hover:enter не превращает — слушаем клик
+                // (долгое нажатие с меню Lampa работает через CardPress)
+                el.addEventListener('click', function () { open(); });
+                return el;
             } catch (e) { return null; }
         };
 
