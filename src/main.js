@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.58';
+    var VERSION = '0.3.59';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -972,11 +972,15 @@
 
             this.el = $('<div class="mobui-tabbar"><div class="mobui-tabbar__back">' + icon('chevron-left') + '</div><div class="mobui-tabbar__tabs"></div></div>');
 
+            // Белая «пилюля» активного таба — отдельный слой, который плавно переезжает к нажатому табу
+            this.el.find('.mobui-tabbar__tabs').append('<div class="mobui-tabbar__pill"></div>');
             tabs.forEach(function (tab) {
                 var item = $('<div class="mobui-tab" data-tab="' + tab.id + '"><div class="mobui-tab__icon">' + icon(tab.icon) + '</div><div class="mobui-tab__label">' + esc(tab.label) + '</div></div>');
-                onTap(item, function () { self.go(tab.id); });
+                // Пилюля едет сразу по нажатию, не дожидаясь, пока страница соберётся
+                onTap(item, function () { self.mark(tab.id); self.go(tab.id); });
                 self.el.find('.mobui-tabbar__tabs').append(item);
             });
+            $(window).on('resize orientationchange', function () { setTimeout(function () { self.pill(); }, 50); });
 
             onTap(this.el.find('.mobui-tabbar__back'), function () { Lampa.Controller.back(); });
 
@@ -1078,14 +1082,35 @@
             var cur = this.current();
             var body = $('body');
 
+            // Только что нажали таб, а страница ещё собирается — не дёргаем пилюлю назад
+            if (this.pending && Date.now() < this.pendingUntil && cur !== this.pending) cur = this.pending;
+            else this.pending = '';
+
             this.el.find('.mobui-tab').each(function () {
                 $(this).toggleClass('active', $(this).data('tab') === cur);
             });
 
             var canBack = body.hasClass('search--open') || body.hasClass('settings--open') || cur !== 'main';
             this.el.toggleClass('with-back', !!canBack);
+            this.pill();
 
             Drawer.markActive();
+        },
+
+        mark: function (id) {
+            this.pending = id;
+            this.pendingUntil = Date.now() + 1500;
+            this.el.find('.mobui-tab').each(function () { $(this).toggleClass('active', $(this).data('tab') === id); });
+            this.pill();
+        },
+
+        pill: function () {
+            var pill = this.el && this.el.find('.mobui-tabbar__pill');
+            if (!pill || !pill.length) return;
+            var tab = this.el.find('.mobui-tab.active')[0];
+            if (!tab) { pill.addClass('mobui-tabbar__pill--off'); return; }
+            pill.removeClass('mobui-tabbar__pill--off');
+            pill.css({ width: tab.offsetWidth + 'px', transform: 'translateX(' + tab.offsetLeft + 'px)' });
         }
     };
 

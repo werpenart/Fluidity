@@ -3251,3 +3251,25 @@ body.mobui .mobui-line--wide .card__icons { display: none !important; }
 .mobui-fav__empty-d { font: 400 16px/24px var(--mu-sans); color: rgba(255, 255, 255, 0.64); margin-top: 24px; max-width: 338px; }
 .mobui-fav__update { margin-top: 32px; }
 .mobui-fav__update svg { width: 20px; height: 20px; }
+
+/* ---------- Плавность ---------- */
+/* Таб-бар: белая пилюля едет к нажатому табу, цвет иконок и подписей меняется плавно */
+.mobui-tabbar__tabs { position: relative; }
+.mobui-tabbar__pill {
+    position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 24px; background: #fff;
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+    pointer-events: none; z-index: 0;
+}
+.mobui-tabbar__pill--off { opacity: 0; }
+.mobui-tab { position: relative; z-index: 1; transition: color 0.2s; }
+.mobui-tab.active { background: transparent !important; }
+
+/* Смена страниц: у Lampa старая и новая страницы 0,3 с проявляются друг сквозь друга, и между ними
+   мелькал пустой тёмный экран. Старая уходит сразу, новая быстро проявляется с лёгким подъёмом */
+body.mobui .activity { transition: none !important; }
+body.mobui .activity--active { animation: mobui-page-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes mobui-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    body.mobui .activity--active { animation: none; }
+    .mobui-tabbar__pill { transition: none; }
+}

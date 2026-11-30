@@ -11,7 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.58**
+Current version: **0.3.59**
+
+**0.3.59**
+- Smoother navigation: the white pill of the active tab slides to the tapped tab right away instead of jumping after the page loads; pages no longer cross-fade through an empty dark screen — the old one leaves at once and the new one fades in with a slight rise (off when the system asks for reduced motion).
 
 **0.3.58**
 - Home slider changes more often: a pool of up to 20 trending movies and 10 new series, and each launch shows a random 6 + 4 of them. The pool is cached, so the slider still appears instantly; the fresh pool from TMDB is used on the next launch.
@@ -20,15 +23,6 @@ Current version: **0.3.58**
 **0.3.57**
 - Faster online page with long lists (One Piece, 1000+ episodes): the page redraws at most every 120 ms, not while it is hidden behind another page, and episodes outside the chosen range are not redrawn. The tab bar no longer stalls after switching sources and voice-overs there.
 - Tab bar and header taps are no longer swallowed right after the plugin itself scrolls the page (a tab sometimes needed a second tap).
-
-**0.3.53–0.3.56**
-- New Favorites page from the mockup: Bookmarks, Like and Later tabs with counters, Movies and Series rows with an All button, and an empty state with an Update button. Lists and cards are Lampa's own; tapping a card opens it as on Home.
-- Cards show Lampa's bookmark / like / later icons as a column of glass circles at the bottom right of the poster (not in Continue watching).
-- Saved cards without a genre (bookmarks, history) get it from TMDB.
-- Favorites: an empty list (no bookmarks, likes or later) has no tab chip.
-- Card favorite icons: no blurred plate from Lampa behind the column of circles on iOS and in browsers.
-- Card favorite icons are the exact ones from the mockup: bookmark 16 px, heart and clock 12 px in a 24 px circle.
-- Favorites: the All button appears only when a row has more than two titles (more than fit on screen).
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 <!-- whats-new:end -->
