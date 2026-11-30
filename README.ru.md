@@ -1,4 +1,4 @@
-[English](README.md) · [Українська](README.ua.md) · **Русский**
+[English](README.md) · [Українська](README.uk.md) · **Русский**
 
 ![Fluidity — мобильный интерфейс для Lampa](assets/cover.jpg)
 

@@ -1,4 +1,4 @@
-**English** · [Українська](CHANGELOG.ua.md) · [Русский](CHANGELOG.ru.md)
+**English** · [Українська](CHANGELOG.uk.md) · [Русский](CHANGELOG.ru.md)
 
 # Version history
 
