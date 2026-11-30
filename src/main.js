@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.65';
+    var VERSION = '0.3.66';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1565,7 +1565,12 @@
             if (!hero.length) return;
 
             var wide = body.children('.items-line.mobui-line--wide').not('.mobui-hidden-line');
-            if (wide.length) hero.after(wide.eq(0));
+            if (!wide.length) return;
+            hero.after(wide.eq(0));
+
+            // «Вы интересовались» едет следом за «Продолжить просмотр»
+            var il = body.children('.mobui-interested-line').first();
+            if (il.length && wide.eq(0).next()[0] !== il[0]) il.insertAfter(wide.eq(0));
         },
 
         isWide: function (el) {

@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.65**
+Current version: **0.3.66**
 
-**0.3.61–0.3.65**
+**0.3.61–0.3.66**
+- With the slider on, «You checked out» now follows «Continue watching» right under the slider.
 - Home: «Continue watching» and «You checked out» now sit where Lampa puts its own Continue row — after «Watching now» and «We recommend» — instead of jumping to the very top.
 - Favorites: tapping Update spins the arrows while it works; with a CUB account it pulls bookmarks from the server (Lampa's own sync), otherwise it rereads the lists.
 - The Update icon points clockwise and spins clockwise.
