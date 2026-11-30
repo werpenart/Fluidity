@@ -5279,14 +5279,10 @@
     var Favorites = {
         init: function () {
             if (!Lampa.Maker || !Lampa.Maker.make || !Lampa.Component || !Lampa.Scroll) return;
+            // Страница «Избранное» Lampa (из меню, таба, «Назад») открывается внутри Lampa, мимо
+            // Lampa.Activity.push, — поэтому подменяем сам компонент bookmarks на наш
+            Lampa.Component.add('bookmarks', FavPage);
             Lampa.Component.add('mobui_favorites', FavPage);
-
-            // Страница «Избранное» Lampa (меню, таб) → наша
-            var push = Lampa.Activity.push;
-            Lampa.Activity.push = function (obj) {
-                if (obj && obj.component === 'bookmarks') obj = $.extend({}, obj, { component: 'mobui_favorites' });
-                return push.apply(this, arguments.length > 1 ? [obj].concat([].slice.call(arguments, 1)) : [obj]);
-            };
 
         }
     };
