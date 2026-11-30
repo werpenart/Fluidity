@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.59';
+    var VERSION = '0.3.60';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1107,10 +1107,14 @@
         pill: function () {
             var pill = this.el && this.el.find('.mobui-tabbar__pill');
             if (!pill || !pill.length) return;
-            var tab = this.el.find('.mobui-tab.active')[0];
-            if (!tab) { pill.addClass('mobui-tabbar__pill--off'); return; }
+            var tabs = this.el.find('.mobui-tab');
+            var i = tabs.index(tabs.filter('.active'));
+            if (i < 0) { pill.addClass('mobui-tabbar__pill--off'); return; }
             pill.removeClass('mobui-tabbar__pill--off');
-            pill.css({ width: tab.offsetWidth + 'px', transform: 'translateX(' + tab.offsetLeft + 'px)' });
+            // Положение — в долях ряда (табы одинаковой ширины), чтобы пилюля сама подстраивалась,
+            // пока ряд плавно сужается под выезжающую кнопку «Назад»
+            pill[0].style.setProperty('--i', i);
+            pill[0].style.setProperty('--n', tabs.length);
         }
     };
 

@@ -3256,9 +3256,21 @@ body.mobui .mobui-line--wide .card__icons { display: none !important; }
 /* Таб-бар: белая пилюля едет к нажатому табу, цвет иконок и подписей меняется плавно */
 .mobui-tabbar__tabs { position: relative; }
 .mobui-tabbar__pill {
-    position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 24px; background: #fff;
-    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+    --i: 0; --n: 4;
+    position: absolute; top: 3px; bottom: 3px; border-radius: 24px; background: #fff;
+    left: calc(4px + var(--i) * (100% - 8px) / var(--n)); width: calc((100% - 8px) / var(--n));
+    transition: left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
     pointer-events: none; z-index: 0;
+}
+
+/* Кнопка «Назад» выезжает слева и плавно сдвигает табы (а не появляется рывком) */
+.mobui-tabbar__back {
+    display: flex !important; width: 0 !important; margin-right: -8px; opacity: 0; transform: scale(0.6);
+    border-width: 0 !important; overflow: hidden; pointer-events: none;
+    transition: width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), margin-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mobui-tabbar.with-back .mobui-tabbar__back {
+    width: 56px !important; margin-right: 0; opacity: 1; transform: none; border-width: 1px !important; pointer-events: auto;
 }
 .mobui-tabbar__pill--off { opacity: 0; }
 .mobui-tab { position: relative; z-index: 1; transition: color 0.2s; }
@@ -3271,5 +3283,5 @@ body.mobui .activity--active { animation: mobui-page-in 0.22s cubic-bezier(0.2, 
 @keyframes mobui-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
     body.mobui .activity--active { animation: none; }
-    .mobui-tabbar__pill { transition: none; }
+    .mobui-tabbar__pill, .mobui-tabbar__back { transition: none; }
 }
