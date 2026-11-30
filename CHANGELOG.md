@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.35**
+- Continue watching on Home and the Continue notification now point to the same episode, by one rule: the episode watched most recently in Lampa; if it was watched up to the credits, the next one.
+
 **0.3.34**
 - The button shown when the next episode does not start on its own is now Next with a white icon, without the dark overlay, and Lampa's spinner is hidden while it waits.
 - Continue watching: a movie watched for less than 1% (Lampa stores 0%) still shows a small progress bar.

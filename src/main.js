@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.34';
+    var VERSION = '0.3.35';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -61,33 +61,66 @@
         }
     }
 
-    // Последняя серия, на которой остановились. Lampa.Timeline.watched смотрит только
-    // первый сезон, поэтому: 1) берём то, что запомнил онлайн-плагин (сезон и серия);
-    // 2) иначе ищем самую позднюю серию с прогрессом по всем сезонам
-    function lastEpisode(card) {
-        var name = card.original_name || card.original_title || card.name;
-        if (!name) return null;
-
-        try {
-            var saved = (Lampa.Storage.get('online_watched_last', '{}') || {})[Lampa.Utils.hash(name)];
-            if (saved && saved.season && saved.episode) {
-                var t = Lampa.Timeline.watchedEpisode(card, saved.season, saved.episode, true) || {};
-                return { season: saved.season, episode: saved.episode, percent: t.percent || 0 };
-            }
-        } catch (e) { }
-
+    // Прогресс серии по шкале Lampa: хеш как у Lampa (сезон, «:» после 10-го, серия, название).
+    // Название пробуем все — у карточки из истории и из TMDB они бывают разные
+    function epTitles(card) {
+        var out = [];
+        [card.original_name, card.original_title, card.name, card.title].forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
+        return out;
+    }
+    function epView(titles, s, e) {
         var best = null;
-        try {
-            var seasons = Math.min(card.number_of_seasons || 15, 40);
-            for (var s = 1; s <= seasons; s++) {
-                for (var e = 1; e <= 40; e++) {
-                    var v = Lampa.Timeline.watchedEpisode(card, s, e, true);
-                    if (v && v.percent) best = { season: s, episode: e, percent: v.percent };
-                }
-            }
-        } catch (err) { }
-
+        for (var i = 0; i < titles.length; i++) {
+            try {
+                var v = Lampa.Timeline.view(Lampa.Utils.hash([s, s > 10 ? ':' : '', e, titles[i]].join('')));
+                if (v && (v.percent > 0 || v.time > 0) && (!best || (v.updated || 0) > (best.updated || 0))) best = v;
+            } catch (x) { }
+        }
         return best;
+    }
+    function epDone(v) {
+        if (!v) return false;
+        var pct = v.duration > 0 && v.time > 0 ? Math.max(v.percent || 0, v.time / v.duration * 100) : (v.percent || 0);
+        return pct > 0 && pct >= doneAt(v.duration > 0 ? v.duration / 60 : 0);
+    }
+
+    // Где остановились: серия, которую смотрели последней (по времени просмотра в Lampa,
+    // а если времени нет — самая поздняя по номеру). Одно правило для карточки
+    // «Продолжить просмотр» и уведомлений. seasons — [{n, c}] из TMDB, если есть
+    function stoppedAt(card, seasons) {
+        var titles = epTitles(card);
+        if (!titles.length) return null;
+        var list = seasons && seasons.length ? seasons : null;
+        var maxS = list ? list[list.length - 1].n : Math.min(card.number_of_seasons || 15, 40);
+        var best = null;
+        for (var s = 1; s <= maxS; s++) {
+            var cnt = 40;
+            if (list) { cnt = 0; list.forEach(function (x) { if (x.n === s) cnt = x.c; }); }
+            for (var e = 1; e <= cnt; e++) {
+                var v = epView(titles, s, e);
+                if (!v) continue;
+                var u = v.updated || 0;
+                if (!best || u > best.u || (u === best.u && (s > best.s || (s === best.s && e > best.e)))) best = { s: s, e: e, v: v, u: u };
+            }
+        }
+        return best;
+    }
+
+    // Что смотреть дальше: недосмотренная серия — она же, досмотренная до титров — следующая
+    function resumeAt(card, seasons) {
+        var b = stoppedAt(card, seasons);
+        if (!b) return null;
+        var pct = b.v.duration > 0 && b.v.time > 0 ? b.v.time / b.v.duration * 100 : (b.v.percent || 0);
+        if (!epDone(b.v)) return { season: b.s, episode: b.e, percent: pct, done: false };
+        var cnt = 0;
+        (seasons || []).forEach(function (x) { if (x.n === b.s) cnt = x.c; });
+        if (cnt && b.e >= cnt) {
+            var nextS = 0;
+            (seasons || []).forEach(function (x) { if (!nextS && x.n > b.s) nextS = x.n; });
+            if (nextS) return { season: nextS, episode: 1, percent: 0, done: false, from: b };
+            return { season: b.s, episode: b.e, percent: 100, done: true, from: b };
+        }
+        return { season: b.s, episode: b.e + 1, percent: 0, done: false, from: b };
     }
 
     function isSeries(card) {
@@ -1608,7 +1641,8 @@
                 var tl = Lampa.Timeline.watched(data, true);
 
                 if (isSeries(data)) {
-                    var last = lastEpisode(data);
+                    var info = (Feed.tvinfo || {})[data.id];
+                    var last = resumeAt(data, info && info.seasons);
                     if (last) {
                         percent = last.percent || 0;
                         episode = metaLine(['S' + last.season, 'E' + last.episode]);
@@ -5207,49 +5241,24 @@
             pump();
         },
 
-        seen: function (titles, s, e) {
-            for (var i = 0; i < titles.length; i++) {
-                var h = Lampa.Utils.hash([s, s > 10 ? ':' : '', e, titles[i]].join(''));
-                var v = Lampa.Timeline.view(h);
-                if (v && (v.percent > 0 || v.time > 0)) return true;
-            }
-            return false;
-        },
-
-        // Новое = вышло после последней серии, которую начинали смотреть
+        // Где продолжать — то же правило, что у карточки на главной (resumeAt).
+        // Уведомление есть, если эта серия уже вышла; n — сколько вышедших серий впереди, включая её
         calc: function (card, info) {
-            var titles = [];
-            [card.original_title, card.original_name, card.name, card.title].forEach(function (t) { if (t && titles.indexOf(t) < 0) titles.push(t); });
-
             var S = info.seasons.slice().sort(function (a, b) { return a.n - b.n; });
-            var L = info.last, ws = 0, we = 0, n = 0, next, i, e;
+            var L = info.last;
+            var aired = S.filter(function (s) { return s.n <= L.s; }).map(function (s) { return { n: s.n, c: s.n === L.s ? L.e : s.c }; });
+            var r = resumeAt(card, aired);
+            if (!r || r.done) return null;
+            if (r.season > L.s || (r.season === L.s && r.episode > L.e)) return null;
 
-            for (i = S.length - 1; i >= 0 && !ws; i--) {
-                var s = S[i];
-                if (s.n > L.s) continue;
-                var top = s.n === L.s ? L.e : s.c;
-                for (e = top; e >= 1; e--) if (this.seen(titles, s.n, e)) { ws = s.n; we = e; break; }
-            }
-
-            if (!ws) return null;
-            if (ws === L.s && we >= L.e) return null;
-
-            S.forEach(function (s) {
-                if (s.n < ws || s.n > L.s) return;
-                var from = s.n === ws ? we : 0, to = s.n === L.s ? L.e : s.c;
-                if (to > from) n += to - from;
+            var n = 0;
+            aired.forEach(function (s) {
+                if (s.n < r.season) return;
+                n += s.n === r.season ? s.c - r.episode + 1 : s.c;
             });
             if (n < 1) return null;
 
-            var cs = 0;
-            S.forEach(function (s) { if (s.n === ws) cs = s.c; });
-            if (ws === L.s || we < cs) next = { s: ws, e: we + 1 };
-            else {
-                next = { s: L.s, e: 1 };
-                for (i = 0; i < S.length; i++) if (S[i].n > ws) { next = { s: S[i].n, e: 1 }; break; }
-            }
-
-            return { n: n, next: next, last: L };
+            return { n: n, next: { s: r.season, e: r.episode }, last: L };
         },
 
         // Для листа уведомлений: в том же виде, что раньше давали уведомления Lampa
