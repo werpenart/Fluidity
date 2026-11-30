@@ -11,7 +11,11 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.56**
+Current version: **0.3.57**
+
+**0.3.57**
+- Faster online page with long lists (One Piece, 1000+ episodes): the page redraws at most every 120 ms, not while it is hidden behind another page, and episodes outside the chosen range are not redrawn. The tab bar no longer stalls after switching sources and voice-overs there.
+- Tab bar and header taps are no longer swallowed right after the plugin itself scrolls the page (a tab sometimes needed a second tap).
 
 **0.3.53–0.3.56**
 - New Favorites page from the mockup: Bookmarks, Like and Later tabs with counters, Movies and Series rows with an All button, and an empty state with an Update button. Lists and cards are Lampa's own; tapping a card opens it as on Home.
@@ -25,9 +29,6 @@ Current version: **0.3.56**
 **0.3.52**
 - An episode the source already has but TMDB doesn't yet (TMDB 15, source 16) shows the series backdrop instead of an empty grey frame, and a localized "Episode 16" instead of the source's "16 серия".
 - A season where the source is only a few episodes ahead of TMDB is no longer mistaken for a straight-through episode set.
-
-**0.3.50–0.3.51**
-- New Home row "You checked out" right after Continue watching: titles you opened and tapped an episode of but haven't started watching. A title moves to Continue watching once you start it.
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 <!-- whats-new:end -->

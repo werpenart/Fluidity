@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.56';
+    var VERSION = '0.3.57';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4310,10 +4310,29 @@
             return (object && object.mobuiOnline && object.mobuiOnline.obj) || object;
         },
 
+        // Перерисовка страницы онлайна. Её вызывают со всех сторон (наблюдатель за разметкой,
+        // ответы TMDB по каждому сезону, нажатия) — на списке в 1000 серий это тормозило всё
+        // приложение, вплоть до табов. Поэтому: не чаще раза в 120 мс (последний вызов не теряется)
+        // и только пока страница на экране — ушли с неё, догоним при возвращении
         sync: function (object) {
+            object = this.cur(object);
+            var st = object && object.mobuiOnline;
+            if (!st) return;
+            var act = null;
+            try { act = Lampa.Activity.active(); } catch (e) { }
+            if (act && act !== object && act.mobuiOnline !== st) { st.dirty = true; return; }
+            var self = this, now = Date.now();
+            if (st.syncT) return;
+            var wait = 120 - (now - (st.syncAt || 0));
+            if (wait <= 0) { st.syncAt = now; this.syncNow(object); return; }
+            st.syncT = setTimeout(function () { st.syncT = 0; st.syncAt = Date.now(); self.syncNow(object); }, wait);
+        },
+
+        syncNow: function (object) {
             object = this.cur(object);
             var st = object.mobuiOnline;
             if (!st) return;
+            st.dirty = false;
             var root = st.root;
             var head = st.head;
             var body = this.listBody(st);
@@ -4488,8 +4507,7 @@
                 Quality.get(m, function (qq) { if (qq) { st.quality = qq; self.sync(object); } });
             }
 
-            var maxEp = 0;
-            items.each(function () { var n = parseInt($(this).data('mobuiEp'), 10) || 0; if (n > maxEp) maxEp = n; });
+            var maxEp = nums.length ? Math.max.apply(null, nums) : 0;
             // Подбор серий по следующим сезонам TMDB — только для набора серий, не для настоящего сезона
             if (tv && seasonNum && m.id) this.descr(object, seasonNum, flat ? maxEp : 0);
             this.waitState(object, items.length, tv ? seasonNum : 0);
@@ -4749,6 +4767,18 @@
                 hd.src = low.replace('/t/p/w300/', '/t/p/w780/');
             }
             var key = season + ':' + num;
+
+            // Серия вне выбранного диапазона (её не видно): только номер и отметка для плейлиста,
+            // без отрисовки — иначе каждый проход по 1000 серий подвешивал приложение
+            if (el.hasClass('mobui-ep--out')) {
+                el.data('mobuiEp', num);
+                if (season && num && st.movie && st.movie.id) {
+                    var es0 = epState(el);
+                    var sm0 = SEEN[st.movie.id] || (SEEN[st.movie.id] = {});
+                    sm0[key] = { seen: es0.seen, pct: es0.pct };
+                }
+                return;
+            }
 
             // Кадр серии, которую Lampac не нашёл в TMDB (сквозная нумерация аниме) — ставим сами
             var still = st.still && st.still[key];
@@ -5394,6 +5424,10 @@
                 if (!block || Date.now() - touchEnd > 700) return;
                 // Поля ввода не трогаем: им нужен фокус
                 if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
+                // Таб-бар и шапка не прокручиваются вместе со страницей, а «прокрутку» перед нажатием
+                // часто делает сам плагин (держит страницу на месте) — их нажатие не глушим,
+                // иначе таб срабатывал не с первого раза. Свайп по ним самим — по-прежнему не нажатие
+                if (!moved && e.target && e.target.closest && e.target.closest('.mobui-tabbar, .mobui-head')) return;
                 e.preventDefault();
                 e.stopPropagation();
                 e.stopImmediatePropagation();
