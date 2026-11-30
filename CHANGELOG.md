@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.52**
+- An episode the source already has but TMDB doesn't yet (TMDB 15, source 16) shows the series backdrop instead of an empty grey frame, and a localized "Episode 16" instead of the source's "16 серия".
+- A season where the source is only a few episodes ahead of TMDB is no longer mistaken for a straight-through episode set.
+
 **0.3.50–0.3.51**
 - New Home row "You checked out" right after Continue watching: titles you opened and tapped an episode of but haven't started watching. A title moves to Continue watching once you start it.
 
