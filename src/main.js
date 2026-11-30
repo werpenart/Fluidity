@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.48';
+    var VERSION = '0.3.49';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4416,7 +4416,8 @@
             }
             head.find('.mobui-online__watch span').text(watchLabel);
             // Список ещё не пришёл (и это не «ничего не найдено») — кнопка скелетоном, а не пустое место
-            var waiting = !items.length && !body.find('.online-empty').length;
+            // (заглушка загрузки Lampac — тоже .online-empty, но без заголовка; «ничего нет» — с заголовком)
+            var waiting = !items.length && !body.find('.online-empty__title').length;
             head.find('.mobui-online__watch').toggleClass('mobui-skel-btn', waiting && !next).css('visibility', (next || waiting) ? '' : 'hidden');
             head.find('.mobui-online__progress').text(tv && items.length ? t('o_watched').replace('{a}', watched).replace('{b}', items.length).replace('{c}', items.length - watched) : '');
 
