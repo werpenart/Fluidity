@@ -28,7 +28,7 @@ def clean_svg(name, svg):
 # Обновляется при каждой сборке, вручную не правится
 WHATS_NEW = {
     'README.md': ('CHANGELOG.md', "What's New", 'Current version:', 'Full history: [CHANGELOG.md](CHANGELOG.md).'),
-    'README.uk.md': ('CHANGELOG.uk.md', 'Що нового', 'Поточна версія:', 'Уся історія — у [CHANGELOG.uk.md](CHANGELOG.uk.md).'),
+    'README.ua.md': ('CHANGELOG.ua.md', 'Що нового', 'Поточна версія:', 'Уся історія — у [CHANGELOG.ua.md](CHANGELOG.ua.md).'),
     'README.ru.md': ('CHANGELOG.ru.md', 'Что нового', 'Текущая версия:', 'Вся история — в [CHANGELOG.ru.md](CHANGELOG.ru.md).'),
 }
 WHATS_NEW_ENTRIES = 3
