@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.38';
+    var VERSION = '0.3.39';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -269,6 +269,11 @@
             if (mins <= b[0]) { r = a[1] + (b[1] - a[1]) * (mins - a[0]) / (b[0] - a[0]); break; }
         }
         return 100 * (mins - r) / mins;
+    }
+
+    // Название серии-заглушка: «151 серия», «Серия 151», «Episode 151», «Епізод 151»
+    function genericEpTitle(t) {
+        return /^\s*(?:\d+\s*(?:-?я\s*)?(?:серия|серія|эпизод|епізод|episode|ep\.?)|(?:серия|серія|эпизод|епізод|episode|ep\.?)\s*\d+)\s*$/i.test(String(t || ''));
     }
 
     // Просмотрено ли: Lampac ставит свою отметку «просмотрено» уже при запуске серии,
@@ -4605,12 +4610,14 @@
             }
 
             var e = st.epi[key] || {};
-            var stamp = key + '|' + !!st.desc[key] + '|' + !!(st.still && st.still[key]) + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
+            var stamp = key + '|' + !!st.desc[key] + '|' + !!(st.still && st.still[key]) + '|' + !!(st.name && st.name[key]) + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
             if (el.data('mobuiKey') === stamp) return;
             el.data('mobuiKey', stamp).data('mobuiEp', num);
 
             var isMovie = !isSeries(st.movie);
             var title = el.find('.online-prestige__title').text();
+            // У источника вместо названия заглушка «151 серия» — берём название серии из TMDB
+            if (season && st.name && st.name[key] && genericEpTitle(title)) title = st.name[key];
             var rawTitle = title;
             if (isMovie) title = voiceName(title);
             var time = String(el.find('.online-prestige__time').text() || '').trim();
@@ -4673,6 +4680,7 @@
         fillSeason: function (object, srcSeason, offset, json) {
             var st = object.mobuiOnline;
             st.still = st.still || {};
+            st.name = st.name || {};
             var eps = json.episodes || [];
             // У части аниме (One Piece) TMDB и в поздних сезонах держит сквозные номера: 62, 63…
             var absolute = offset > 0 && eps.length && eps[0].episode_number > 1;
@@ -4681,7 +4689,8 @@
                 var n = absolute ? e.episode_number : offset + e.episode_number;
                 var k = srcSeason + ':' + n;
                 if (e.overview) st.desc[k] = e.overview;
-                else missing.push(k);
+                if (e.name && !genericEpTitle(e.name)) st.name[k] = e.name;
+                if (!e.overview || !st.name[k]) missing.push(k);
                 st.epi[k] = { date: e.air_date || '', vote: e.vote_average || 0, run: e.runtime || 0 };
                 if (e.still_path && offset > 0) st.still[k] = e.still_path;
             });
@@ -4702,6 +4711,8 @@
                         var n = absolute ? e.episode_number : offset + e.episode_number;
                         var k = srcSeason + ':' + n;
                         if (!st.desc[k] && e.overview) { st.desc[k] = e.overview; got = true; }
+                        st.name = st.name || {};
+                        if (!st.name[k] && e.name && !genericEpTitle(e.name)) { st.name[k] = e.name; got = true; }
                     });
                     if (got) self.sync(object);
                 });
@@ -4738,33 +4749,44 @@
 
             // Сквозная нумерация: у источника в 1-м сезоне серий больше, чем в 1-м сезоне TMDB
             // (аниме вроде One Piece: 1100+ серий одним списком, а на TMDB — 20+ сезонов по аркам).
-            // Серию 62 и дальше ищем в следующих сезонах TMDB, по одному сезону за раз
-            if (season !== 1 || !st.tmdbCount[1] || !(maxEp > st.tmdbCount[1]) || st.absStarted) return;
-            st.absStarted = true;
+            // Серию 62 и дальше ищем в следующих сезонах TMDB, по одному сезону за раз.
+            // Другая озвучка может покрывать другие серии — догружаем недостающие сезоны
+            if (season !== 1 || !st.tmdbCount[1] || !(maxEp > st.tmdbCount[1])) return;
+            st.absMax = Math.max(st.absMax || 0, maxEp);
+            if (st.abs) { this.absPump(object, tid); return; }
+            st.abs = { list: null, asked: {}, queue: [], busy: false };
             try {
                 Lampa.Api.sources.tmdb.get('tv/' + tid, {}, function (show) {
                     var list = ((show && show.seasons) || []).filter(function (x) { return x.season_number > 0; })
                         .sort(function (a, b) { return a.season_number - b.season_number; });
-                    var offset = 0, queue = [];
-                    list.forEach(function (x) {
-                        if (x.season_number > 1 && offset < maxEp) queue.push({ n: x.season_number, offset: offset });
-                        offset += x.episode_count || 0;
-                    });
-                    var next = function () {
-                        var q = queue.shift();
-                        if (!q) return;
-                        self.tmdbSeason(object, tid, q.n, function (json) {
-                            if (json) {
-                                var r = self.fillSeason(object, 1, q.offset, json);
-                                if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + q.n, 1, q.offset, r.absolute);
-                                self.sync(object);
-                            }
-                            next();
-                        });
-                    };
-                    next();
+                    var offset = 0;
+                    st.abs.list = list.map(function (x) { var o = { n: x.season_number, offset: offset }; offset += x.episode_count || 0; return o; });
+                    self.absPump(object, tid);
                 }, function () { });
             } catch (e) { }
+        },
+
+        absPump: function (object, tid) {
+            var st = object.mobuiOnline, self = this, A = st.abs;
+            if (!A || !A.list) return;
+            A.list.forEach(function (q) {
+                if (q.n > 1 && q.offset < st.absMax && !A.asked[q.n]) { A.asked[q.n] = true; A.queue.push(q); }
+            });
+            if (A.busy) return;
+            var next = function () {
+                var q = A.queue.shift();
+                if (!q) { A.busy = false; return; }
+                A.busy = true;
+                self.tmdbSeason(object, tid, q.n, function (json) {
+                    if (json) {
+                        var r = self.fillSeason(object, 1, q.offset, json);
+                        if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + q.n, 1, q.offset, r.absolute);
+                        self.sync(object);
+                    }
+                    next();
+                });
+            };
+            next();
         }
     };
 

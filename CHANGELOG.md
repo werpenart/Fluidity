@@ -6,6 +6,10 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.39**
+- Switching to a voice-over that covers other episodes (One Piece: 2x2 covers 1–325, AniMedia 151–1162) now loads the missing TMDB seasons, so stills and descriptions appear for every episode.
+- A placeholder episode name from the source ("151 серия", "Episode 151") is replaced with the episode title from TMDB (in English if TMDB has none in your language).
+
 **0.3.37–0.3.38**
 - Long anime numbered straight through (One Piece: 1100+ episodes in one list, while TMDB splits it into 20+ seasons): episodes after the first TMDB season now get their stills, descriptions, dates and ratings from the right TMDB season.
 - Episode descriptions fall back to English when TMDB has none in the interface language (Ukrainian ones are often missing).
