@@ -11,7 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.60**
+Current version: **0.3.61**
+
+**0.3.61**
+- Favorites: tapping Update spins the arrows while it works; with a CUB account it pulls bookmarks from the server (Lampa's own sync), otherwise it rereads the lists.
 
 **0.3.59–0.3.60**
 - Smoother navigation: the white pill of the active tab slides to the tapped tab right away instead of jumping after the page loads; pages no longer cross-fade through an empty dark screen — the old one leaves at once and the new one fades in with a slight rise (off when the system asks for reduced motion).
@@ -20,10 +23,6 @@ Current version: **0.3.60**
 **0.3.58**
 - Home slider changes more often: a pool of up to 20 trending movies and 10 new series, and each launch shows a random 6 + 4 of them. The pool is cached, so the slider still appears instantly; the fresh pool from TMDB is used on the next launch.
 - New setting "Slider on Home" in Fluidity → Home. Turning it off brings back Lampa's own "Now watching" row right away.
-
-**0.3.57**
-- Faster online page with long lists (One Piece, 1000+ episodes): the page redraws at most every 120 ms, not while it is hidden behind another page, and episodes outside the chosen range are not redrawn. The tab bar no longer stalls after switching sources and voice-overs there.
-- Tab bar and header taps are no longer swallowed right after the plugin itself scrolls the page (a tab sometimes needed a second tap).
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 <!-- whats-new:end -->

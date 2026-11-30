@@ -3285,3 +3285,8 @@ body.mobui .activity--active { animation: mobui-page-in 0.22s cubic-bezier(0.2, 
     body.mobui .activity--active { animation: none; }
     .mobui-tabbar__pill, .mobui-tabbar__back { transition: none; }
 }
+
+/* «Обновить» в избранном: стрелки крутятся, пока идёт загрузка */
+.mobui-fav__update.mobui-busy { pointer-events: none; opacity: 0.8; }
+.mobui-fav__update.mobui-busy svg { animation: mobui-spin-ccw 0.9s linear infinite; }
+@keyframes mobui-spin-ccw { to { transform: rotate(-360deg); } }

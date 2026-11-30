@@ -6,6 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
+**0.3.61**
+- Favorites: tapping Update spins the arrows while it works; with a CUB account it pulls bookmarks from the server (Lampa's own sync), otherwise it rereads the lists.
+
 **0.3.59–0.3.60**
 - Smoother navigation: the white pill of the active tab slides to the tapped tab right away instead of jumping after the page loads; pages no longer cross-fade through an empty dark screen — the old one leaves at once and the new one fades in with a slight rise (off when the system asks for reduced motion).
 - The Back button slides in from the left and smoothly narrows the tabs, and slides back out when you return Home, letting the tabs widen again.

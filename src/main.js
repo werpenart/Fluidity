@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.60';
+    var VERSION = '0.3.61';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -5286,7 +5286,7 @@
                     '<div class="mobui-fav__empty-d">' + esc(t('fav_empty_d')) + '</div>' +
                     '<div class="mobui-btn mobui-btn--white mobui-fav__update selector">' + icon('refresh') + '<span>' + esc(t('fav_update')) + '</span></div>' +
                   '</div>');
-                onTap(empty.find('.mobui-fav__update'), function () { self.build(); });
+                onTap(empty.find('.mobui-fav__update'), function () { self.refresh($(this)); });
                 body.append(empty);
                 html.addClass('mobui-fav--empty');
                 scroll.append(body);
@@ -5335,6 +5335,29 @@
             scroll.append(body);
             // Карточки грузят постер, когда «видны»
             cards.forEach(function (c) { try { c.visible(); } catch (e) { } });
+        };
+
+        // «Обновить»: иконка крутится, пока идёт загрузка. С аккаунтом CUB — забираем закладки
+        // с сервера (механизм Lampa), без него — просто перечитываем списки. Не меньше 0,6 с,
+        // чтобы было видно, что нажатие сработало
+        this.refresh = function (btn) {
+            if (btn.hasClass('mobui-busy')) return;
+            btn.addClass('mobui-busy');
+            var t0 = Date.now(), done = false;
+            var finish = function () {
+                if (done) return;
+                done = true;
+                setTimeout(function () { btn.removeClass('mobui-busy'); self.build(); }, Math.max(0, 600 - (Date.now() - t0)));
+            };
+            try {
+                var A = Lampa.Account;
+                if (A && A.Permit && A.Permit.sync && A.Bookmarks && typeof A.Bookmarks.update === 'function') {
+                    A.Bookmarks.update(finish);
+                    setTimeout(finish, 10000);
+                    return;
+                }
+            } catch (e) { }
+            finish();
         };
 
         this.card = function (raw) {
