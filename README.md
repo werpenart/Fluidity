@@ -13,16 +13,17 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 
 Current version: **0.3.53**
 
+**0.3.53**
+- New Favorites page from the mockup: Bookmarks, Like and Later tabs with counters, Movies and Series rows with an All button, and an empty state with an Update button. Lists and cards are Lampa's own; tapping a card opens it as on Home.
+- Cards show Lampa's bookmark / like / later icons as a column of glass circles at the bottom right of the poster (not in Continue watching).
+- Saved cards without a genre (bookmarks, history) get it from TMDB.
+
 **0.3.52**
 - An episode the source already has but TMDB doesn't yet (TMDB 15, source 16) shows the series backdrop instead of an empty grey frame, and a localized "Episode 16" instead of the source's "16 серия".
 - A season where the source is only a few episodes ahead of TMDB is no longer mistaken for a straight-through episode set.
 
 **0.3.50–0.3.51**
 - New Home row "You checked out" right after Continue watching: titles you opened and tapped an episode of but haven't started watching. A title moves to Continue watching once you start it.
-
-**0.3.48–0.3.49**
-- Continue watching on Home shows only titles you actually started (Lampac adds a title to history as soon as an episode is tapped, even if playback never began).
-- Online page: the Watch/Continue button shows a skeleton while the episode list loads instead of popping in; after switching source, season or voice-over the page stays where you tapped instead of jumping to the last watched episode of that season.
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 <!-- whats-new:end -->
@@ -58,6 +59,11 @@ Our own page instead of Lampa's intermediate movie page. It runs on top of Lampa
 - **Episodes and variants** as a grid or a list: TMDB still, S•E, runtime, rating, date, description, watch progress, Watched mark. Reverse order is available.
 - **Watch / Continue S1•E2** starts from the right episode.
 - **Related Movies** from Trakt. More opens the full list: Trakt first, then TMDB recommendations and similar titles.
+
+### Favorites
+- Tabs Bookmarks, Like and Later with counters; in each, Movies and Series rows with an All button that opens the full list.
+- Lampa's own lists and cards: long press opens Lampa's menu to add or remove a title.
+- Cards everywhere show small icons when a title is bookmarked, liked or saved for later (not in Continue watching).
 
 ### Watch button and card tap
 In the settings you choose what to open: Online, Torrents, UAFresh, or the button of any other plugin that adds one to the movie page. Tapping a movie card on the home screen, in search and in collections does the same, without Lampa's intermediate page. This can be switched off in the settings too.
