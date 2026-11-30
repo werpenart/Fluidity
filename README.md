@@ -11,12 +11,13 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.53**
+Current version: **0.3.54**
 
-**0.3.53**
+**0.3.53–0.3.54**
 - New Favorites page from the mockup: Bookmarks, Like and Later tabs with counters, Movies and Series rows with an All button, and an empty state with an Update button. Lists and cards are Lampa's own; tapping a card opens it as on Home.
 - Cards show Lampa's bookmark / like / later icons as a column of glass circles at the bottom right of the poster (not in Continue watching).
 - Saved cards without a genre (bookmarks, history) get it from TMDB.
+- Favorites: an empty list (no bookmarks, likes or later) has no tab chip.
 
 **0.3.52**
 - An episode the source already has but TMDB doesn't yet (TMDB 15, source 16) shows the series backdrop instead of an empty grey frame, and a localized "Episode 16" instead of the source's "16 серия".

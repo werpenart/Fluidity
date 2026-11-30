@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.53';
+    var VERSION = '0.3.54';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -5200,7 +5200,9 @@
             if (FAV_TYPES.indexOf(cur) < 0 || !counts[cur]) cur = FAV_TYPES.filter(function (tp) { return counts[tp]; })[0] || 'book';
 
             var tabs = $('<div class="mobui-fav__tabs"></div>');
+            // Пустые списки — без чипа
             FAV_TYPES.forEach(function (tp) {
+                if (!counts[tp]) return;
                 var tab = $('<div class="mobui-fav__tab selector' + (tp === cur ? ' on' : '') + '"><span>' + esc(Lampa.Lang.translate('title_' + tp)) + '</span><b>' + counts[tp] + '</b></div>');
                 onTap(tab, function () { Lampa.Storage.set('mobui_fav_tab', tp); self.build(); });
                 tabs.append(tab);
