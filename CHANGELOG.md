@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.68**
+**0.3.61–0.3.69**
+- Side menu: a place for other plugins' profiles (`#fluidity-profiles` and `Fluidity.profiles`), drawn as a row of avatars; the header avatar follows the active profile. How to plug in: see README.
 - Home rows scroll freely again; at the end of a row the last card's right edge now lines up with the More button.
 - Turning the slider off or on in settings takes effect on Home right away, with «Watching now», «Continue watching» and «You checked out» back in Lampa's order — no restart needed.
 - With the slider on, «You checked out» now follows «Continue watching» right under the slider.

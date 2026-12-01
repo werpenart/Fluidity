@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.68**
+Current version: **0.3.69**
 
-**0.3.61–0.3.68**
+**0.3.61–0.3.69**
+- Side menu: a place for other plugins' profiles (`#fluidity-profiles` and `Fluidity.profiles`), drawn as a row of avatars; the header avatar follows the active profile. How to plug in: see README.
 - Home rows scroll freely again; at the end of a row the last card's right edge now lines up with the More button.
 - Turning the slider off or on in settings takes effect on Home right away, with «Watching now», «Continue watching» and «You checked out» back in Lampa's order — no restart needed.
 - With the slider on, «You checked out» now follows «Continue watching» right under the slider.
@@ -118,6 +119,34 @@ The online page is not a theme: it reads the data of a specific online plugin (e
 | Online plugins with their own markup | ❌ they open in their own look. Support needs a separate adapter: send a link to the plugin |
 
 The Watch button and a card tap open the first plugin found. Without any of them, UAFresh opens if it is installed, and only then Lampa's movie page.
+
+## For plugin authors: profiles in the menu
+
+Fluidity has no profiles of its own. Instead it gives other plugins a place for them in the side menu header, so you don't have to replace CUB.
+
+- The container `#fluidity-profiles` is always there. You can put your own markup in it; the name row is hidden while it isn't empty.
+- Or describe your profiles, and Fluidity draws them as a row of avatars in its own style:
+
+```js
+function myProfiles() {
+    Fluidity.profiles.register({
+        id: 'my-profiles',
+        list: function () {
+            return [
+                { id: 1, name: 'Anna', avatar: 'https://example.com/anna.png', active: true },
+                { id: 2, name: 'Kids' }
+            ];
+        },
+        select: function (profile) { /* switch to profile */ },
+        add: function () { /* optional: the "+" button */ }
+    });
+}
+
+if (window.Fluidity && Fluidity.profiles) myProfiles();
+else Lampa.Listener.follow('fluidity', function (e) { if (e.type === 'ready') myProfiles(); });
+```
+
+`list()` is read every time the menu opens. Call `Fluidity.profiles.update()` when the list or the active profile changes: the avatar in the header follows the active profile. If your plugin may load before Fluidity, you can also queue the description in `window.fluidity_profiles` (an array). Fluidity only runs on phone-sized screens, so check that `window.Fluidity` exists.
 
 ## Development
 
