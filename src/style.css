@@ -885,7 +885,8 @@ body.keyboard-input--visible .mobui-tabbar { display: none; }
     width: 296px;
     max-width: 86vw;
     box-sizing: border-box;
-    padding: var(--mu-safe-top) 8px calc(var(--mu-safe-bottom) + 16px);
+    /* Сверху 12px от статус-бара, как в макете (drawer на 74px при статус-баре 62px) */
+    padding: calc(var(--mu-safe-top) + 12px) 8px calc(var(--mu-safe-bottom) + 16px);
     border-right: 1px solid var(--mu-glass-border);
     background: var(--mu-glass);
     -webkit-backdrop-filter: blur(32px);
@@ -910,6 +911,10 @@ body.keyboard-input--visible .mobui-tabbar { display: none; }
     gap: 12px;
     scrollbar-width: none;
 }
+
+/* Область прокрутки — на всю ширину панели (ряд профилей гортается до самых краёв),
+   содержимое при этом на прежнем отступе 8px */
+.mobui-drawer__body { margin: 0 -8px; padding: 0 8px; }
 
 .mobui-drawer__body::-webkit-scrollbar,
 .mobui-edit::-webkit-scrollbar { display: none; }
@@ -947,8 +952,8 @@ body.keyboard-input--visible .mobui-tabbar { display: none; }
 .mobui-profiles__row {
     display: flex;
     gap: 16px;
-    margin: 0 -8px;
-    padding: 0 8px;
+    margin: 0 -16px;
+    padding: 0 16px;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;

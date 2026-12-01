@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.73**
+Current version: **0.3.74**
 
-**0.3.61–0.3.73**
+**0.3.61–0.3.74**
+- Side menu: 12 px more space under the status bar (as in the mockup); the profiles row scrolls all the way to the panel edges instead of being cut off inside.
 - Settings → Fluidity → For testing: «Test: profiles in the menu» shows 8 test profiles in the side menu, so the row can be checked without a profiles plugin.
 - Profiles row: «Profiles» heading, «Add» button label, and horizontal scrolling when there are many profiles.
 - Profiles row in the side menu is now drawn exactly as in the mockup: 48 px avatars, a green check in a cut-out on the active profile, and an «Add Profile» button.
