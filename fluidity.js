@@ -6665,7 +6665,7 @@
                     return names.map(function (n, i) { return { id: i + 1, name: n, active: cur === i + 1 }; });
                 },
                 select: function (prof) { Lampa.Storage.set('mobui_demo_profile', String(prof.id)); },
-                add: function () { try { Lampa.Noty.show(t('demo_prof_add')); } catch (e) { } }
+                add: function () { try { Toast.show(t('demo_prof_add'), 'plus'); } catch (e) { } }
             });
         },
 
