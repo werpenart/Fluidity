@@ -956,7 +956,7 @@ body.keyboard-input--visible .mobui-tabbar { display: none; }
     background: #606eb7;
     font: 500 24px/32px var(--mu-sans);
 }
-.mobui-profiles__avatar.mobui-avatar--img { padding: 0; }
+.mobui-profiles__avatar.mobui-avatar--img { padding: 0; background: transparent; }
 /* Активный: вырез под галочку справа сверху (радиус 11, центр 40/8) */
 .mobui-profiles__item.active .mobui-profiles__avatar {
     border-color: transparent;
