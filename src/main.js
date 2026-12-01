@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.69';
+    var VERSION = '0.3.70';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1588,12 +1588,29 @@
             if (el.mobui_line) return;
             el.mobui_line = true;
 
+            // Ряд, который заменяет слайдер, прячем сразу, как только Lampa его вставила: иначе он
+            // успевал показаться, а Lampa прокручивала главную к нему (он первый в её списке рядов)
+            try {
+                if (Hero.on()) {
+                    var tt = $(el).find('.items-line__title').eq(0).text().trim();
+                    if (tt && tt === Lampa.Lang.translate('title_now_watch')) el.classList.add('mobui-hero-source');
+                    // «Вы интересовались» — сразу на место, под «Продолжить просмотр»
+                    if (tt && tt === t('interested')) {
+                        el.classList.add('mobui-interested-line');
+                        var cont = $(el).parent().children('.mobui-own-continue, .items-line.mobui-line--wide').not('.mobui-hidden-line').first();
+                        if (cont.length && cont.next()[0] !== el) $(el).insertAfter(cont);
+                    }
+                }
+            } catch (e) { }
+
             if (this.isWide(el)) {
                 el.classList.add('mobui-line--wide');
                 $(el).find('.card').each(function () { this.mobui_card = false; $(this).find('.mobui-card').remove(); });
                 this.scan(el);
 
                 var self = this;
+                self.hideDuplicates($(el).parent());
+                self.moveWide($(el).parent());
                 setTimeout(function () {
                     self.hideDuplicates($(el).parent());
                     self.moveWide($(el).parent());

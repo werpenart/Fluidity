@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.69**
+Current version: **0.3.70**
 
-**0.3.61–0.3.69**
+**0.3.61–0.3.70**
+- Home with the slider on no longer jumps on launch: the «Watching now» row the slider replaces is hidden the moment Lampa adds it (it used to flash and Lampa scrolled the page down to it), and «You checked out» goes straight under «Continue watching».
 - Side menu: a place for other plugins' profiles (`#fluidity-profiles` and `Fluidity.profiles`), drawn as a row of avatars; the header avatar follows the active profile. How to plug in: see README.
 - Home rows scroll freely again; at the end of a row the last card's right edge now lines up with the More button.
 - Turning the slider off or on in settings takes effect on Home right away, with «Watching now», «Continue watching» and «You checked out» back in Lampa's order — no restart needed.
