@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.71**
+**0.3.61–0.3.72**
+- Profiles row: «Profiles» heading, «Add» button label, and horizontal scrolling when there are many profiles.
 - Profiles row in the side menu is now drawn exactly as in the mockup: 48 px avatars, a green check in a cut-out on the active profile, and an «Add Profile» button.
 - Home with the slider on no longer jumps on launch: the «Watching now» row the slider replaces is hidden the moment Lampa adds it (it used to flash and Lampa scrolled the page down to it), and «You checked out» goes straight under «Continue watching».
 - Side menu: a place for other plugins' profiles (`#fluidity-profiles` and `Fluidity.profiles`), drawn as a row of avatars; the header avatar follows the active profile. How to plug in: see README.

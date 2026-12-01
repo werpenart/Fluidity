@@ -932,16 +932,34 @@ body.keyboard-input--visible .mobui-tabbar { display: none; }
 
 /* #fluidity-profiles — место для профилей других плагинов (макет: Home - Menu Open) */
 .mobui-profiles:empty { display: none; }
+.mobui-profiles__box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px;
+}
+.mobui-profiles__title {
+    font: 500 12px/14px var(--mu-mono);
+    color: rgba(255, 255, 255, 0.48);
+    text-transform: uppercase;
+}
+/* Профилей много — ряд прокручивается вбок до краёв панели */
 .mobui-profiles__row {
     display: flex;
     gap: 16px;
-    padding: 8px;
+    margin: 0 -8px;
+    padding: 0 8px;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
     scrollbar-width: none;
 }
 .mobui-profiles__row::-webkit-scrollbar { display: none; }
 .mobui-profiles__item {
     flex-shrink: 0;
+    width: 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -980,7 +998,8 @@ body.keyboard-input--visible .mobui-tabbar { display: none; }
 }
 .mobui-profiles__add svg { width: 24px; height: 24px; display: block; }
 .mobui-profiles__name {
-    max-width: 80px;
+    width: 64px;
+    margin: 0 -8px;
     font: 500 12px/14px var(--mu-sans);
     color: #fff;
     white-space: nowrap;
@@ -988,7 +1007,6 @@ body.keyboard-input--visible .mobui-tabbar { display: none; }
     text-overflow: ellipsis;
     text-align: center;
 }
-.mobui-profiles__item--add .mobui-profiles__name { opacity: .48; }
 
 /* Меню Lampa внутри панели */
 .mobui-drawer .menu {
