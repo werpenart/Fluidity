@@ -1829,6 +1829,8 @@
 
         load: function () {
             if (this.cache) return;
+            // кэш 0.3.75–0.3.78 больше не нужен
+            try { localStorage.removeItem('mobui_art_v3'); } catch (e) { }
             try { this.cache = JSON.parse(localStorage.getItem(this.CACHE_KEY) || '{}') || {}; }
             catch (e) { this.cache = {}; }
         },
