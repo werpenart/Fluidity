@@ -6,7 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.77**
+**0.3.61–0.3.78**
+- Full cover: the header is glass over the poster (blur, border and shadow), as in the mockup.
+- Coming back to Home: the page is held in place before it's drawn, so the rows under «Continue watching» no longer twitch.
 - Full cover: the page background is now a solid colour taken from the bottom edge of the poster (with a 24% shade, as in the mockup), so the poster fades straight into it.
 - Coming back to Home no longer scrolls the page by itself: it stays where you left it.
 - «Continue watching» on Home no longer flickers: its cards were first drawn as posters and then redrawn as wide cards, and the frame was picked at random each time. Now each card is drawn once, keeps the same frame for the whole session, and images already shown appear without fading in again.

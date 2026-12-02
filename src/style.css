@@ -3445,3 +3445,11 @@ body.mobui .activity--active.mobui-reveal { animation: mobui-page-in 0.22s cubic
 /* Сплошной фон под «Постером на всю ширину»: цвет нижнего края постера, затемнение 24% как в макете */
 .mobui-bg--solid .mobui-bg__img { opacity: 0 !important; }
 .mobui-bg--solid .mobui-bg__overlay { background-color: rgba(0, 0, 0, 0.24); }
+/* Шапка над «Постером на всю ширину» — стеклянная, как в макете */
+body.mobui-full-head .mobui-head {
+    background: rgba(41, 41, 41, 0.32);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.28);
+}

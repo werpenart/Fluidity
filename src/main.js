@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.77';
+    var VERSION = '0.3.78';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4015,9 +4015,10 @@
             var raf = 0, timer;
             var place = function () {
                 raf = 0;
-                if (!document.body.contains(head[0])) { stop(); return; }
+                if (!document.body.contains(head[0])) { document.body.classList.remove('mobui-full-head'); stop(); return; }
                 var act = head.closest('.activity')[0];
                 var on = act && act.classList.contains('activity--active') && !document.body.classList.contains('mobui-player-open');
+                document.body.classList.toggle('mobui-full-head', !!on);
                 if (!on) { layer.css('visibility', 'hidden'); return; }
                 var r = head.find('.mobui-online__cover')[0].getBoundingClientRect();
                 layer.css({ visibility: '', transform: 'translate3d(0,' + Math.round(r.top) + 'px,0)' });
@@ -6941,14 +6942,18 @@
                 var obj = e.object;
                 if (!obj || obj.mobuiTop === undefined) return;
                 var top = obj.mobuiTop, started = Date.now();
-                var put = function () {
-                    if (touched > started) return;
-                    try {
-                        var sc = scrollerOf($(obj.activity.render()).find('.scroll__body')[0]);
-                        if (sc && Math.abs(sc.scrollTop - top) > 2) sc.scrollTop = top;
-                    } catch (err) { }
+                var sc = null;
+                try { sc = scrollerOf($(obj.activity.render()).find('.scroll__body')[0]); } catch (err) { }
+                if (!sc) return;
+                // Возвращаем прокрутку прямо в обработчике scroll — он срабатывает до отрисовки
+                // кадра, поэтому сдвиг Lampa не успевает показаться (раньше ставили по таймеру,
+                // и ряды под «Продолжить» успевали дёрнуться)
+                var hold = function () {
+                    if (touched > started || Date.now() - started > 1500) { sc.removeEventListener('scroll', hold); return; }
+                    if (Math.abs(sc.scrollTop - top) > 2) sc.scrollTop = top;
                 };
-                [0, 60, 200, 450, 800].forEach(function (ms) { setTimeout(put, ms); });
+                sc.addEventListener('scroll', hold);
+                hold();
             });
         }
     };
