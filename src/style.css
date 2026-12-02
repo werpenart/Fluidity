@@ -3421,3 +3421,7 @@ body.mobui .activity--active.mobui-reveal { animation: mobui-page-in 0.22s cubic
 .mobui-online--full .mobui-online__bottom { left: 16px; right: 16px; bottom: 0; }
 .mobui-online--full .mobui-online__watch { padding: 16px 24px; gap: 12px; }
 .mobui-online--full .mobui-online__title { font: 500 24px/32px var(--mu-sans); margin-top: 0; }
+/* как в макете: до рейтингов 24px, описание 14/24 в три строки */
+.mobui-online--full .mobui-online__rates { margin-top: 8px; }
+.mobui-online--full .mobui-online__descr { font-size: 14px; -webkit-line-clamp: 3; }
+.mobui-online--full.mobui-online--open .mobui-online__descr { -webkit-line-clamp: unset; }
