@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.78';
+    var VERSION = '0.3.79';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1822,7 +1822,7 @@
     /* ------------------------------------------------------------------ */
 
     var Art = {
-        CACHE_KEY: 'mobui_art_v3',
+        CACHE_KEY: 'mobui_art_v2',
         TTL: 7 * 24 * 3600 * 1000,
         cache: null,
         waiting: {},
@@ -1888,6 +1888,28 @@
             }
 
             return logos.length ? logos[0].file_path : '';
+        },
+
+        // Постер без текста для «Постера на всю ширину». В старых записях кэша его нет —
+        // дозапрашиваем только его, а не сбрасываем весь кэш (иначе все карточки грузились заново)
+        poster: function (card, cb) {
+            var self = this;
+            this.get(card, function (art) {
+                if (art.poster !== undefined) return cb(art.poster);
+                var method = (isSeries(card) ? 'tv' : 'movie') + '/' + card.id + '/images?include_image_language=null';
+                var done = function (p) {
+                    art.poster = p || '';
+                    var key = (isSeries(card) ? 'tv' : 'movie') + '_' + card.id;
+                    if (self.cache[key]) { self.cache[key].poster = art.poster; self.save(); }
+                    cb(art.poster);
+                };
+                try {
+                    Lampa.Api.sources.tmdb.get(method, {}, function (json) {
+                        var list = (json.posters || []).filter(function (b) { return !b.iso_639_1; });
+                        done(list.length ? list[0].file_path : '');
+                    }, function () { done(''); });
+                } catch (e) { done(''); }
+            });
         },
 
         get: function (card, cb) {
@@ -3498,9 +3520,10 @@
             var out = hit && Date.now() - hit.t < this.TTL ? $.extend({}, hit.d) : {};
             if (out.imdb || out.rt || out.kp) done(out);
 
+            // Показываем каждый рейтинг, как только он пришёл, а не ждём самого медленного источника
             var pending = 0;
             var finish = function () {
-                if (--pending > 0) return;
+                if (--pending > 0) { if (out.imdb || out.rt || out.kp || out.trakt) done(out); return; }
                 self.save(id, out);
                 done(out);
             };
@@ -4307,9 +4330,15 @@
             var logo = head.find('.mobui-online__logo');
             var list = art.backdrops && art.backdrops.length ? art.backdrops : (m.backdrop_path ? [m.backdrop_path] : []);
             if (head.hasClass('mobui-online--full')) {
-                // постер без текста (название и так ниже); нет такого — обычный постер
+                // постер без текста (название и так ниже); нет такого — обычный постер.
+                // Пока не знаем, есть ли он, картинку не ставим — чтобы потом не подменять
+                if (!st.art) return;
+                if (art.poster === undefined) {
+                    var self = this;
+                    if (!st.posterAsked) { st.posterAsked = true; Art.poster(m, function () { self.fillCover(object); }); }
+                    return;
+                }
                 list = art.poster ? [art.poster] : (m.poster_path ? [m.poster_path] : list);
-                if (!st.art && !m.poster_path) list = [];
             }
             if (list.length && !img.attr('src')) {
                 img.on('load', function () { img.addClass('loaded'); });
@@ -4787,8 +4816,13 @@
             }
             else head.find('.mobui-online__season small').text(items.length ? t('o_episodes').replace('{n}', items.length) : '');
 
-            // «Продолжить», если что-то уже смотрели
-            var watchLabel = t(lastSeen >= 0 ? 'o_continue' : 'watch');
+            // «Продолжить», если что-то уже смотрели. Фильм, начатый и не досмотренный, —
+            // «Продолжить» и время, где остановились
+            var mtl = null;
+            if (!tv) { try { mtl = Lampa.Timeline.watched(m, true); } catch (e) { } }
+            var mtime = mtl && mtl.time > 0 && !(mtl.duration > 0 && mtl.time / mtl.duration * 100 >= doneAt(mtl.duration / 60)) ? mtl.time : 0;
+            var watchLabel = t(lastSeen >= 0 || mtime ? 'o_continue' : 'watch');
+            if (mtime) watchLabel += ' ' + hms(mtime);
             if (next && tv) {
                 var en = next.data('mobuiEp');
                 if (en) watchLabel += ' S' + (seasonNum || 1) + '•E' + en;
@@ -4797,7 +4831,11 @@
             // Список ещё не пришёл (и это не «ничего не найдено») — кнопка скелетоном, а не пустое место
             // (заглушка загрузки Lampac — тоже .online-empty, но без заголовка; «ничего нет» — с заголовком)
             var waiting = !items.length && !body.find('.online-empty__title').length;
-            head.find('.mobui-online__watch').toggleClass('mobui-skel-btn', waiting && !next).css('visibility', (next || waiting) ? '' : 'hidden');
+            var wbtn = head.find('.mobui-online__watch');
+            var wasSkel = wbtn.hasClass('mobui-skel-btn');
+            wbtn.toggleClass('mobui-skel-btn', waiting && !next).css('visibility', (next || waiting) ? '' : 'hidden');
+            // со скелетона кнопка проявляется плавно, а не появляется рывком
+            if (wasSkel && !wbtn.hasClass('mobui-skel-btn')) { wbtn.removeClass('mobui-btn-in'); void wbtn[0].offsetWidth; wbtn.addClass('mobui-btn-in'); }
             head.find('.mobui-online__progress').text(tv && items.length ? t('o_watched').replace('{a}', watched).replace('{b}', items.length).replace('{c}', items.length - watched) : '');
 
             // Бейджи на обложке: качество, источник, озвучка

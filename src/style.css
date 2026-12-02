@@ -3274,9 +3274,13 @@ body.mobui-onl .online-prestige.mobui-ep--ghost { display: none !important; }
 /* Кнопка «Смотреть/Продолжить», пока список серий не пришёл */
 .mobui-online__watch.mobui-skel-btn {
     color: transparent !important; pointer-events: none; min-width: 180px; border-color: transparent !important;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.10) 100%) !important;
+    box-shadow: none !important;
+    /* как остальные скелетоны страницы: тусклая плашка с бегущим бликом, а не полупрозрачная кнопка */
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.06) 100%) !important;
     background-size: 200% 100% !important; animation: mobui-skel 1.4s ease-in-out infinite;
 }
+.mobui-online__watch.mobui-btn-in { animation: mobui-btn-in .35s ease-out; }
+@keyframes mobui-btn-in { from { opacity: 0; } to { opacity: 1; } }
 .mobui-online__watch.mobui-skel-btn svg,
 .mobui-online__watch.mobui-skel-btn span { visibility: hidden; }
 
