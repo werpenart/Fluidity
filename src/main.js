@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.74';
+    var VERSION = '0.3.75';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -17,9 +17,9 @@
     /* ------------------------------------------------------------------ */
 
     var I18N = {
-        ru: { demo_prof: 'Тест: профили в меню', demo_prof_descr: 'Показывает 8 тестовых профилей в боковом меню, чтобы посмотреть ряд без плагина профилей', demo_prof_add: 'Тут плагин профилей откроет добавление профиля', profiles: 'Профили', profile_add: 'Добавить', hero: 'Слайдер на главной', hero_descr: 'Выключите, чтобы вернуть ряд Lampa «Сейчас смотрят»', all: 'Все', fav_empty_t: 'Ваше избранное', fav_empty_d: 'Добавляйте фильмы и сериалы в избранное, чтобы быстро находить их здесь.', fav_update: 'Обновить', fav_tab_empty: 'Здесь пока пусто', ep_n: 'Серия {n}', interested: 'Вы интересовались', o_eps: 'Эпизоды', next_ep: 'Далее', o_season: 'Сезон', tap: 'Тап по карточке', tap_descr: 'Фильмы и сериалы на главной, в поиске и подборках', tap_watch: 'Как «Смотреть»', tap_card: 'Страница фильма Lampa', s_home: 'Главная', s_online: 'Онлайн', s_tests: 'Для тестов', watch_act: 'Кнопка «Смотреть»', watch_act_descr: 'Что открывается по нажатию на главной', w_online: 'Онлайн', w_uafresh: 'UAFresh', w_torrents: 'Торренты', movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile: 'Профиль', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', translucent: 'Прозрачный статус-бар (эксперимент)', translucent_descr: 'В приложении с экрана «Домой» работает нестабильно. Применяется после перезапуска', diag: 'Диагностика экрана', diag_descr: 'Показывает размеры окна и цвета у краёв, обновляется сам', fill: 'Тест: сплошной фон', fill_descr: 'Заливает фон ярким цветом. Если затемнение сверху остаётся — его рисует iOS', clear: 'Тест: прозрачный фон страницы', clear_descr: 'Убирает цвет фона страницы, из которого iOS рисует затемнение сверху', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Необязательно: публичные токены уже встроены. Свой токен будет использоваться первым', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратный', o_original: 'Прямой', o_seen: 'Просмотрено', o_budget: 'Бюджет', o_revenue: 'Сборы', o_cast: 'В ролях', o_related: 'Похожие фильмы', o_related_tv: 'Похожие сериалы', o_details: 'Подробнее', o_continue: 'Продолжить', fav_added: 'Добавлено в закладки', tl: 'Язык трейлера', tl_descr: 'На каком языке искать трейлер в онлайне. Если на нём нет — английский', tl_auto: 'Как в интерфейсе', rates: 'Рейтинги в онлайне', rates_descr: 'Какие показывать, не больше 4', rates_max: 'Не больше 4 рейтингов', rate_rtu: 'Rotten Tomatoes (зрители)', rate_kp: 'Кинопоиск', fav_removed: 'Удалено из закладок', o_left: 'осталось {n}', o_h: ' ч', o_director: 'Режиссёр', o_creator: 'Создатели', omdb: 'Ключ OMDb', omdb_descr: 'Необязательно: IMDb и Rotten Tomatoes уже берутся из Trakt. Запасной источник, бесплатный ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Необязательно: Кинопоиск уже берётся из Alloha. Запасной источник, бесплатный ключ: kinopoiskapiunofficial.tech', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Эпизодов: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}', o_trailer: 'Трейлер в онлайне', o_trailer_descr: 'Вместо кадра с логотипом наверху страницы онлайна — трейлер с YouTube' },
-        uk: { demo_prof: 'Тест: профілі в меню', demo_prof_descr: 'Показує 8 тестових профілів у бічному меню, щоб подивитися ряд без плагіна профілів', demo_prof_add: 'Тут плагін профілів відкриє додавання профілю', profiles: 'Профілі', profile_add: 'Додати', hero: 'Слайдер на головній', hero_descr: 'Вимкніть, щоб повернути ряд Lampa «Зараз дивляться»', all: 'Усі', fav_empty_t: 'Ваше обране', fav_empty_d: 'Додавайте фільми й серіали в обране, щоб швидко знаходити їх тут.', fav_update: 'Оновити', fav_tab_empty: 'Тут поки порожньо', ep_n: 'Серія {n}', interested: 'Ви цікавились', o_eps: 'Епізоди', next_ep: 'Далі', o_season: 'Сезон', tap: 'Тап по картці', tap_descr: 'Фільми й серіали на головній, у пошуку та добірках', tap_watch: 'Як «Дивитися»', tap_card: 'Сторінка фільму Lampa', s_home: 'Головна', s_online: 'Онлайн', s_tests: 'Для тестів', watch_act: 'Кнопка «Дивитися»', watch_act_descr: 'Що відкривається після натискання на головній', w_online: 'Онлайн', w_uafresh: 'UAFresh', w_torrents: 'Торренти', movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile: 'Профіль', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', translucent: 'Прозорий статус-бар (експеримент)', translucent_descr: 'У застосунку з екрана «Додому» працює нестабільно. Діє після перезапуску', diag: 'Діагностика екрана', diag_descr: 'Показує розміри вікна та кольори біля країв, оновлюється сам', fill: 'Тест: суцільний фон', fill_descr: 'Заливає фон яскравим кольором. Якщо затемнення зверху лишається — його малює iOS', clear: 'Тест: прозорий фон сторінки', clear_descr: 'Прибирає колір фону сторінки, з якого iOS малює затемнення зверху', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Необовʼязково: публічні токени вже вбудовані. Власний токен використовуватиметься першим', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Зворотний', o_original: 'Прямий', o_seen: 'Переглянуто', o_budget: 'Бюджет', o_revenue: 'Збори', o_cast: 'У ролях', o_related: 'Схожі фільми', o_related_tv: 'Схожі серіали', o_details: 'Детальніше', o_continue: 'Продовжити', fav_added: 'Додано до закладок', tl: 'Мова трейлера', tl_descr: 'Якою мовою шукати трейлер в онлайні. Якщо немає — англійською', tl_auto: 'Як в інтерфейсі', rates: 'Рейтинги в онлайні', rates_descr: 'Які показувати, не більше 4', rates_max: 'Не більше 4 рейтингів', rate_rtu: 'Rotten Tomatoes (глядачі)', rate_kp: 'Кінопошук', fav_removed: 'Видалено із закладок', o_left: 'лишилось {n}', o_h: ' год', o_director: 'Режисер', o_creator: 'Автори', omdb: 'Ключ OMDb', omdb_descr: 'Необовʼязково: IMDb і Rotten Tomatoes вже беруться з Trakt. Запасне джерело, безкоштовний ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Необовʼязково: Кінопошук вже береться з Alloha. Запасне джерело, безкоштовний ключ: kinopoiskapiunofficial.tech', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Епізодів: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}', o_trailer: 'Трейлер в онлайні', o_trailer_descr: 'Замість кадру з логотипом угорі сторінки онлайну — трейлер з YouTube' },
-        en: { demo_prof: 'Test: profiles in the menu', demo_prof_descr: 'Shows 8 test profiles in the side menu so you can see the row without a profiles plugin', demo_prof_add: 'A profiles plugin would open “add profile” here', profiles: 'Profiles', profile_add: 'Add', hero: 'Slider on Home', hero_descr: 'Turn off to bring back Lampa\'s Now watching row', all: 'All', fav_empty_t: 'Your favorites', fav_empty_d: 'Add movies and TV shows you like to favorites to quickly find them in this section.', fav_update: 'Update', fav_tab_empty: 'Nothing here yet', ep_n: 'Episode {n}', interested: 'You checked out', o_eps: 'Episodes', next_ep: 'Next', o_season: 'Season', tap: 'Card tap', tap_descr: 'Movies and series on Home, in Search and lists', tap_watch: 'Same as Watch', tap_card: 'Lampa movie page', s_home: 'Home', s_online: 'Online', s_tests: 'For testing', watch_act: 'Watch button', watch_act_descr: 'What opens when you tap Watch on the home screen', w_online: 'Online', w_uafresh: 'UAFresh', w_torrents: 'Torrents', movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile: 'Profile', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', translucent: 'Transparent status bar (experimental)', translucent_descr: 'Unstable in the Home Screen app. Applies after restart', diag: 'Screen diagnostics', diag_descr: 'Shows window sizes and edge colours, refreshes by itself', fill: 'Test: solid background', fill_descr: 'Fills the background with a bright color. If the top shade stays, iOS draws it', clear: 'Test: transparent page background', clear_descr: 'Removes the page background color iOS uses for the top shade', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', alloha: 'Alloha token', alloha_descr: 'Optional: public tokens are built in. Your own token is tried first', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_original: 'Original', o_seen: 'Watched', o_budget: 'Budget', o_revenue: 'Box office', o_cast: 'Cast', o_related: 'Related Movies', o_related_tv: 'Related Shows', o_details: 'Details', o_continue: 'Continue', fav_added: 'Added to Favorites', tl: 'Trailer language', tl_descr: 'Which language to look for the trailer in. Falls back to English', tl_auto: 'Same as interface', rates: 'Ratings on the online page', rates_descr: 'Which to show, up to 4', rates_max: 'Up to 4 ratings', rate_rtu: 'Rotten Tomatoes (audience)', rate_kp: 'Kinopoisk', fav_removed: 'Removed from Favorites', o_left: '{n} left', o_h: 'h', o_director: 'Director', o_creator: 'Created by', omdb: 'OMDb key', omdb_descr: 'Optional: IMDb and Rotten Tomatoes already come from Trakt. Fallback source, free key: omdbapi.com', kpkey: 'Kinopoisk API key', kpkey_descr: 'Optional: Kinopoisk already comes from Alloha. Fallback source, free key: kinopoiskapiunofficial.tech', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: 'Episodes: {n}', o_watched: 'Watched {a} of {b} • {c} left', o_trailer: 'Trailer on online page', o_trailer_descr: 'Shows a YouTube trailer instead of the backdrop with logo at the top of the online page' }
+        ru: { oc: 'Обложка в онлайне', oc_descr: 'Что показывать наверху страницы онлайна', oc_cover: 'Кадр с логотипом', oc_full: 'Постер на всю ширину', oc_trailer: 'Трейлер', demo_prof: 'Тест: профили в меню', demo_prof_descr: 'Показывает 8 тестовых профилей в боковом меню, чтобы посмотреть ряд без плагина профилей', demo_prof_add: 'Тут плагин профилей откроет добавление профиля', profiles: 'Профили', profile_add: 'Добавить', hero: 'Слайдер на главной', hero_descr: 'Выключите, чтобы вернуть ряд Lampa «Сейчас смотрят»', all: 'Все', fav_empty_t: 'Ваше избранное', fav_empty_d: 'Добавляйте фильмы и сериалы в избранное, чтобы быстро находить их здесь.', fav_update: 'Обновить', fav_tab_empty: 'Здесь пока пусто', ep_n: 'Серия {n}', interested: 'Вы интересовались', o_eps: 'Эпизоды', next_ep: 'Далее', o_season: 'Сезон', tap: 'Тап по карточке', tap_descr: 'Фильмы и сериалы на главной, в поиске и подборках', tap_watch: 'Как «Смотреть»', tap_card: 'Страница фильма Lampa', s_home: 'Главная', s_online: 'Онлайн', s_tests: 'Для тестов', watch_act: 'Кнопка «Смотреть»', watch_act_descr: 'Что открывается по нажатию на главной', w_online: 'Онлайн', w_uafresh: 'UAFresh', w_torrents: 'Торренты', movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile: 'Профиль', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', translucent: 'Прозрачный статус-бар (эксперимент)', translucent_descr: 'В приложении с экрана «Домой» работает нестабильно. Применяется после перезапуска', diag: 'Диагностика экрана', diag_descr: 'Показывает размеры окна и цвета у краёв, обновляется сам', fill: 'Тест: сплошной фон', fill_descr: 'Заливает фон ярким цветом. Если затемнение сверху остаётся — его рисует iOS', clear: 'Тест: прозрачный фон страницы', clear_descr: 'Убирает цвет фона страницы, из которого iOS рисует затемнение сверху', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Необязательно: публичные токены уже встроены. Свой токен будет использоваться первым', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратный', o_original: 'Прямой', o_seen: 'Просмотрено', o_budget: 'Бюджет', o_revenue: 'Сборы', o_cast: 'В ролях', o_related: 'Похожие фильмы', o_related_tv: 'Похожие сериалы', o_details: 'Подробнее', o_continue: 'Продолжить', fav_added: 'Добавлено в закладки', tl: 'Язык трейлера', tl_descr: 'На каком языке искать трейлер в онлайне. Если на нём нет — английский', tl_auto: 'Как в интерфейсе', rates: 'Рейтинги в онлайне', rates_descr: 'Какие показывать, не больше 4', rates_max: 'Не больше 4 рейтингов', rate_rtu: 'Rotten Tomatoes (зрители)', rate_kp: 'Кинопоиск', fav_removed: 'Удалено из закладок', o_left: 'осталось {n}', o_h: ' ч', o_director: 'Режиссёр', o_creator: 'Создатели', omdb: 'Ключ OMDb', omdb_descr: 'Необязательно: IMDb и Rotten Tomatoes уже берутся из Trakt. Запасной источник, бесплатный ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Необязательно: Кинопоиск уже берётся из Alloha. Запасной источник, бесплатный ключ: kinopoiskapiunofficial.tech', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Эпизодов: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}', o_trailer: 'Трейлер в онлайне', o_trailer_descr: 'Вместо кадра с логотипом наверху страницы онлайна — трейлер с YouTube' },
+        uk: { oc: 'Обкладинка в онлайні', oc_descr: 'Що показувати вгорі сторінки онлайну', oc_cover: 'Кадр з логотипом', oc_full: 'Постер на всю ширину', oc_trailer: 'Трейлер', demo_prof: 'Тест: профілі в меню', demo_prof_descr: 'Показує 8 тестових профілів у бічному меню, щоб подивитися ряд без плагіна профілів', demo_prof_add: 'Тут плагін профілів відкриє додавання профілю', profiles: 'Профілі', profile_add: 'Додати', hero: 'Слайдер на головній', hero_descr: 'Вимкніть, щоб повернути ряд Lampa «Зараз дивляться»', all: 'Усі', fav_empty_t: 'Ваше обране', fav_empty_d: 'Додавайте фільми й серіали в обране, щоб швидко знаходити їх тут.', fav_update: 'Оновити', fav_tab_empty: 'Тут поки порожньо', ep_n: 'Серія {n}', interested: 'Ви цікавились', o_eps: 'Епізоди', next_ep: 'Далі', o_season: 'Сезон', tap: 'Тап по картці', tap_descr: 'Фільми й серіали на головній, у пошуку та добірках', tap_watch: 'Як «Дивитися»', tap_card: 'Сторінка фільму Lampa', s_home: 'Головна', s_online: 'Онлайн', s_tests: 'Для тестів', watch_act: 'Кнопка «Дивитися»', watch_act_descr: 'Що відкривається після натискання на головній', w_online: 'Онлайн', w_uafresh: 'UAFresh', w_torrents: 'Торренти', movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile: 'Профіль', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', translucent: 'Прозорий статус-бар (експеримент)', translucent_descr: 'У застосунку з екрана «Додому» працює нестабільно. Діє після перезапуску', diag: 'Діагностика екрана', diag_descr: 'Показує розміри вікна та кольори біля країв, оновлюється сам', fill: 'Тест: суцільний фон', fill_descr: 'Заливає фон яскравим кольором. Якщо затемнення зверху лишається — його малює iOS', clear: 'Тест: прозорий фон сторінки', clear_descr: 'Прибирає колір фону сторінки, з якого iOS малює затемнення зверху', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', alloha: 'Токен Alloha', alloha_descr: 'Необовʼязково: публічні токени вже вбудовані. Власний токен використовуватиметься першим', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Зворотний', o_original: 'Прямий', o_seen: 'Переглянуто', o_budget: 'Бюджет', o_revenue: 'Збори', o_cast: 'У ролях', o_related: 'Схожі фільми', o_related_tv: 'Схожі серіали', o_details: 'Детальніше', o_continue: 'Продовжити', fav_added: 'Додано до закладок', tl: 'Мова трейлера', tl_descr: 'Якою мовою шукати трейлер в онлайні. Якщо немає — англійською', tl_auto: 'Як в інтерфейсі', rates: 'Рейтинги в онлайні', rates_descr: 'Які показувати, не більше 4', rates_max: 'Не більше 4 рейтингів', rate_rtu: 'Rotten Tomatoes (глядачі)', rate_kp: 'Кінопошук', fav_removed: 'Видалено із закладок', o_left: 'лишилось {n}', o_h: ' год', o_director: 'Режисер', o_creator: 'Автори', omdb: 'Ключ OMDb', omdb_descr: 'Необовʼязково: IMDb і Rotten Tomatoes вже беруться з Trakt. Запасне джерело, безкоштовний ключ: omdbapi.com', kpkey: 'Ключ Kinopoisk API', kpkey_descr: 'Необовʼязково: Кінопошук вже береться з Alloha. Запасне джерело, безкоштовний ключ: kinopoiskapiunofficial.tech', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Епізодів: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}', o_trailer: 'Трейлер в онлайні', o_trailer_descr: 'Замість кадру з логотипом угорі сторінки онлайну — трейлер з YouTube' },
+        en: { oc: 'Online page cover', oc_descr: 'What to show at the top of the online page', oc_cover: 'Cover', oc_full: 'Full cover', oc_trailer: 'Trailer', demo_prof: 'Test: profiles in the menu', demo_prof_descr: 'Shows 8 test profiles in the side menu so you can see the row without a profiles plugin', demo_prof_add: 'A profiles plugin would open “add profile” here', profiles: 'Profiles', profile_add: 'Add', hero: 'Slider on Home', hero_descr: 'Turn off to bring back Lampa\'s Now watching row', all: 'All', fav_empty_t: 'Your favorites', fav_empty_d: 'Add movies and TV shows you like to favorites to quickly find them in this section.', fav_update: 'Update', fav_tab_empty: 'Nothing here yet', ep_n: 'Episode {n}', interested: 'You checked out', o_eps: 'Episodes', next_ep: 'Next', o_season: 'Season', tap: 'Card tap', tap_descr: 'Movies and series on Home, in Search and lists', tap_watch: 'Same as Watch', tap_card: 'Lampa movie page', s_home: 'Home', s_online: 'Online', s_tests: 'For testing', watch_act: 'Watch button', watch_act_descr: 'What opens when you tap Watch on the home screen', w_online: 'Online', w_uafresh: 'UAFresh', w_torrents: 'Torrents', movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile: 'Profile', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', translucent: 'Transparent status bar (experimental)', translucent_descr: 'Unstable in the Home Screen app. Applies after restart', diag: 'Screen diagnostics', diag_descr: 'Shows window sizes and edge colours, refreshes by itself', fill: 'Test: solid background', fill_descr: 'Fills the background with a bright color. If the top shade stays, iOS draws it', clear: 'Test: transparent page background', clear_descr: 'Removes the page background color iOS uses for the top shade', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', alloha: 'Alloha token', alloha_descr: 'Optional: public tokens are built in. Your own token is tried first', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_original: 'Original', o_seen: 'Watched', o_budget: 'Budget', o_revenue: 'Box office', o_cast: 'Cast', o_related: 'Related Movies', o_related_tv: 'Related Shows', o_details: 'Details', o_continue: 'Continue', fav_added: 'Added to Favorites', tl: 'Trailer language', tl_descr: 'Which language to look for the trailer in. Falls back to English', tl_auto: 'Same as interface', rates: 'Ratings on the online page', rates_descr: 'Which to show, up to 4', rates_max: 'Up to 4 ratings', rate_rtu: 'Rotten Tomatoes (audience)', rate_kp: 'Kinopoisk', fav_removed: 'Removed from Favorites', o_left: '{n} left', o_h: 'h', o_director: 'Director', o_creator: 'Created by', omdb: 'OMDb key', omdb_descr: 'Optional: IMDb and Rotten Tomatoes already come from Trakt. Fallback source, free key: omdbapi.com', kpkey: 'Kinopoisk API key', kpkey_descr: 'Optional: Kinopoisk already comes from Alloha. Fallback source, free key: kinopoiskapiunofficial.tech', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: 'Episodes: {n}', o_watched: 'Watched {a} of {b} • {c} left', o_trailer: 'Trailer on online page', o_trailer_descr: 'Shows a YouTube trailer instead of the backdrop with logo at the top of the online page' }
     };
 
     function lang() {
@@ -1763,7 +1763,7 @@
     /* ------------------------------------------------------------------ */
 
     var Art = {
-        CACHE_KEY: 'mobui_art_v2',
+        CACHE_KEY: 'mobui_art_v3',
         TTL: 7 * 24 * 3600 * 1000,
         cache: null,
         waiting: {},
@@ -1861,8 +1861,12 @@
                     var backs = (images.backdrops || []).filter(function (b) { return !b.iso_639_1; });
                     if (!backs.length) backs = images.backdrops || [];
 
+                    // Постер без текста — для обложки «Полный кавер» на странице онлайна
+                    var posters = (images.posters || []).filter(function (b) { return !b.iso_639_1; });
+
                     var art = {
                         backdrops: backs.slice(0, 3).map(function (b) { return b.file_path; }),
+                        poster: posters.length ? posters[0].file_path : '',
                         logo: self.pickLogo(images.logos || []),
                         genre: json.genres && json.genres.length ? json.genres[0].name : '',
                         t: Date.now()
@@ -3025,8 +3029,8 @@
             // ---- Онлайн ----
             title('mobui_t_online', t('s_online'));
             add({
-                param: { name: 'mobui_online_trailer', type: 'trigger', default: false },
-                field: { name: t('o_trailer'), description: t('o_trailer_descr') }
+                param: { name: 'mobui_online_cover', type: 'select', values: { cover: t('oc_cover'), full: t('oc_full'), trailer: t('oc_trailer') }, default: coverMode() },
+                field: { name: t('oc'), description: t('oc_descr') }
             });
             add({
                 param: { name: 'mobui_trailer_lang', type: 'select', values: { auto: t('tl_auto'), ru: 'Русский', uk: 'Українська', en: 'English' }, default: 'auto' },
@@ -3680,7 +3684,7 @@
                 self.fillCover(object);
             });
 
-            if (Lampa.Storage.get('mobui_online_trailer', false) === true || Lampa.Storage.get('mobui_online_trailer', 'false') === 'true') this.trailer(object);
+            if (coverMode() === 'trailer') this.trailer(object);
         },
 
         // «Похожие» после списка: рекомендации TMDB, если их нет — similar. Карточки как на главной
@@ -3881,6 +3885,13 @@
             head.find('.mobui-online__descr').text(m.overview || '');
             head.toggleClass('mobui-online--tv', tv);
 
+            // «Полный кавер»: постер без текста на всю ширину, под шапкой; закладка — справа вверху
+            if (coverMode() === 'full') {
+                head.addClass('mobui-online--full');
+                head.find('.mobui-online__poster').append(head.find('.mobui-online__favs'));
+                this.dockFull(object, head);
+            }
+
             var self = this;
             var fav = function () { try { return !!Lampa.Favorite.check(m).book; } catch (e) { return false; } };
             head.find('.mobui-online__fav').toggleClass('on', fav());
@@ -3910,6 +3921,32 @@
             });
 
             return head;
+        },
+
+        // Верх постера — у верхнего края шапки (шапка стеклянная, постер просвечивает)
+        dockFull: function (object, head) {
+            var st = object.mobuiOnline;
+            var dock = function () {
+                if (document.body.classList.contains('mobui-player-open')) return;
+                var hd = document.querySelector('.mobui-head');
+                var cover = head.find('.mobui-online__cover')[0];
+                if (!hd || !cover || !cover.offsetParent) return;
+                cover.style.marginTop = '0px';
+                var sc = scrollerOf(head[0]);
+                var list = head.closest('.scroll__body')[0];
+                var moved = 0;
+                try { moved = list ? new DOMMatrix(getComputedStyle(list).transform).m42 : 0; } catch (e) { }
+                var top = cover.getBoundingClientRect().top + (sc ? sc.scrollTop : 0) - moved;
+                var hr = hd.getBoundingClientRect();
+                var gap = top - hr.top;
+                cover.style.marginTop = gap > 0 ? -gap + 'px' : '0px';
+                cover.style.setProperty('--mu-full-head', Math.round(hr.height) + 'px');
+            };
+            st.dock = dock;
+            [0, 300, 1000, 2500].forEach(function (ms) { setTimeout(dock, ms); });
+            window.addEventListener('resize', dock);
+            var prev = st.cleanup;
+            st.cleanup = function () { window.removeEventListener('resize', dock); if (prev) prev(); };
         },
 
         fillCover: function (object) {
@@ -4171,6 +4208,11 @@
             var img = head.find('.mobui-online__img');
             var logo = head.find('.mobui-online__logo');
             var list = art.backdrops && art.backdrops.length ? art.backdrops : (m.backdrop_path ? [m.backdrop_path] : []);
+            if (head.hasClass('mobui-online--full')) {
+                // постер без текста (название и так ниже); нет такого — обычный постер
+                list = art.poster ? [art.poster] : (m.poster_path ? [m.poster_path] : list);
+                if (!st.art && !m.poster_path) list = [];
+            }
             if (list.length && !img.attr('src')) {
                 img.on('load', function () { img.addClass('loaded'); });
                 img.attr('src', tmdbImg(list[0], 'w780'));
@@ -4178,7 +4220,7 @@
                 st.bg = tmdbImg(list[0], 'w500');
                 Bg.set(st.bg);
             }
-            if (art.logo && !logo.attr('src')) {
+            if (art.logo && !logo.attr('src') && !head.hasClass('mobui-online--full')) {
                 logo[0].crossOrigin = 'anonymous';
                 logo.on('load', function () {
                     try { if (Art.isDark(logo[0])) logo.addClass('mobui-wide-logo--light'); } catch (e) { }
@@ -4867,7 +4909,7 @@
             var body = this.listBody(st);
             // ответ — любые карточки Lampac (в том числе папки-подборки) или «пусто»
             var answered = count > 0 || body.find('.online-prestige, .online-empty, .onl-online-empty, .uakino-online__empty').length > 0;
-            var trailerOn = Lampa.Storage.get('mobui_online_trailer', false) === true || Lampa.Storage.get('mobui_online_trailer', 'false') === 'true';
+            var trailerOn = coverMode() === 'trailer';
             var ready = st.details && answered && (!season || !count || (st.seasonDone && st.seasonDone[season])) && (!trailerOn || st.trailerDone);
             // Lampac перерисовывает список несколько раз подряд — ждём, пока он успокоится
             var quiet = Date.now() - (st.lastMut || 0);
@@ -6769,6 +6811,15 @@
             slot.siblings('.mobui-profile').toggle(!busy);
         }
     };
+
+    // Вид верха страницы онлайна: cover — кадр с логотипом, full — постер на всю ширину,
+    // trailer — трейлер YouTube. Раньше был переключатель «Трейлер в онлайне» — учитываем его
+    function coverMode() {
+        var v = Lampa.Storage.get('mobui_online_cover', '');
+        if (v === 'cover' || v === 'full' || v === 'trailer') return v;
+        var old = Lampa.Storage.get('mobui_online_trailer', false);
+        return old === true || old === 'true' ? 'trailer' : 'cover';
+    }
 
     function isMobile() {
         try { if (Lampa.Platform.screen('mobile')) return true; } catch (e) { }

@@ -3385,3 +3385,39 @@ body.mobui .activity--active.mobui-reveal { animation: mobui-page-in 0.22s cubic
 .mobui-fav__update.mobui-busy { pointer-events: none; opacity: 0.8; }
 .mobui-fav__update.mobui-busy svg { animation: mobui-spin-cw 0.9s linear infinite; }
 @keyframes mobui-spin-cw { to { transform: rotate(360deg); } }
+
+/* ---- Обложка онлайна «Постер на всю ширину» (макет Online - Full Cover) ----
+   Постер без текста 2:3 во всю ширину от верха шапки, низ плавно растворяется.
+   Название, подпись, рейтинги и описание лежат на его нижней части */
+.mobui-online.mobui-online--full { position: relative; z-index: 0; }
+.mobui-online--full .mobui-online__cover {
+    margin: 0 -16px;
+    position: relative;
+    height: calc(150vw - 192px);
+}
+.mobui-online--full .mobui-online__poster {
+    position: static;
+    height: 100%;
+    border-radius: 0;
+    overflow: visible;
+    background: none;
+}
+.mobui-online--full .mobui-online__poster::before,
+.mobui-online--full .mobui-online__poster::after,
+.mobui-online--full .mobui-online__logo { display: none; }
+.mobui-online--full .mobui-online__img {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 150vw;
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(180deg, #000 50%, rgba(0,0,0,.998) 54.17%, rgba(0,0,0,.981) 58.33%, rgba(0,0,0,.938) 62.5%, rgba(0,0,0,.852) 66.67%, rgba(0,0,0,.711) 70.83%, rgba(0,0,0,.5) 75%, rgba(0,0,0,.289) 79.17%, rgba(0,0,0,.148) 83.33%, rgba(0,0,0,.063) 87.5%, rgba(0,0,0,.019) 91.67%, rgba(0,0,0,.01) 95.83%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 50%, rgba(0,0,0,.998) 54.17%, rgba(0,0,0,.981) 58.33%, rgba(0,0,0,.938) 62.5%, rgba(0,0,0,.852) 66.67%, rgba(0,0,0,.711) 70.83%, rgba(0,0,0,.5) 75%, rgba(0,0,0,.289) 79.17%, rgba(0,0,0,.148) 83.33%, rgba(0,0,0,.063) 87.5%, rgba(0,0,0,.019) 91.67%, rgba(0,0,0,.01) 95.83%, transparent 100%);
+}
+/* бейджи и закладка — на 24px ниже шапки */
+.mobui-online--full .mobui-online__badges { top: calc(var(--mu-full-head, 64px) + 24px); left: 16px; right: 72px; gap: 8px; }
+.mobui-online--full .mobui-online__poster > .mobui-online__favs { position: absolute; top: calc(var(--mu-full-head, 64px) + 24px); right: 16px; z-index: 3; }
+.mobui-online--full .mobui-online__bottom { left: 16px; right: 16px; bottom: 0; }
+.mobui-online--full .mobui-online__watch { padding: 16px 24px; gap: 12px; }
+.mobui-online--full .mobui-online__title { font: 500 24px/32px var(--mu-sans); margin-top: 0; }

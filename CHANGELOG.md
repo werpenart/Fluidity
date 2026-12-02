@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.74**
+**0.3.61–0.3.75**
+- Settings → Fluidity → Online: «Online page cover» picks the top of the online page — Cover (frame with logo), Full cover (a text-free poster across the whole width, fading into the page, new mockup) or Trailer. Replaces the «Trailer on online page» switch (its value carries over).
 - Side menu: 12 px more space under the status bar (as in the mockup); the profiles row scrolls all the way to the panel edges instead of being cut off inside.
 - Settings → Fluidity → For testing: «Test: profiles in the menu» shows 8 test profiles in the side menu, so the row can be checked without a profiles plugin.
 - Profiles row: «Profiles» heading, «Add» button label, and horizontal scrolling when there are many profiles.
