@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.80';
+    var VERSION = '0.3.81';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1100,7 +1100,7 @@
                 var scroller = $('.activity--active .activity__body .scroll').eq(0)[0];
                 if (scroller) {
                     try { scroller.scrollTo({ top: 0, behavior: 'smooth' }); }
-                    catch (e) { scroller.scrollTop = 0; }
+                    catch (e) { MainScroll.set(scroller, 0); }
                 }
                 return;
             }
@@ -2695,10 +2695,10 @@
                 sc.addEventListener('wheel', off, { passive: true });
                 sc.addEventListener('mousedown', off, { passive: true });
                 sc.addEventListener('scroll', function () {
-                    if (Date.now() < (sc.mobuiHeroTop || 0) && sc.scrollTop > 0) sc.scrollTop = 0;
+                    if (Date.now() < (sc.mobuiHeroTop || 0) && sc.scrollTop > 0) MainScroll.set(sc, 0);
                 }, { passive: true });
             }
-            var top = function () { if (Date.now() < (sc.mobuiHeroTop || 0) && sc.scrollTop > 0) sc.scrollTop = 0; };
+            var top = function () { if (Date.now() < (sc.mobuiHeroTop || 0) && sc.scrollTop > 0) MainScroll.set(sc, 0); };
             top();
             [100, 400, 1000, 2000, 4000].forEach(function (ms) { setTimeout(top, ms); });
         },
@@ -4032,40 +4032,28 @@
             [0, 300, 1000, 2500].forEach(function (ms) { setTimeout(dock, ms); });
             window.addEventListener('resize', dock);
 
-            // Список прокручивается в своей области под шапкой и обрезается по её низу, поэтому
-            // постер, который в макете заходит под стеклянную шапку, рисуем отдельным слоем
-            // в фоне страницы и двигаем вместе с обложкой
-            var layer = $('<img class="mobui-fullcover" alt="">');
-            layer.on('load', function () { layer.addClass('loaded'); });
-            (Bg.el || $('body')).append(layer);
-            st.fullLayer = layer;
-            var raf = 0, timer;
-            var place = function () {
-                raf = 0;
-                if (!document.body.contains(head[0])) { document.body.classList.remove('mobui-full-head'); stop(); return; }
-                var act = head.closest('.activity')[0];
-                var on = act && act.classList.contains('activity--active') && !document.body.classList.contains('mobui-player-open');
+            // Область прокрутки этой страницы начинается от верха шапки (а не под ней):
+            // постер в списке заходит под стеклянную шапку и прокручивается вместе со страницей
+            var act = head.closest('.activity');
+            var mark = function () {
+                if (!act.length) act = head.closest('.activity');
+                if (act.length && !act.hasClass('mobui-act-full')) {
+                    act.addClass('mobui-act-full');
+                    try { Lampa.Layer.update(); } catch (e) { }
+                    dock();
+                }
+            };
+            var timer;
+            var head2 = function () {
+                if (!document.body.contains(head[0])) { document.body.classList.remove('mobui-full-head'); clearInterval(timer); return; }
+                mark();
+                var a = head.closest('.activity')[0];
+                var on = a && a.classList.contains('activity--active') && !document.body.classList.contains('mobui-player-open');
                 document.body.classList.toggle('mobui-full-head', !!on);
-                if (!on) { layer.css('visibility', 'hidden'); return; }
-                // Постер неподвижен: стоит от верха шапки, страница прокручивается поверх него
-                var hd = document.querySelector('.mobui-head');
-                var top = hd ? Math.round(hd.getBoundingClientRect().top) : 0;
-                layer.css({ visibility: '', transform: 'translate3d(0,' + top + 'px,0)' });
             };
-            var tick = function () { if (!raf) raf = requestAnimationFrame(place); };
-            var onAct;
-            var stop = function () {
-                clearInterval(timer);
-                window.removeEventListener('resize', tick);
-                try { Lampa.Listener.remove('activity', onAct); } catch (e) { }
-                layer.remove();
-            };
-            window.addEventListener('resize', tick);
-            // смена страницы и плеер — сразу по событию Lampa и на всякий случай раз в 250 мс
-            onAct = function () { tick(); setTimeout(tick, 0); };
-            Lampa.Listener.follow('activity', onAct);
-            timer = setInterval(tick, 250);
-            tick();
+            timer = setInterval(head2, 250);
+            setTimeout(head2, 0);
+            var stop = function () { clearInterval(timer); };
 
             var prev = st.cleanup;
             st.cleanup = function () { window.removeEventListener('resize', dock); stop(); if (prev) prev(); };
@@ -4344,7 +4332,6 @@
             if (list.length && !img.attr('src')) {
                 img.on('load', function () { img.addClass('loaded'); });
                 img.attr('src', tmdbImg(list[0], 'w780'));
-                if (st.fullLayer) st.fullLayer.attr('src', tmdbImg(list[0], 'w780'));
                 // Меш-градиент фона — из той же обложки
                 st.bg = tmdbImg(list[0], 'w500');
                 if (head.hasClass('mobui-online--full')) { st.solidBg = st.bg; Bg.solid(st.bg); }
@@ -6961,39 +6948,40 @@
         return old === true || old === 'true' ? 'trailer' : 'cover';
     }
 
-    // Возврат на главную: Lampa прокручивает её к ряду, где была нажата карточка (фокус пульта),
-    // и страница уезжала сама. На телефоне возвращаем ту прокрутку, с которой ушли
-    var ScrollKeep = {
+    // Главная на телефоне: прокручивает её только палец. Lampa сама двигает страницу к «активному»
+    // ряду (фокус пульта): при касании ряда, возврате на главную, событии resize — ряды дёргались
+    // и страница уезжала. Запрещаем ей менять прокрутку главной; наш код делает это через setTop
+    var MainScroll = {
+        native: null,
+        ok: false,
+
         init: function () {
-            var touched = 0;
-            document.addEventListener('touchstart', function () { touched = Date.now(); }, { passive: true });
-            // Пока главная на экране, запоминаем её прокрутку (только от пальца, не от Lampa)
-            document.addEventListener('scroll', function (ev) {
-                if (Date.now() - touched > 4000) return;
-                var act = Lampa.Activity.active();
-                if (!act || act.component !== 'main' || !act.activity) return;
-                var sc = scrollerOf($(act.activity.render()).find('.scroll__body')[0]);
-                if (sc && ev.target === sc) act.mobuiTop = sc.scrollTop;
-            }, true);
-            document.addEventListener('touchend', function () { touched = Date.now(); }, { passive: true });
+            var self = this;
+            this.native = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+            if (!this.native || !this.native.set) return;
             Lampa.Listener.follow('activity', function (e) {
-                if (e.type !== 'start' || e.component !== 'main') return;
-                var obj = e.object;
-                if (!obj || obj.mobuiTop === undefined) return;
-                var top = obj.mobuiTop, started = Date.now();
-                var sc = null;
-                try { sc = scrollerOf($(obj.activity.render()).find('.scroll__body')[0]); } catch (err) { }
-                if (!sc) return;
-                // Возвращаем прокрутку прямо в обработчике scroll — он срабатывает до отрисовки
-                // кадра, поэтому сдвиг Lampa не успевает показаться (раньше ставили по таймеру,
-                // и ряды под «Продолжить» успевали дёрнуться)
-                var hold = function () {
-                    if (touched > started || Date.now() - started > 1500) { sc.removeEventListener('scroll', hold); return; }
-                    if (Math.abs(sc.scrollTop - top) > 2) sc.scrollTop = top;
-                };
-                sc.addEventListener('scroll', hold);
-                hold();
+                if (e.component !== 'main' || (e.type !== 'start' && e.type !== 'create')) return;
+                var lock = function () { try { self.lock(scrollerOf($(e.object.activity.render()).find('.scroll__body')[0])); } catch (err) { } };
+                lock();
+                setTimeout(lock, 0);
+                setTimeout(lock, 500);
             });
+        },
+
+        lock: function (sc) {
+            if (!sc || sc.mobuiLocked) return;
+            sc.mobuiLocked = true;
+            var nat = this.native, self = this;
+            Object.defineProperty(sc, 'scrollTop', {
+                configurable: true,
+                get: function () { return nat.get.call(this); },
+                set: function (v) { if (self.ok) nat.set.call(this, v); }
+            });
+        },
+
+        set: function (sc, v) {
+            this.ok = true;
+            try { sc.scrollTop = v; } finally { this.ok = false; }
         }
     };
 
@@ -7055,7 +7043,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, ScrollKeep, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online];
+        var parts = [TapGuard, MainScroll, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online];
 
         parts.forEach(function (part) {
             try { part.init(); }
