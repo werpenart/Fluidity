@@ -3447,3 +3447,5 @@ body.mobui-full-head .mobui-head {
 body.mobui .activity .scroll:not(.scroll--horizontal),
 body.mobui .scroll__content { overscroll-behavior-y: none; }
 html, body { overscroll-behavior-y: none; }
+/* Скелетон для «Постера на всю ширину»: обложка той же формы, что постер — во всю ширину от верха шапки */
+.mobui-skel--full .mobui-skel__cover { margin-left: -16px; margin-right: -16px; height: calc(150vw - 192px); border-radius: 0; }

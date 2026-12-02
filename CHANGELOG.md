@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.81**
+**0.3.61–0.3.82**
+- «You checked out» now also lists movies and series whose online page you opened (Lampa only remembers what you started playing). Full cover: the skeleton has the poster's shape and position, and the text-free poster starts loading when you tap Watch, so it appears without a visible swap.
 - Full cover: the poster is part of the page again — it goes under the glass header and scrolls away with the page, without lag (the scroll area now starts at the header). Home on a phone is scrolled only by your finger: Lampa can no longer move it to the «active» row, which made «You checked out» twitch and the page jump after coming back.
 - Full cover: the poster stays still while the page scrolls over it (no more lagging «jelly» movement). Pages no longer stretch past the top. Skeletons have a clearly visible running highlight. Rows on Home are moved only when they're out of place, so «You checked out» no longer twitches after coming back from a card.
 - Online page: each rating shows up as soon as its source answers instead of waiting for the slowest one. Cards no longer reload all their artwork after the full-cover update (the cache is kept; only the text-free poster is fetched when needed). The Watch button skeleton now looks like the other skeletons and the button fades in. A partly watched movie shows «Continue» and the time you stopped at.

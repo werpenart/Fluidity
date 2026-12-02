@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.81';
+    var VERSION = '0.3.82';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -500,6 +500,11 @@
         if (!hasOnline) {
             if (act !== 'uafresh' && CardActions.run(m, 'uafresh')) return;
             return openCard(card, true);
+        }
+
+        // «Постер на всю ширину»: постер без текста начинаем грузить ещё до открытия страницы
+        if (coverMode() === 'full') {
+            try { Art.poster(card, function (p) { var src = p || card.poster_path; if (src) (new Image()).src = tmdbImg(src, 'w780'); }); } catch (e) { }
         }
 
         var movie = $.extend({}, card);
@@ -2390,11 +2395,43 @@
             return 'active';
         },
 
+        // Lampa кладёт в историю только то, что начали играть, а страницу онлайна, открытую
+        // нашей кнопкой «Смотреть», не запоминает — поэтому открытые фильмы сюда не попадали.
+        // Свой короткий список открытых страниц (историю Lampa и CUB не трогаем)
+        OPENED: 'mobui_opened',
+
+        opened: function () {
+            try { var a = JSON.parse(localStorage.getItem(this.OPENED) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+        },
+
+        open: function (m) {
+            if (!m || !m.id || !(m.poster_path || m.backdrop_path)) return;
+            var keep = ['id', 'title', 'name', 'original_title', 'original_name', 'poster_path', 'backdrop_path', 'release_date',
+                'first_air_date', 'vote_average', 'genre_ids', 'genres', 'original_language', 'number_of_seasons', 'source', 'imdb_id'];
+            var c = {};
+            keep.forEach(function (k) { if (m[k] !== undefined) c[k] = m[k]; });
+            var key = (isSeries(m) ? 'tv' : 'movie') + m.id;
+            var list = this.opened().filter(function (x) { return (isSeries(x) ? 'tv' : 'movie') + x.id !== key; });
+            list.unshift(c);
+            try { localStorage.setItem(this.OPENED, JSON.stringify(list.slice(0, 40))); } catch (e) { }
+        },
+
         interested: function () {
             var self = this;
-            return this.base().filter(function (c) {
-                return c.id && (c.poster_path || c.backdrop_path) && self.progress(c) === 'none';
-            }).slice(0, 20).map(function (c) { var card = $.extend({}, c); card.mobui_interested = true; return card; });
+            var skip = {};
+            try {
+                (Lampa.Favorite.get({ type: 'viewed' }) || []).concat(Lampa.Favorite.get({ type: 'thrown' }) || []).forEach(function (c) { if (c) skip[c.id] = true; });
+            } catch (e) { }
+            // открытые недавно — первыми, потом история Lampa; без повторов
+            var seen = {}, out = [];
+            this.opened().concat(this.base()).forEach(function (c) {
+                if (!c || !c.id || skip[c.id]) return;
+                var k = (isSeries(c) ? 'tv' : 'movie') + c.id;
+                if (seen[k]) return;
+                seen[k] = true;
+                if ((c.poster_path || c.backdrop_path) && self.progress(c) === 'none') out.push(c);
+            });
+            return out.slice(0, 20).map(function (c) { var card = $.extend({}, c); card.mobui_interested = true; return card; });
         },
 
         // Список берём у самой Lampa (Favorite.continues: история без «просмотрено» и «брошено»).
@@ -3663,6 +3700,8 @@
                 document.body.classList.toggle('mobui-uaf', !!uaf);
                 if (uaf) e.object.mobuiUaf = true;
                 var mv = on ? (e.object.movie || {}) : null;
+                // «Вы интересовались»: запоминаем открытую страницу онлайна
+                if (on && mv && mv.id && !e.object.mobuiOpened) { e.object.mobuiOpened = true; try { Continue.open(mv); } catch (err) { } }
                 Header.setSub(on ? (mv.name || mv.title || mv.original_name || mv.original_title || '') : '');
                 if (on) self.attach(e.object);
             });
@@ -4027,6 +4066,8 @@
                 var gap = top - hr.top;
                 cover.style.marginTop = gap > 0 ? -gap + 'px' : '0px';
                 cover.style.setProperty('--mu-full-head', Math.round(hr.height) + 'px');
+                // скелетон обложки — ровно там же, где будет постер
+                if (st.skel) st.skel.find('.mobui-skel__cover').css('margin-top', cover.getBoundingClientRect().top - st.skel[0].getBoundingClientRect().top + 'px');
             };
             st.dock = dock;
             [0, 300, 1000, 2500].forEach(function (ms) { setTimeout(dock, ms); });
@@ -5052,6 +5093,7 @@
                 if (!st.skel || !st.skel.parent().length) {
                     st.skel = st.skel || this.skeleton(object);
                     holder.prepend(st.skel);
+                    if (st.dock) st.dock();
                 }
                 body.addClass('mobui-onl-wait');
                 return;
@@ -5073,7 +5115,8 @@
                     ? '<div class="mobui-skel__ep mobui-skel__ep--list">' + b('mobui-skel__thumb') + '<div class="mobui-skel__col">' + b('mobui-skel__w40') + b('mobui-skel__w60') + b('mobui-skel__w90') + b('mobui-skel__w70') + '</div></div>'
                     : '<div class="mobui-skel__ep">' + b('mobui-skel__frame') + b('mobui-skel__w40') + b('mobui-skel__w60') + b('mobui-skel__w90') + '</div>';
             }
-            return $('<div class="mobui-skel">' +
+            var full = coverMode() === 'full';
+            return $('<div class="mobui-skel' + (full ? ' mobui-skel--full' : '') + '">' +
                 b('mobui-skel__cover') +
                 b('mobui-skel__title') + b('mobui-skel__w40 mobui-skel__sm') +
                 '<div class="mobui-skel__row">' + b('mobui-skel__rate') + b('mobui-skel__rate') + b('mobui-skel__rate') + '</div>' +
