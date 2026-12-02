@@ -6927,19 +6927,17 @@
         init: function () {
             var touched = 0;
             document.addEventListener('touchstart', function () { touched = Date.now(); }, { passive: true });
+            // Пока главная на экране, запоминаем её прокрутку (только от пальца, не от Lampa)
+            document.addEventListener('scroll', function (ev) {
+                if (Date.now() - touched > 4000) return;
+                var act = Lampa.Activity.active();
+                if (!act || act.component !== 'main' || !act.activity) return;
+                var sc = scrollerOf($(act.activity.render()).find('.scroll__body')[0]);
+                if (sc && ev.target === sc) act.mobuiTop = sc.scrollTop;
+            }, true);
+            document.addEventListener('touchend', function () { touched = Date.now(); }, { passive: true });
             Lampa.Listener.follow('activity', function (e) {
-                if (e.type !== 'start') return;
-                var all = [];
-                try { all = Lampa.Activity.all() || []; } catch (err) { }
-                if (e.component !== 'main') {
-                    // уходим с главной — запоминаем, где она была
-                    all.forEach(function (a) {
-                        if (!a || a.component !== 'main' || !a.activity || a === e.object) return;
-                        var sc = scrollerOf($(a.activity.render()).find('.scroll__body')[0]);
-                        if (sc) a.mobuiTop = sc.scrollTop;
-                    });
-                    return;
-                }
+                if (e.type !== 'start' || e.component !== 'main') return;
                 var obj = e.object;
                 if (!obj || obj.mobuiTop === undefined) return;
                 var top = obj.mobuiTop, started = Date.now();
