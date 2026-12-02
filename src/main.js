@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.75';
+    var VERSION = '0.3.76';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1605,7 +1605,8 @@
 
             if (this.isWide(el)) {
                 el.classList.add('mobui-line--wide');
-                $(el).find('.card').each(function () { this.mobui_card = false; $(this).find('.mobui-card').remove(); });
+                // карточки, которые успели оформить как обычные постеры, переделываем (широкие не трогаем)
+                $(el).find('.card').each(function () { if (this.mobui_card && !this.mobui_wide) { this.mobui_card = false; $(this).find('.mobui-card').remove(); } });
                 this.scan(el);
 
                 var self = this;
@@ -1641,7 +1642,11 @@
             if (data.mobui_interested) this.afterContinue(el);
 
             var view = $(el).find('.card__view');
-            var wide = $(el).closest('.mobui-line--wide').length > 0;
+            // Ряд мог ещё не получить класс широкого — проверяем по названию, чтобы не оформлять
+            // карточку дважды (сначала постером, потом широкой): это и было дёрганье в «Продолжить»
+            var lineEl = $(el).closest('.items-line')[0];
+            var wide = !!lineEl && (lineEl.classList.contains('mobui-line--wide') || this.isWide(lineEl));
+            el.mobui_wide = wide;
             var person = isPerson(data);
 
             // Бейджи: тип + качество
@@ -1682,6 +1687,17 @@
             if (wide) this.wide(el, data, view);
         },
 
+        widePick: {},
+        logoLight: {},
+        shown: {},
+
+        // Картинка, которую уже показывали в этом запуске, появляется сразу, без проявления
+        setShown: function (img, src) {
+            img.attr('src', src);
+            if (this.shown[src]) img.addClass('loaded');
+            else img.one('load', function () { Cards.shown[src] = true; });
+        },
+
         wide: function (el, data, view) {
             // Кадр — случайный из первых трёх на TMDB (без текста), по центру — логотип
             var img = $('<img class="mobui-card mobui-wide-img" />');
@@ -1689,7 +1705,7 @@
 
             img.on('load', function () { img.addClass('loaded'); });
             logo.on('load', function () {
-                if (Art.isDark(logo[0])) logo.addClass('mobui-wide-logo--light');
+                if (Art.isDark(logo[0])) { logo.addClass('mobui-wide-logo--light'); Cards.logoLight[logo.attr('src')] = true; }
                 logo.addClass('loaded');
             });
 
@@ -1713,8 +1729,16 @@
                 if (art.genre && meta.length && !cardGenre(data)) meta.html(metaLine([art.genre, cardYear(data)])).show();
 
                 var list = art.backdrops.length ? art.backdrops : (data.backdrop_path ? [data.backdrop_path] : []);
-                if (list.length) img.attr('src', tmdbImg(list[Math.floor(Math.random() * list.length)], 'w780'));
-                if (art.logo) logo.attr('src', tmdbImg(art.logo, 'w500'));
+                // Кадр выбираем случайно один раз за запуск: при новой отрисовке карточки — тот же
+                var key = (isSeries(data) ? 'tv' : 'movie') + '_' + data.id;
+                var pick = Cards.widePick[key];
+                if (pick === undefined || pick >= list.length) pick = Cards.widePick[key] = Math.floor(Math.random() * list.length);
+                if (list.length) Cards.setShown(img, tmdbImg(list[pick], 'w780'));
+                if (art.logo) {
+                    var lsrc = tmdbImg(art.logo, 'w500');
+                    if (Cards.logoLight[lsrc]) logo.addClass('mobui-wide-logo--light');
+                    Cards.setShown(logo, lsrc);
+                }
             });
 
             var percent = 0;
@@ -3945,8 +3969,46 @@
             st.dock = dock;
             [0, 300, 1000, 2500].forEach(function (ms) { setTimeout(dock, ms); });
             window.addEventListener('resize', dock);
+
+            // Список прокручивается в своей области под шапкой и обрезается по её низу, поэтому
+            // постер, который в макете заходит под стеклянную шапку, рисуем отдельным слоем
+            // в фоне страницы и двигаем вместе с обложкой
+            var layer = $('<img class="mobui-fullcover" alt="">');
+            layer.on('load', function () { layer.addClass('loaded'); });
+            (Bg.el || $('body')).append(layer);
+            st.fullLayer = layer;
+            var raf = 0, timer;
+            var place = function () {
+                raf = 0;
+                if (!document.body.contains(head[0])) { stop(); return; }
+                var act = head.closest('.activity')[0];
+                var on = act && act.classList.contains('activity--active') && !document.body.classList.contains('mobui-player-open');
+                if (!on) { layer.css('visibility', 'hidden'); return; }
+                var r = head.find('.mobui-online__cover')[0].getBoundingClientRect();
+                layer.css({ visibility: '', transform: 'translate3d(0,' + Math.round(r.top) + 'px,0)' });
+            };
+            var tick = function () { if (!raf) raf = requestAnimationFrame(place); };
+            var sc = null;
+            var bind = function () {
+                var n = scrollerOf(head[0]);
+                if (n && n !== sc) { if (sc) sc.removeEventListener('scroll', tick); sc = n; sc.addEventListener('scroll', tick, { passive: true }); }
+                tick();
+            };
+            var stop = function () {
+                clearInterval(timer);
+                window.removeEventListener('resize', tick);
+                document.removeEventListener('touchmove', tick);
+                if (sc) sc.removeEventListener('scroll', tick);
+                layer.remove();
+            };
+            window.addEventListener('resize', tick);
+            document.addEventListener('touchmove', tick, { passive: true });
+            // смена страницы, плеер, отскок списка — раз в 250 мс сверяемся
+            timer = setInterval(bind, 250);
+            bind();
+
             var prev = st.cleanup;
-            st.cleanup = function () { window.removeEventListener('resize', dock); if (prev) prev(); };
+            st.cleanup = function () { window.removeEventListener('resize', dock); stop(); if (prev) prev(); };
         },
 
         fillCover: function (object) {
@@ -4216,6 +4278,7 @@
             if (list.length && !img.attr('src')) {
                 img.on('load', function () { img.addClass('loaded'); });
                 img.attr('src', tmdbImg(list[0], 'w780'));
+                if (st.fullLayer) st.fullLayer.attr('src', tmdbImg(list[0], 'w780'));
                 // Меш-градиент фона — из той же обложки
                 st.bg = tmdbImg(list[0], 'w500');
                 Bg.set(st.bg);
@@ -4632,7 +4695,8 @@
             head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
             // Сортировка только у сериала; подпись — что будет по нажатию
             head.find('.mobui-online__sort').toggle(tv);
-            head.find('.mobui-online__row--tools').toggleClass('mobui-online__row--end', !tv);
+            // у фильмов сортировки нет — переключатель вида стоит слева, а не одиноко справа
+            head.find('.mobui-online__row--tools').removeClass('mobui-online__row--end');
             head.find('.mobui-online__sort span').text(t(st.reversed ? 'o_original' : 'o_reversed'));
             this.fitCtl(head);
 
