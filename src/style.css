@@ -3442,3 +3442,6 @@ body.mobui .activity--active.mobui-reveal { animation: mobui-page-in 0.22s cubic
 .mobui-online--full .mobui-online__rates { margin-top: 8px; }
 .mobui-online--full .mobui-online__descr { font-size: 14px; -webkit-line-clamp: 3; }
 .mobui-online--full.mobui-online--open .mobui-online__descr { -webkit-line-clamp: unset; }
+/* Сплошной фон под «Постером на всю ширину»: цвет нижнего края постера, затемнение 24% как в макете */
+.mobui-bg--solid .mobui-bg__img { opacity: 0 !important; }
+.mobui-bg--solid .mobui-bg__overlay { background-color: rgba(0, 0, 0, 0.24); }

@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.76';
+    var VERSION = '0.3.77';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -579,7 +579,11 @@
                 if (e.type !== 'start') return;
                 if (e.component === 'main') self.fromHero();
                 else if (e.component === 'full') self.fromCard(e.object && e.object.card);
-                else if (isOnlineComponent(e.component) || e.component === 'uakino_online') self.fromCard(e.object && e.object.movie, true);
+                else if (isOnlineComponent(e.component) || e.component === 'uakino_online') {
+                    var ost = e.object && e.object.mobuiOnline;
+                    if (ost && ost.solidBg) self.solid(ost.solidBg);
+                    else if (coverMode() !== 'full') self.fromCard(e.object && e.object.movie, true);
+                }
             });
 
             Lampa.Listener.follow('full', function (e) {
@@ -605,9 +609,40 @@
             if (path) this.set(tmdbImg(path, 'w500'));
         },
 
+        // Сплошной фон цвета нижнего края картинки — для «Постера на всю ширину»: постер
+        // растворяется ровно в этот цвет (как в макете: заливка + затемнение 24%)
+        solid: function (src) {
+            if (!src || this.src === 'solid:' + src) return;
+            this.src = 'solid:' + src;
+            var self = this;
+            var img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function () {
+                if (self.src !== 'solid:' + src) return;
+                var rgb = null;
+                try {
+                    var cv = document.createElement('canvas');
+                    cv.width = 24; cv.height = 36;
+                    var cx = cv.getContext('2d');
+                    cx.drawImage(img, 0, 0, 24, 36);
+                    // нижние три строки (≈8% картинки)
+                    var d = cx.getImageData(0, 33, 24, 3).data, r = 0, g = 0, b = 0, n = 0;
+                    for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+                    rgb = [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+                } catch (e) { }
+                if (!rgb) rgb = [20, 20, 20];
+                self.el.addClass('mobui-bg--solid').css('background-color', 'rgb(' + rgb.join(',') + ')');
+                // статус-бар — тот же цвет с затемнением 24%
+                self.color = 'rgb(' + rgb.map(function (v) { return Math.round(v * 0.76); }).join(',') + ')';
+                self.paint();
+            };
+            img.src = src;
+        },
+
         set: function (src) {
             if (!src || src === this.src) return;
             this.src = src;
+            if (this.el) this.el.removeClass('mobui-bg--solid');
             var self = this;
             var load = function (cors) {
                 var img = new Image();
@@ -4281,7 +4316,8 @@
                 if (st.fullLayer) st.fullLayer.attr('src', tmdbImg(list[0], 'w780'));
                 // Меш-градиент фона — из той же обложки
                 st.bg = tmdbImg(list[0], 'w500');
-                Bg.set(st.bg);
+                if (head.hasClass('mobui-online--full')) { st.solidBg = st.bg; Bg.solid(st.bg); }
+                else Bg.set(st.bg);
             }
             if (art.logo && !logo.attr('src') && !head.hasClass('mobui-online--full')) {
                 logo[0].crossOrigin = 'anonymous';
@@ -6885,6 +6921,40 @@
         return old === true || old === 'true' ? 'trailer' : 'cover';
     }
 
+    // Возврат на главную: Lampa прокручивает её к ряду, где была нажата карточка (фокус пульта),
+    // и страница уезжала сама. На телефоне возвращаем ту прокрутку, с которой ушли
+    var ScrollKeep = {
+        init: function () {
+            var touched = 0;
+            document.addEventListener('touchstart', function () { touched = Date.now(); }, { passive: true });
+            Lampa.Listener.follow('activity', function (e) {
+                if (e.type !== 'start') return;
+                var all = [];
+                try { all = Lampa.Activity.all() || []; } catch (err) { }
+                if (e.component !== 'main') {
+                    // уходим с главной — запоминаем, где она была
+                    all.forEach(function (a) {
+                        if (!a || a.component !== 'main' || !a.activity || a === e.object) return;
+                        var sc = scrollerOf($(a.activity.render()).find('.scroll__body')[0]);
+                        if (sc) a.mobuiTop = sc.scrollTop;
+                    });
+                    return;
+                }
+                var obj = e.object;
+                if (!obj || obj.mobuiTop === undefined) return;
+                var top = obj.mobuiTop, started = Date.now();
+                var put = function () {
+                    if (touched > started) return;
+                    try {
+                        var sc = scrollerOf($(obj.activity.render()).find('.scroll__body')[0]);
+                        if (sc && Math.abs(sc.scrollTop - top) > 2) sc.scrollTop = top;
+                    } catch (err) { }
+                };
+                [0, 60, 200, 450, 800].forEach(function (ms) { setTimeout(put, ms); });
+            });
+        }
+    };
+
     function isMobile() {
         try { if (Lampa.Platform.screen('mobile')) return true; } catch (e) { }
         return window.innerWidth <= 600 && ('ontouchstart' in window);
@@ -6943,7 +7013,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online];
+        var parts = [TapGuard, ScrollKeep, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online];
 
         parts.forEach(function (part) {
             try { part.init(); }
