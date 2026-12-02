@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.82';
+    var VERSION = '0.3.83';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -614,7 +614,7 @@
             if (path) this.set(tmdbImg(path, 'w500'));
         },
 
-        // Сплошной фон цвета нижнего края картинки — для «Постера на всю ширину»: постер
+        // Сплошной фон усреднённого цвета картинки — для «Постера на всю ширину»: постер
         // растворяется ровно в этот цвет (как в макете: заливка + затемнение 24%)
         solid: function (src) {
             if (!src || this.src === 'solid:' + src) return;
@@ -630,8 +630,8 @@
                     cv.width = 24; cv.height = 36;
                     var cx = cv.getContext('2d');
                     cx.drawImage(img, 0, 0, 24, 36);
-                    // нижние три строки (≈8% картинки)
-                    var d = cx.getImageData(0, 33, 24, 3).data, r = 0, g = 0, b = 0, n = 0;
+                    // усреднённый цвет всего постера (низ часто почти чёрный)
+                    var d = cx.getImageData(0, 0, 24, 36).data, r = 0, g = 0, b = 0, n = 0;
                     for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
                     rgb = [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
                 } catch (e) { }
