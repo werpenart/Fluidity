@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.83**
+Current version: **0.3.84**
 
-**0.3.61–0.3.83**
+**0.3.61–0.3.84**
+- «You checked out»: a movie you open is added to the Home row right away while Home is hidden, so it's already there when you come back (no jump). Genres come from the card itself — no more wrong «Комедия» from Lampa's placeholder data.
 - Full cover: the page background is the average colour of the whole poster (its bottom edge is often nearly black). The Watch button skeleton is a blurred glass pill with a bright running highlight, clearly readable on any image.
 - «You checked out» now also lists movies and series whose online page you opened (Lampa only remembers what you started playing). Full cover: the skeleton has the poster's shape and position, and the text-free poster starts loading when you tap Watch, so it appears without a visible swap.
 - Full cover: the poster is part of the page again — it goes under the glass header and scrolls away with the page, without lag (the scroll area now starts at the header). Home on a phone is scrolled only by your finger: Lampa can no longer move it to the «active» row, which made «You checked out» twitch and the page jump after coming back.

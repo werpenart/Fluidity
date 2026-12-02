@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.83';
+    var VERSION = '0.3.84';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -501,6 +501,9 @@
             if (act !== 'uafresh' && CardActions.run(m, 'uafresh')) return;
             return openCard(card, true);
         }
+
+        // «Вы интересовались» — с чистой карточки, до того как Lampa допишет в неё заглушки
+        try { Continue.open(card); } catch (e) { }
 
         // «Постер на всю ширину»: постер без текста начинаем грузить ещё до открытия страницы
         if (coverMode() === 'full') {
@@ -2401,19 +2404,72 @@
         OPENED: 'mobui_opened',
 
         opened: function () {
-            try { var a = JSON.parse(localStorage.getItem(this.OPENED) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+            try {
+                var a = JSON.parse(localStorage.getItem(this.OPENED) || '[]');
+                // жанры берём только по genre_ids: в карточку страницы онлайна Lampa дописывает заглушки
+                return Array.isArray(a) ? a.map(function (c) { if (c) delete c.genres; return c; }) : [];
+            } catch (e) { return []; }
         },
 
-        open: function (m) {
+        // open(card) — с карточки, по которой нажали (чистые данные TMDB).
+        // touch — со страницы онлайна: только поднять наверх, данные карточки не трогать
+        open: function (m, touch) {
             if (!m || !m.id || !(m.poster_path || m.backdrop_path)) return;
-            var keep = ['id', 'title', 'name', 'original_title', 'original_name', 'poster_path', 'backdrop_path', 'release_date',
-                'first_air_date', 'vote_average', 'genre_ids', 'genres', 'original_language', 'number_of_seasons', 'source', 'imdb_id'];
-            var c = {};
-            keep.forEach(function (k) { if (m[k] !== undefined) c[k] = m[k]; });
             var key = (isSeries(m) ? 'tv' : 'movie') + m.id;
-            var list = this.opened().filter(function (x) { return (isSeries(x) ? 'tv' : 'movie') + x.id !== key; });
+            var list = this.opened();
+            var old = list.filter(function (x) { return (isSeries(x) ? 'tv' : 'movie') + x.id === key; })[0];
+            if (touch && old && list[0] === old) return;
+            var c = old;
+            if (!touch || !old) {
+                var keep = ['id', 'title', 'name', 'original_title', 'original_name', 'poster_path', 'backdrop_path', 'release_date',
+                    'first_air_date', 'vote_average', 'genre_ids', 'original_language', 'number_of_seasons', 'source', 'imdb_id'];
+                c = {};
+                keep.forEach(function (k) { if (m[k] !== undefined) c[k] = m[k]; });
+            }
+            list = list.filter(function (x) { return (isSeries(x) ? 'tv' : 'movie') + x.id !== key; });
             list.unshift(c);
             try { localStorage.setItem(this.OPENED, JSON.stringify(list.slice(0, 40))); } catch (e) { }
+            var self = this;
+            // ряд на главной обновляем сразу, пока она скрыта, — при возврате всё уже на месте
+            setTimeout(function () { self.inject(c); }, 400);
+        },
+
+        inject: function (m) {
+            if (this.progress(m) !== 'none') return;
+            try {
+                (Lampa.Activity.all() || []).forEach(function (a) {
+                    if (!a || a.component !== 'main' || !a.activity) return;
+                    var root = $(a.activity.render());
+                    if (root.hasClass('activity--active')) return;
+                    var line = root.find('.mobui-interested-line').first();
+                    if (!line.length) return;
+                    var body = line.find('.scroll__body').first();
+                    var same = function () { var d = this.card_data; return d && d.id == m.id && isSeries(d) === isSeries(m); };
+                    var ex = body.children('.card').filter(same).first();
+                    if (ex.length) {
+                        if (body.children('.card').first()[0] !== ex[0]) body.prepend(ex);
+                    } else {
+                        var data = $.extend(true, {}, m);
+                        data.mobui_interested = true;
+                        var at = 0;
+                        var open = function () {
+                            if (Date.now() - at < 800) return;
+                            at = Date.now();
+                            Lampa.Activity.push({ url: '', component: 'full', id: data.id, method: isSeries(data) ? 'tv' : 'movie', card: data, source: data.source || 'tmdb' });
+                        };
+                        data.params = { emit: { onEnter: open } };
+                        var c = Lampa.Maker.make('Card', data);
+                        c.create();
+                        var el = c.render(true);
+                        if (!el.card_data) el.card_data = data;
+                        el.addEventListener('click', function () { open(); });
+                        body.prepend(el);
+                        try { if (c.visible) c.visible(); } catch (e) { }
+                    }
+                    var sc = body.closest('.scroll')[0];
+                    if (sc) sc.scrollLeft = 0;
+                });
+            } catch (e) { }
         },
 
         interested: function () {
@@ -3701,7 +3757,7 @@
                 if (uaf) e.object.mobuiUaf = true;
                 var mv = on ? (e.object.movie || {}) : null;
                 // «Вы интересовались»: запоминаем открытую страницу онлайна
-                if (on && mv && mv.id && !e.object.mobuiOpened) { e.object.mobuiOpened = true; try { Continue.open(mv); } catch (err) { } }
+                if (on && mv && mv.id && !e.object.mobuiOpened) { e.object.mobuiOpened = true; try { Continue.open(mv, true); } catch (err) { } }
                 Header.setSub(on ? (mv.name || mv.title || mv.original_name || mv.original_title || '') : '');
                 if (on) self.attach(e.object);
             });
