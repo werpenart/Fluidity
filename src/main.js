@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.79';
+    var VERSION = '0.3.80';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -1607,7 +1607,9 @@
 
             var wide = body.children('.items-line.mobui-line--wide').not('.mobui-hidden-line');
             if (!wide.length) return;
-            hero.after(wide.eq(0));
+            // Переставляем, только если ряд не на месте: перенос элемента сбрасывает
+            // прокрутку ряда вбок и перерисовку — ряды дёргались при каждом возврате на главную
+            if (hero.next()[0] !== wide[0]) hero.after(wide.eq(0));
 
             // «Вы интересовались» едет следом за «Продолжить просмотр»
             var il = body.children('.mobui-interested-line').first();
@@ -2611,8 +2613,8 @@
             });
             if (!anchor.length) return;
             var last = anchor;
-            if (cont.length) { cont.insertAfter(last); last = cont; }
-            if (il.length) il.insertAfter(last);
+            if (cont.length) { if (last.next()[0] !== cont[0]) cont.insertAfter(last); last = cont; }
+            if (il.length && last.next()[0] !== il[0]) il.insertAfter(last);
         },
 
         // Главная может быть не на переднем плане (настройки открыты поверх) — ищем её среди всех
@@ -4045,28 +4047,25 @@
                 var on = act && act.classList.contains('activity--active') && !document.body.classList.contains('mobui-player-open');
                 document.body.classList.toggle('mobui-full-head', !!on);
                 if (!on) { layer.css('visibility', 'hidden'); return; }
-                var r = head.find('.mobui-online__cover')[0].getBoundingClientRect();
-                layer.css({ visibility: '', transform: 'translate3d(0,' + Math.round(r.top) + 'px,0)' });
+                // Постер неподвижен: стоит от верха шапки, страница прокручивается поверх него
+                var hd = document.querySelector('.mobui-head');
+                var top = hd ? Math.round(hd.getBoundingClientRect().top) : 0;
+                layer.css({ visibility: '', transform: 'translate3d(0,' + top + 'px,0)' });
             };
             var tick = function () { if (!raf) raf = requestAnimationFrame(place); };
-            var sc = null;
-            var bind = function () {
-                var n = scrollerOf(head[0]);
-                if (n && n !== sc) { if (sc) sc.removeEventListener('scroll', tick); sc = n; sc.addEventListener('scroll', tick, { passive: true }); }
-                tick();
-            };
+            var onAct;
             var stop = function () {
                 clearInterval(timer);
                 window.removeEventListener('resize', tick);
-                document.removeEventListener('touchmove', tick);
-                if (sc) sc.removeEventListener('scroll', tick);
+                try { Lampa.Listener.remove('activity', onAct); } catch (e) { }
                 layer.remove();
             };
             window.addEventListener('resize', tick);
-            document.addEventListener('touchmove', tick, { passive: true });
-            // смена страницы, плеер, отскок списка — раз в 250 мс сверяемся
-            timer = setInterval(bind, 250);
-            bind();
+            // смена страницы и плеер — сразу по событию Lampa и на всякий случай раз в 250 мс
+            onAct = function () { tick(); setTimeout(tick, 0); };
+            Lampa.Listener.follow('activity', onAct);
+            timer = setInterval(tick, 250);
+            tick();
 
             var prev = st.cleanup;
             st.cleanup = function () { window.removeEventListener('resize', dock); stop(); if (prev) prev(); };

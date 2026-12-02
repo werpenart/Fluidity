@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.79**
+Current version: **0.3.80**
 
-**0.3.61–0.3.79**
+**0.3.61–0.3.80**
+- Full cover: the poster stays still while the page scrolls over it (no more lagging «jelly» movement). Pages no longer stretch past the top. Skeletons have a clearly visible running highlight. Rows on Home are moved only when they're out of place, so «You checked out» no longer twitches after coming back from a card.
 - Online page: each rating shows up as soon as its source answers instead of waiting for the slowest one. Cards no longer reload all their artwork after the full-cover update (the cache is kept; only the text-free poster is fetched when needed). The Watch button skeleton now looks like the other skeletons and the button fades in. A partly watched movie shows «Continue» and the time you stopped at.
 - Full cover: the header is glass over the poster (blur, border and shadow), as in the mockup.
 - Coming back to Home: the page is held in place before it's drawn, so the rows under «Continue watching» no longer twitch.
