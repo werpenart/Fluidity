@@ -3754,6 +3754,7 @@
                 var on = (isOnlineComponent(e.component) && e.object && !self.nova()) || uaf;
                 document.body.classList.toggle('mobui-onl', !!on);
                 document.body.classList.toggle('mobui-uaf', !!uaf);
+                syncHead(); setTimeout(syncHead, 0);
                 if (uaf) e.object.mobuiUaf = true;
                 var mv = on ? (e.object.movie || {}) : null;
                 // «Вы интересовались»: запоминаем открытую страницу онлайна
