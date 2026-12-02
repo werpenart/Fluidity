@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.84';
+    var VERSION = '0.3.85';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -4142,11 +4142,9 @@
             };
             var timer;
             var head2 = function () {
-                if (!document.body.contains(head[0])) { document.body.classList.remove('mobui-full-head'); clearInterval(timer); return; }
+                if (!document.body.contains(head[0])) { clearInterval(timer); syncHead(); return; }
                 mark();
-                var a = head.closest('.activity')[0];
-                var on = a && a.classList.contains('activity--active') && !document.body.classList.contains('mobui-player-open');
-                document.body.classList.toggle('mobui-full-head', !!on);
+                syncHead();
             };
             timer = setInterval(head2, 250);
             setTimeout(head2, 0);
@@ -7040,6 +7038,14 @@
 
     // Вид верха страницы онлайна: cover — кадр с логотипом, full — постер на всю ширину,
     // trailer — трейлер YouTube. Раньше был переключатель «Трейлер в онлайне» — учитываем его
+    // Стеклянная шапка — пока на экране страница онлайна с постером на всю ширину. Решаем по
+    // активной странице, а не по каждой открытой: раньше прежняя страница онлайна в истории
+    // выключала стекло, а текущая включала — шапка мигала
+    function syncHead() {
+        var on = !!document.querySelector('.activity--active .mobui-online--full') && !document.body.classList.contains('mobui-player-open');
+        document.body.classList.toggle('mobui-full-head', on);
+    }
+
     function coverMode() {
         var v = Lampa.Storage.get('mobui_online_cover', '');
         if (v === 'cover' || v === 'full' || v === 'trailer') return v;
