@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.3.85';
+    var VERSION = '0.3.86';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
@@ -710,10 +710,6 @@
             this.scrollFollow();
 
             this.tint(pal ? pal.top : null);
-        },
-
-        mix: function (a, b, k) {
-            return [0, 1, 2].map(function (i) { return Math.round(a[i] * k + b[i] * (1 - k)); });
         },
 
         // Палитра как у генераторов меш-градиентов: k-средних по уменьшенной обложке.
@@ -2429,18 +2425,34 @@
             list = list.filter(function (x) { return (isSeries(x) ? 'tv' : 'movie') + x.id !== key; });
             list.unshift(c);
             try { localStorage.setItem(this.OPENED, JSON.stringify(list.slice(0, 40))); } catch (e) { }
-            var self = this;
-            // ряд на главной обновляем сразу, пока она скрыта, — при возврате всё уже на месте
-            setTimeout(function () { self.inject(c); }, 400);
+            // ряд на главной обновляем, пока она скрыта, — при возврате всё уже на месте
+            this.pending = c;
+            this.flushSoon();
         },
 
+        // Главная может ещё быть на экране (новая страница только создаётся, на iPhone это
+        // заметно дольше) — ждём, пока она уйдёт, и только тогда меняем ряд
+        flushSoon: function () {
+            var self = this;
+            clearTimeout(this.flushTimer);
+            var tries = 0;
+            var go = function () {
+                if (!self.pending) return;
+                if (self.inject(self.pending)) { self.pending = null; return; }
+                if (++tries < 30) self.flushTimer = setTimeout(go, 250);
+            };
+            this.flushTimer = setTimeout(go, 350);
+        },
+
+        // true — сделано (или делать нечего), false — главная ещё на экране
         inject: function (m) {
-            if (this.progress(m) !== 'none') return;
+            if (this.progress(m) !== 'none') return true;
+            var visible = false;
             try {
                 (Lampa.Activity.all() || []).forEach(function (a) {
                     if (!a || a.component !== 'main' || !a.activity) return;
                     var root = $(a.activity.render());
-                    if (root.hasClass('activity--active')) return;
+                    if (root.hasClass('activity--active') || root.closest('.activity').is('.activity--active')) { visible = true; return; }
                     var line = root.find('.mobui-interested-line').first();
                     if (!line.length) return;
                     var body = line.find('.scroll__body').first();
@@ -2470,6 +2482,7 @@
                     if (sc) sc.scrollLeft = 0;
                 });
             } catch (e) { }
+            return !visible;
         },
 
         interested: function () {
@@ -3248,7 +3261,6 @@
             });
             // Версия плагина — последней строкой, чтобы было видно, что обновление подтянулось
             title('mobui_t_version', 'Fluidity ' + VERSION);
-            try { Lampa.Storage.set('mobui_testfill', false); Lampa.Storage.set('mobui_testclear', false); } catch (e) { }
         },
 
         decorate: function (body) {
@@ -3857,7 +3869,8 @@
                     self.fillInfo(object);
                     self.fillPeople(object);
                     self.rates(object);
-                    self.related(object);
+                    st.relReady = true;
+                    self.laterRelated(object);
                 }, function () { st.details = st.details || {}; self.sync(object); });
             } catch (e) { st.details = {}; }
 
@@ -3870,6 +3883,15 @@
         },
 
         // «Похожие» после списка: рекомендации TMDB, если их нет — similar. Карточки как на главной
+        // «Похожие» — внизу страницы: грузим, когда страница уже показана, чтобы ~20 запросов
+        // Trakt/TMDB не соревновались с серыми и самим онлайном за сеть
+        laterRelated: function (object) {
+            var st = object.mobuiOnline, self = this;
+            if (!st || st.wait !== false || !st.relReady || st.relAsked) return;
+            st.relAsked = true;
+            setTimeout(function () { self.related(object); }, 500);
+        },
+
         related: function (object) {
             var self = this;
             var st = object.mobuiOnline;
@@ -3933,7 +3955,7 @@
             var kind = tv ? 'shows' : 'movies';
             var hdr = { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': Ratings.TRAKT };
             var traktRelated = function (id) {
-                $.ajax({ url: 'https://api.trakt.tv/' + kind + '/' + encodeURIComponent(id) + '/related?limit=100', headers: hdr, dataType: 'json', timeout: 10000 })
+                $.ajax({ url: 'https://api.trakt.tv/' + kind + '/' + encodeURIComponent(id) + '/related?limit=24', headers: hdr, dataType: 'json', timeout: 10000 })
                     .done(function (list) {
                         var ids = (list || []).map(function (x) { return x && x.ids && x.ids.tmdb; }).filter(Boolean);
                         if (ids.length < 4) return fallback();
@@ -4940,6 +4962,9 @@
             // Подбор серий по следующим сезонам TMDB — только для набора серий, не для настоящего сезона
             if (tv && seasonNum && m.id) this.descr(object, seasonNum, flat ? maxEp : 0);
             this.waitState(object, items.length, tv ? seasonNum : 0);
+            // Свои правки списка (подписи, бейджи серий) — не «Lampac ещё перерисовывает»:
+            // выбрасываем эти записи, иначе каждая наша отрисовка продлевала ожидание
+            if (st.watch) st.watch.takeRecords();
         },
 
         listBody: function (st) {
@@ -5136,10 +5161,10 @@
             var ready = st.details && answered && (!season || !count || (st.seasonDone && st.seasonDone[season])) && (!trailerOn || st.trailerDone);
             // Lampac перерисовывает список несколько раз подряд — ждём, пока он успокоится
             var quiet = Date.now() - (st.lastMut || 0);
-            if (ready && quiet < 350 && Date.now() < st.waitUntil) {
+            if (ready && quiet < 250 && Date.now() < st.waitUntil) {
                 var self = this;
                 clearTimeout(st.quietTimer);
-                st.quietTimer = setTimeout(function () { self.sync(object); }, 360 - quiet);
+                st.quietTimer = setTimeout(function () { self.sync(object); }, 260 - quiet);
                 ready = false;
             }
             if (!ready && Date.now() < st.waitUntil) {
@@ -5156,6 +5181,7 @@
             st.wait = false;
             if (st.skel) st.skel.remove();
             if (st.dock) setTimeout(st.dock, 0);
+            this.laterRelated(object);
             body.removeClass('mobui-onl-wait').addClass('mobui-onl-in');
             setTimeout(function () { body.removeClass('mobui-onl-in'); }, 400);
         },
@@ -7156,47 +7182,12 @@
             catch (e) { console.error('Fluidity', 'init error', e); }
         });
 
-        var fill = Lampa.Storage.get('mobui_testfill', 'false');
-        if (fill === true || fill === 'true') TestFill.toggle(true);
-
-        var clear = Lampa.Storage.get('mobui_testclear', 'false');
-        if (clear === true || clear === 'true') TestFill.clear(true);
-
         var diag = Lampa.Storage.get('mobui_diag', 'false');
         if (diag === true || diag === 'true') setTimeout(function () { Diag.toggle(true); }, 1500);
 
         console.log('Fluidity', 'started', VERSION);
     }
 
-    // Тест: сплошной яркий фон без картинки и затемнения. Нужен, чтобы понять,
-    // чьё затемнение под статус-баром — наше или системное (iOS)
-    var TestFill = {
-        toggle: function (on) {
-            var el = document.getElementById('mobui-testfill-style');
-            if (!on) { if (el) el.remove(); return; }
-            if (!el) {
-                el = document.createElement('style');
-                el.id = 'mobui-testfill-style';
-                document.head.appendChild(el);
-            }
-            el.textContent =
-                'html, body, body.mobui, .mobui-bg { background: #ff00ff !important; }' +
-                '.mobui-bg__img, .mobui-bg__overlay { display: none !important; }';
-        },
-
-        // iOS рисует под статус-баром полосу-градиент цветом фона страницы (html/body).
-        // Проверка: убираем этот цвет совсем
-        clear: function (on) {
-            var el = document.getElementById('mobui-testclear-style');
-            if (!on) { if (el) el.remove(); return; }
-            if (!el) {
-                el = document.createElement('style');
-                el.id = 'mobui-testclear-style';
-                document.head.appendChild(el);
-            }
-            el.textContent = 'html, body, body.mobui { background: transparent !important; background-color: transparent !important; }';
-        }
-    };
 
     function boot() {
         if (!window.Lampa || !Lampa.Listener) return setTimeout(boot, 200);

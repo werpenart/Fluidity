@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.85**
+Current version: **0.3.86**
 
-**0.3.61–0.3.85**
+**0.3.61–0.3.86**
+- Online page opens noticeably faster: our own redraws of the list no longer count as «Lampac is still updating» (that extended the skeleton every time), the settle wait is shorter, and «Related» (≈20 Trakt/TMDB requests) loads only after the page is shown. «You checked out» adds the opened card only once Home is really off screen. Removed leftover test code (solid/transparent background tests).
 - Full cover: the glass header no longer blinks when another online page is still open in the history (e.g. after coming from Search).
 - «You checked out»: a movie you open is added to the Home row right away while Home is hidden, so it's already there when you come back (no jump). Genres come from the card itself — no more wrong «Комедия» from Lampa's placeholder data.
 - Full cover: the page background is the average colour of the whole poster (its bottom edge is often nearly black). The Watch button skeleton is a blurred glass pill with a bright running highlight, clearly readable on any image.
