@@ -551,18 +551,18 @@
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) { }
                     };
                     var reloadAt = null, restoreSound = false;
-                    var muted = true, started = false, playing = false, acted = 0, hideTimer, resume = null, now = 0, cover = null, COVER = 5.2;
+                    // Надписи YouTube (название, «звук выключен», логотип) крепятся к краям плеера,
+                    // а плеер намного выше блока (как в Lampa) — они за краями, прятать под обложкой
+                    // нечего. Кадр-обложка держится только до первого кадра видео
+                    var muted = true, started = false, playing = false, acted = 0, hideTimer, resume = null, now = 0, cover = null, COVER = 0;
                     // обложка поверх ролика, пока он не дойдёт до until (секунды ролика)
                     var hide = function (from, until) { cover = { until: until || COVER, t: Date.now() }; box.addClass('resuming'); };
-                    // Старт и повтор: YouTube гасит свои элементы через ~5 с по часам, а не по ходу ролика.
-                    // Пока они на экране, ролик идёт под обложкой на 0,25× — за 5 с проходит ~1,2 с,
-                    // а не 5. Потом скорость 1× (её смена элементы не возвращает) и обложка сходит
+                    // Старт и повтор: обложка сходит через долю секунды после первого кадра (без чёрной вспышки)
                     var slow = function () {
-                        cover = { slow: true, wall: Date.now() + COVER * 1000, t: Date.now() };
+                        cover = { slow: true, wall: Date.now() + 250, t: Date.now() };
                         box.addClass('resuming');
-                        send('setPlaybackRate', [0.25]);
                     };
-                    // продолжить: отмотать на 5 с назад и показать ролик ровно с точки паузы
+                    // продолжить с точки паузы
                     var resumeAt = function (at) {
                         var back = Math.max(0, at - COVER);
                         hide(back, Math.max(COVER, at));
@@ -622,10 +622,7 @@
                             box.removeClass('idle');
                             if (!cover) slow();
                         }
-                        // скорость могла не примениться до первого кадра — повторяем, пока под обложкой
-                        if (cover && cover.slow && typeof info.playbackRate === 'number' && info.playbackRate !== 0.25 && Date.now() < cover.wall) send('setPlaybackRate', [0.25]);
                         if (cover && cover.slow && Date.now() >= cover.wall) {
-                            send('setPlaybackRate', [1]);
                             cover = null;
                             resume = null;
                             box.addClass('playing').removeClass('resuming');
@@ -654,8 +651,6 @@
                         loads++;
                         try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui' }), '*'); } catch (e) { }
                         if (loads === 1 || !started) {
-                            // замедляем ещё до первого кадра, чтобы под обложкой ушло как можно меньше ролика
-                            send('setPlaybackRate', [0.25]);
                             send('playVideo');
                             return;
                         }
