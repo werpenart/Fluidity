@@ -626,8 +626,8 @@
                                 st.trailer = nk;
                                 key = nk;
                                 thumb.attr('src', 'https://i.ytimg.com/vi/' + nk + '/maxresdefault.jpg');
-                                send('loadVideoById', [nk]);
-                                send('mute');
+                                // новый плеер, а не loadVideoById: после ошибки YouTube перестаёт слать события
+                                frame.attr('src', String(frame.attr('src')).replace(/\/embed\/[^?]+/, '/embed/' + nk));
                             } else {
                                 st.trailer = null;
                                 clearInterval(vis);
