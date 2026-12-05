@@ -3432,57 +3432,13 @@ html, body { overscroll-behavior-y: none; }
 /* Скелетон для «Постера на всю ширину»: обложка той же формы, что постер — во всю ширину от верха шапки */
 .mobui-skel--full .mobui-skel__cover { margin-left: -16px; margin-right: -16px; height: calc(150vw - 192px); border-radius: 0; }
 
-/* Экран трейлера: ролик стартует без звука, звук — кнопкой */
-.mobui-trailer {
+/* Кнопка «Включить звук» поверх плеера Lampa (трейлер стартует без звука) */
+.mobui-yt-sound {
     position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: #000;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 24px;
-}
-.mobui-trailer__top {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--mu-safe-top);
-    height: var(--mu-head);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    box-sizing: border-box;
-}
-.mobui-trailer__back {
-    flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    box-sizing: border-box;
-    border-radius: 999px;
-    border: 1px solid var(--mu-glass-border);
-    background: var(--mu-glass);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.mobui-trailer__back svg { width: 24px; height: 24px; }
-.mobui-trailer__title {
-    flex: 1;
-    min-width: 0;
-    color: #fff;
-    font: 600 20px/28px var(--mu-sans);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.mobui-trailer__video { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100% - 2 * var(--mu-head) - 2 * var(--mu-safe-top)); }
-.mobui-trailer__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.mobui-trailer__sound {
+    left: 50%;
+    bottom: calc(150px + var(--mu-safe-bottom));
+    transform: translateX(-50%);
+    z-index: 100000;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -3496,7 +3452,6 @@ html, body { overscroll-behavior-y: none; }
     backdrop-filter: blur(14px);
     color: #fff;
     font: 600 16px/20px var(--mu-sans);
+    white-space: nowrap;
 }
-.mobui-trailer__sound svg { width: 24px; height: 24px; }
-.mobui-trailer__sound.hide { visibility: hidden; }
-body.mobui-trailer-open .mobui-tabbar { visibility: hidden; }
+.mobui-yt-sound svg { width: 24px; height: 24px; }
