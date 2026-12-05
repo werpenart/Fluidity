@@ -838,6 +838,7 @@
         rates: function (object) {
             var self = this;
             var st = object.mobuiOnline;
+            if (!isSeries(st.movie)) Kino.loadMarks(st.movie);
             Ratings.get(st.movie, st.details || {}, function (r) {
                 st.rates = r;
                 self.drawRates(object);
@@ -858,6 +859,8 @@
                 mc: r.mc,
                 trakt: r.trakt,
                 lb: r.lb,
+                shiki: r.shiki,
+                mal: r.mal,
                 tmdb: parseFloat(d.vote_average || m.vote_average || 0)
             };
             var fmt = function (id, v) {
@@ -872,7 +875,9 @@
             // Меньше трёх из выбранного — добираем следующими доступными по списку
             if (out.length < 3) {
                 var have = Ratings.chosen();
-                Ratings.LIST.forEach(function (meta) {
+                // у аниме первым добираем Shikimori
+                var order = Ratings.LIST.slice().sort(function (x, y) { return (y.id === 'shiki') - (x.id === 'shiki'); });
+                order.forEach(function (meta) {
                     if (out.length >= 3 || have.indexOf(meta.id) >= 0 || !vals[meta.id]) return;
                     out.push([fmt(meta.id, vals[meta.id]), meta.label]);
                 });
@@ -1663,6 +1668,35 @@
             } catch (e) { }
         },
 
+        // Чего нет на TMDB на языке Lampa: сначала Kino API (русские описания, названия и кадры;
+        // у аниме со сквозной нумерацией — под номерами источника), потом английский TMDB
+        fallback: function (object, tid, path, srcSeason, offset, absolute) {
+            var self = this;
+            var english = function () { if (path) self.english(object, path, srcSeason, offset, absolute); };
+            if (!Kino.key()) return english();
+            this.kinoSeason(object, tid, srcSeason, english);
+        },
+
+        kinoSeason: function (object, tid, srcSeason, done) {
+            var st = object.mobuiOnline, self = this;
+            Kino.episodes(tid, srcSeason, function (list) {
+                var en = Kino.lang() === 'en', got = false;
+                st.still = st.still || {};
+                st.name = st.name || {};
+                list.forEach(function (e) {
+                    var k = srcSeason + ':' + e.episode_number;
+                    var text = en ? (e.overview_en || e.overview_ru) : (e.overview_ru || e.overview_en);
+                    var name = en ? (e.name_en || e.name_ru) : (e.name_ru || e.name_en);
+                    if (!st.desc[k] && text) { st.desc[k] = text; got = true; }
+                    if (!st.name[k] && name && !genericEpTitle(name)) { st.name[k] = name; got = true; }
+                    if (!st.still[k] && e.still_path) { st.still[k] = Kino.still(e.still_path); got = true; }
+                    if (!st.epi[k]) { st.epi[k] = { date: e.air_date || '', vote: e.rating_tmdb || e.rating_imdb || 0, run: e.runtime || 0 }; got = true; }
+                });
+                if (got) { EPI[st.movie.id] = st.epi; self.sync(object); }
+                done();
+            });
+        },
+
         tmdbSeason: function (object, tid, tmdbSeason, done) {
             try {
                 Lampa.Api.sources.tmdb.get('tv/' + tid + '/season/' + tmdbSeason, {}, function (json) { done(json || {}); }, function () { done(null); });
@@ -1678,14 +1712,15 @@
 
             if (!st.seasonsAsked[season]) {
                 st.seasonsAsked[season] = true;
+                Kino.loadMarks(st.movie, season);
                 this.tmdbSeason(object, tid, season, function (json) {
                     st.seasonDone = st.seasonDone || {};
                     st.seasonDone[season] = true;
                     if (json) {
                         st.tmdbCount[season] = (json.episodes || []).length;
                         var r = self.fillSeason(object, season, 0, json);
-                        if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + season, season, 0, false);
-                    }
+                        if (r.missing.length) self.fallback(object, tid, 'tv/' + tid + '/season/' + season, season, 0, false);
+                    } else self.fallback(object, tid, '', season, 0, false);
                     self.sync(object);
                 });
                 return;
@@ -1724,7 +1759,7 @@
                 self.tmdbSeason(object, tid, q.n, function (json) {
                     if (json) {
                         var r = self.fillSeason(object, 1, q.offset, json);
-                        if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + q.n, 1, q.offset, r.absolute);
+                        if (r.missing.length) self.fallback(object, tid, 'tv/' + tid + '/season/' + q.n, 1, q.offset, r.absolute);
                         self.sync(object);
                     }
                     next();
