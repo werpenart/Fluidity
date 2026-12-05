@@ -428,8 +428,18 @@
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__watch'), function () {
-                // ещё не вышел — трейлер во весь экран (плеер YouTube в Lampa)
-                if (st.soon && st.trailerKey) { try { Lampa.YouTube.play(st.trailerKey); } catch (e) { } return; }
+                // ещё не вышел — трейлер в плеере Lampa, так же, как его запускает карточка фильма
+                if (st.soon && st.trailerKey) {
+                    try {
+                        Lampa.Player.play({
+                            title: st.movie.title || st.movie.name || '',
+                            url: 'https://www.youtube.com/watch?v=' + st.trailerKey,
+                            youtube: true,
+                            id: st.trailerKey
+                        });
+                    } catch (e) { }
+                    return;
+                }
                 if (st.next) st.next.trigger('hover:enter');
             });
 

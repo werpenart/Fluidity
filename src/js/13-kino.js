@@ -143,6 +143,8 @@
         // если у источника своих нет
         attach: function (item) {
             if (!item || typeof item !== 'object' || item.segments || !this.key()) return;
+            // трейлер с YouTube — не сам фильм
+            if (item.youtube || /youtube\.com|youtu\.be/.test(String(item.url || ''))) return;
             var act = null;
             try { act = Lampa.Activity.active(); } catch (e) { }
             var movie = act && act.movie;
