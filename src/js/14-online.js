@@ -145,7 +145,44 @@
                 self.fillCover(object);
             });
 
-            if (coverMode() === 'trailer') this.trailer(object);
+            // Ещё не вышел — вместо «Смотреть» кнопка трейлера, ролик нужен в любом виде обложки
+            if (coverMode() === 'trailer' || this.upcoming(m)) this.trailer(object);
+        },
+
+        // Фильм (или сериал) ещё не вышел: даты нет или она позже сегодняшней
+        upcoming: function (m, d) {
+            d = d || {};
+            var date = isSeries(m) ? (d.first_air_date || m.first_air_date) : (d.release_date || m.release_date);
+            if (!date) return !!(d.status && d.status !== 'Released' && d.status !== 'Returning Series' && d.status !== 'Ended' && d.status !== 'Canceled');
+            var t = new Date(date + 'T00:00:00').getTime();
+            return !isNaN(t) && t > Date.now();
+        },
+
+        // Длительность ролика: YouTube без ключа её не отдаёт, поэтому на полсекунды открываем
+        // невидимый плеер — он сразу присылает длительность — и закрываем
+        trailerTime: function (object) {
+            var st = object.mobuiOnline, self = this;
+            if (!st.trailerKey || st.trailerAsked) return;
+            st.trailerAsked = true;
+            var origin = encodeURIComponent(location.origin);
+            var f = $('<iframe referrerpolicy="strict-origin-when-cross-origin" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>');
+            f.css({ position: 'fixed', left: '-4000px', top: 0, width: '320px', height: '180px', opacity: 0, pointerEvents: 'none' });
+            var end = function () { window.removeEventListener('message', onMsg); clearTimeout(timer); f.remove(); };
+            var onMsg = function (e) {
+                if (!f[0] || e.source !== f[0].contentWindow) return;
+                var d;
+                try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+                var dur = d && d.info && d.info.duration;
+                if (dur > 0) { st.trailerDur = dur; end(); self.sync(object); }
+            };
+            var timer = setTimeout(end, 15000);
+            window.addEventListener('message', onMsg);
+            f.on('load', function () {
+                var ping = function () { try { f[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui-dur' }), '*'); } catch (e) { } };
+                ping(); setTimeout(ping, 600); setTimeout(ping, 1800);
+            });
+            f.attr('src', 'https://www.youtube-nocookie.com/embed/' + st.trailerKey + '?mute=1&playsinline=1&controls=0&enablejsapi=1&origin=' + origin);
+            $('body').append(f);
         },
 
         // «Похожие» после списка: рекомендации TMDB, если их нет — similar. Карточки как на главной
@@ -297,7 +334,11 @@
                 Lampa.Api.sources.tmdb.get(url, {}, function (json) {
                     var list = (json.results || []).filter(function (v) { return v.site === 'YouTube' && /trailer|teaser/i.test(v.type || ''); });
                     list.sort(function (a, b) { return rank(b) - rank(a); });
-                    if (list[0]) { st.trailer = list[0].key; self.fillCover(object); }
+                    if (list[0]) {
+                        st.trailerKey = list[0].key;
+                        if (coverMode() === 'trailer') { st.trailer = list[0].key; self.fillCover(object); }
+                        else if (self.upcoming(m, st.details)) self.trailerTime(object);
+                    }
                     done();
                 }, done);
             } catch (e) { st.trailerDone = true; }
@@ -387,6 +428,8 @@
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__watch'), function () {
+                // ещё не вышел — трейлер во весь экран (плеер YouTube в Lampa)
+                if (st.soon && st.trailerKey) { try { Lampa.YouTube.play(st.trailerKey); } catch (e) { } return; }
                 if (st.next) st.next.trigger('hover:enter');
             });
 
@@ -554,7 +597,7 @@
                         var info = d && d.info;
                         if (!info) return;
                         var st0 = info.playerState;
-                        if (info.duration) dur = info.duration;
+                        if (info.duration) { if (!st.trailerPlayDur) { st.trailerPlayDur = info.duration; if (st.soon) Online.sync(object); } dur = info.duration; }
                         // пока ролик идёт под обложкой, для человека это загрузка — шкала стоит
                         // на точке, с которой он увидит видео
                         if (typeof info.currentTime === 'number' && dur) {
@@ -1198,13 +1241,24 @@
                 var en = next.data('mobuiEp');
                 if (en) watchLabel += ' S' + (seasonNum || 1) + '•E' + en;
             }
+            // Ещё не вышел: «Смотреть трейлер • 2:31» вместо «Смотреть»
+            st.soon = this.upcoming(m, st.details) && !!st.trailerKey;
+            if (st.soon) {
+                watchLabel = t('o_trailer_btn');
+                var tdur = st.trailerDur || (st.trailer && st.trailerPlayDur) || 0;
+                if (tdur) {
+                    tdur = Math.round(tdur);
+                    var th = Math.floor(tdur / 3600), tm = Math.floor(tdur % 3600 / 60), ts = tdur % 60;
+                    watchLabel += ' • ' + (th ? th + ':' + pad2(tm) : tm) + ':' + pad2(ts);
+                }
+            }
             head.find('.mobui-online__watch span').text(watchLabel);
             // Список ещё не пришёл (и это не «ничего не найдено») — кнопка скелетоном, а не пустое место
             // (заглушка загрузки Lampac — тоже .online-empty, но без заголовка; «ничего нет» — с заголовком)
             var waiting = !items.length && !body.find('.online-empty__title').length;
             var wbtn = head.find('.mobui-online__watch');
             var wasSkel = wbtn.hasClass('mobui-skel-btn');
-            wbtn.toggleClass('mobui-skel-btn', waiting && !next).css('visibility', (next || waiting) ? '' : 'hidden');
+            wbtn.toggleClass('mobui-skel-btn', waiting && !next && !st.soon).css('visibility', (next || waiting || st.soon) ? '' : 'hidden');
             // со скелетона кнопка проявляется плавно, а не появляется рывком
             if (wasSkel && !wbtn.hasClass('mobui-skel-btn')) { wbtn.removeClass('mobui-btn-in'); void wbtn[0].offsetWidth; wbtn.addClass('mobui-btn-in'); }
             head.find('.mobui-online__progress').text(tv && items.length ? t('o_watched').replace('{a}', watched).replace('{b}', items.length).replace('{c}', items.length - watched) : '');
