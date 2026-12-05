@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.93**
+Current version: **0.3.94**
 
-**0.3.61–0.3.93**
+**0.3.61–0.3.94**
+- «Trailer» cover: the video shows almost immediately (≈2 s instead of 5+), also on replay. Like Lampa's player, the YouTube player is made much larger than the block, so YouTube's title, mute badge and logo sit far outside it — no more hiding them under the poster in slow motion.
 - «Watch trailer» is back in Lampa's player, but starts right away without sound — no extra Play tap on iPhone; a «Turn on sound» button over the player enables sound.
 - Not released yet (e.g. Avengers: Doomsday): instead of Watch the online page shows «Watch trailer • 2:36» — the trailer opens in Lampa's player. The length is read from YouTube itself.
 - Anime episode stills: with a Kino API key, each episode gets its own frame from AniList (Crunchyroll stills), matched via Kino API's MyAnimeList/AniList episode mapping — instead of TMDB stills that often don't match anime numbering.

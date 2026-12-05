@@ -2742,7 +2742,10 @@ body.mobui-onl .explorer__files-body { position: relative; }
 .mobui-ep--list .mobui-ep__badges { gap: 8px; }
 
 /* ---------- Трейлер: плеер ровно 16:9, управление отдельным слоем ---------- */
-.mobui-online__yt { top: 0 !important; height: 100% !important; -webkit-transform: none !important; transform: none !important; }
+/* Как в плеере Lampa: плеер YouTube вдвое больше и уменьшен, на 300px выше и ниже блока.
+   Видео — ровно в блоке, а надписи YouTube у краёв плеера — далеко за краями блока */
+.mobui-online__yt { top: -300px !important; height: calc(100% + 600px) !important; -webkit-transform: none !important; transform: none !important; }
+.mobui-online__yt iframe { inset: auto; left: 0; top: 0; width: 200%; height: 200%; -webkit-transform: scale(0.5); transform: scale(0.5); -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 
 .mobui-tr__ui {
     position: absolute;
