@@ -122,6 +122,18 @@
                 }
             });
 
+            // Kino API — личный ключ: рейтинги, описания серий, пропуск заставок
+            add({
+                param: { name: 'mobui_kino_key', type: 'input', values: '', default: '', placeholder: 'kino_live_…' },
+                field: { name: t('kino'), description: t('kino_descr') },
+                onRender: function (item) { self.kinoState(item); },
+                onChange: function () {
+                    Kino.mem = {};
+                    Kino.marks = {};
+                    self.kinoState($('.settings-param[data-name="mobui_kino_key"]'));
+                }
+            });
+
             // ---- Для тестов (внизу) ----
             // Рейтинги берутся из Trakt и Alloha — без ключей у пользователя
             title('mobui_t_tests', t('s_tests'));
@@ -132,6 +144,21 @@
             });
             // Версия плагина — последней строкой, чтобы было видно, что обновление подтянулось
             title('mobui_t_version', 'Fluidity ' + VERSION);
+        },
+
+        // Под полем ключа Kino API — работает ли он
+        kinoState: function (item) {
+            var d = $(item).find('.settings-param__descr');
+            if (!d.length) return;
+            // само поле показывает ключ — прячем его середину
+            var v = $(item).find('.settings-param__value');
+            var k = Kino.key();
+            if (v.length && k) v.text(k.length > 14 ? k.slice(0, 10) + '…' + k.slice(-4) : k);
+            if (!k) { d.text(t('kino_descr')); return; }
+            d.text(t('kino_wait'));
+            Kino.check(function (ok, code) {
+                d.text(ok ? t('kino_ok') : t('kino_bad') + (code ? ' (' + code + ')' : ''));
+            });
         },
 
         decorate: function (body) {

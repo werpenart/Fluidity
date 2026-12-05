@@ -99,7 +99,9 @@
             { id: 'mc', name: 'Metacritic', label: 'Metacritic' },
             { id: 'trakt', name: 'Trakt', label: 'Trakt' },
             { id: 'lb', name: 'Letterboxd', label: 'Letterboxd' },
-            { id: 'tmdb', name: 'TMDB', label: 'TMDB' }
+            { id: 'tmdb', name: 'TMDB', label: 'TMDB' },
+            { id: 'shiki', name: 'Shikimori', label: 'Shikimori' },
+            { id: 'mal', name: 'MyAnimeList', label: 'MyAnimeList' }
         ],
 
         // По умолчанию: для русского интерфейса — с Кинопоиском, иначе — с Metacritic
@@ -211,6 +213,28 @@
                         out.al = 1;
                         if (parseFloat(r.kp)) out.kp = out.kp || parseFloat(r.kp);
                         if (parseFloat(r.imdb)) out.imdb = out.imdb || parseFloat(r.imdb);
+                    }
+                    finish();
+                });
+            }
+
+            // Kino API — только с личным ключом: Кинопоиск напрямую (и для русских фильмов,
+            // которых нет у Alloha), IMDb, Shikimori и MyAnimeList для аниме
+            if (Kino.key() && !out.kn) {
+                pending++;
+                Kino.title(movie, function (d) {
+                    var R = d && d.ratings;
+                    if (R) {
+                        out.kn = 1;
+                        var v = function (x) { var n = parseFloat(x && typeof x === 'object' ? x.value : x); return isNaN(n) ? 0 : n; };
+                        if (v(R.kinopoisk)) out.kp = v(R.kinopoisk);
+                        if (v(R.imdb)) out.imdb = out.imdb || v(R.imdb);
+                        if (v(R.shikimori)) out.shiki = v(R.shikimori);
+                        if (v(R.myAnimeList)) out.mal = v(R.myAnimeList);
+                        (R.omdb || []).forEach(function (x) {
+                            if (x.Source === 'Rotten Tomatoes' && !out.rt) out.rt = parseInt(x.Value, 10) || 0;
+                            if (x.Source === 'Metacritic' && !out.mc) out.mc = parseInt(x.Value, 10) || 0;
+                        });
                     }
                     finish();
                 });

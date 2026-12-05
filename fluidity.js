@@ -17,9 +17,9 @@
     /* ------------------------------------------------------------------ */
 
     var I18N = {
-        ru: { oc: 'Обложка в онлайне', oc_descr: 'Что показывать наверху страницы онлайна', oc_cover: 'Кадр с логотипом', oc_full: 'Постер на всю ширину', oc_trailer: 'Трейлер', demo_prof: 'Тест: профили в меню', demo_prof_descr: 'Показывает 8 тестовых профилей в боковом меню, чтобы посмотреть ряд без плагина профилей', demo_prof_add: 'Тут плагин профилей откроет добавление профиля', profiles: 'Профили', profile_add: 'Добавить', hero: 'Слайдер на главной', hero_descr: 'Выключите, чтобы вернуть ряд Lampa «Сейчас смотрят»', all: 'Все', fav_empty_t: 'Ваше избранное', fav_empty_d: 'Добавляйте фильмы и сериалы в избранное, чтобы быстро находить их здесь.', fav_update: 'Обновить', ep_n: 'Серия {n}', interested: 'Вы интересовались', o_eps: 'Эпизоды', next_ep: 'Далее', o_season: 'Сезон', tap: 'Тап по карточке', tap_descr: 'Фильмы и сериалы на главной, в поиске и подборках', tap_watch: 'Как «Смотреть»', tap_card: 'Страница фильма Lampa', s_home: 'Главная', s_online: 'Онлайн', s_tests: 'Для тестов', watch_act: 'Кнопка «Смотреть»', watch_act_descr: 'Что открывается по нажатию на главной', w_online: 'Онлайн', w_torrents: 'Торренты', movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратный', o_original: 'Прямой', o_seen: 'Просмотрено', o_budget: 'Бюджет', o_revenue: 'Сборы', o_cast: 'В ролях', o_related: 'Похожие фильмы', o_related_tv: 'Похожие сериалы', o_details: 'Подробнее', o_continue: 'Продолжить', fav_added: 'Добавлено в закладки', tl: 'Язык трейлера', tl_descr: 'На каком языке искать трейлер в онлайне. Если на нём нет — английский', tl_auto: 'Как в интерфейсе', rates: 'Рейтинги в онлайне', rates_descr: 'Какие показывать, не больше 4', rates_max: 'Не больше 4 рейтингов', rate_rtu: 'Rotten Tomatoes (зрители)', rate_kp: 'Кинопоиск', fav_removed: 'Удалено из закладок', o_left: 'осталось {n}', o_h: ' ч', o_director: 'Режиссёр', o_creator: 'Создатели', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Эпизодов: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}' },
-        uk: { oc: 'Обкладинка в онлайні', oc_descr: 'Що показувати вгорі сторінки онлайну', oc_cover: 'Кадр з логотипом', oc_full: 'Постер на всю ширину', oc_trailer: 'Трейлер', demo_prof: 'Тест: профілі в меню', demo_prof_descr: 'Показує 8 тестових профілів у бічному меню, щоб подивитися ряд без плагіна профілів', demo_prof_add: 'Тут плагін профілів відкриє додавання профілю', profiles: 'Профілі', profile_add: 'Додати', hero: 'Слайдер на головній', hero_descr: 'Вимкніть, щоб повернути ряд Lampa «Зараз дивляться»', all: 'Усі', fav_empty_t: 'Ваше обране', fav_empty_d: 'Додавайте фільми й серіали в обране, щоб швидко знаходити їх тут.', fav_update: 'Оновити', ep_n: 'Серія {n}', interested: 'Ви цікавились', o_eps: 'Епізоди', next_ep: 'Далі', o_season: 'Сезон', tap: 'Тап по картці', tap_descr: 'Фільми й серіали на головній, у пошуку та добірках', tap_watch: 'Як «Дивитися»', tap_card: 'Сторінка фільму Lampa', s_home: 'Головна', s_online: 'Онлайн', s_tests: 'Для тестів', watch_act: 'Кнопка «Дивитися»', watch_act_descr: 'Що відкривається після натискання на головній', w_online: 'Онлайн', w_torrents: 'Торренти', movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Зворотний', o_original: 'Прямий', o_seen: 'Переглянуто', o_budget: 'Бюджет', o_revenue: 'Збори', o_cast: 'У ролях', o_related: 'Схожі фільми', o_related_tv: 'Схожі серіали', o_details: 'Детальніше', o_continue: 'Продовжити', fav_added: 'Додано до закладок', tl: 'Мова трейлера', tl_descr: 'Якою мовою шукати трейлер в онлайні. Якщо немає — англійською', tl_auto: 'Як в інтерфейсі', rates: 'Рейтинги в онлайні', rates_descr: 'Які показувати, не більше 4', rates_max: 'Не більше 4 рейтингів', rate_rtu: 'Rotten Tomatoes (глядачі)', rate_kp: 'Кінопошук', fav_removed: 'Видалено із закладок', o_left: 'лишилось {n}', o_h: ' год', o_director: 'Режисер', o_creator: 'Автори', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Епізодів: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}' },
-        en: { oc: 'Online page cover', oc_descr: 'What to show at the top of the online page', oc_cover: 'Cover', oc_full: 'Full cover', oc_trailer: 'Trailer', demo_prof: 'Test: profiles in the menu', demo_prof_descr: 'Shows 8 test profiles in the side menu so you can see the row without a profiles plugin', demo_prof_add: 'A profiles plugin would open “add profile” here', profiles: 'Profiles', profile_add: 'Add', hero: 'Slider on Home', hero_descr: 'Turn off to bring back Lampa\'s Now watching row', all: 'All', fav_empty_t: 'Your favorites', fav_empty_d: 'Add movies and TV shows you like to favorites to quickly find them in this section.', fav_update: 'Update', ep_n: 'Episode {n}', interested: 'You checked out', o_eps: 'Episodes', next_ep: 'Next', o_season: 'Season', tap: 'Card tap', tap_descr: 'Movies and series on Home, in Search and lists', tap_watch: 'Same as Watch', tap_card: 'Lampa movie page', s_home: 'Home', s_online: 'Online', s_tests: 'For testing', watch_act: 'Watch button', watch_act_descr: 'What opens when you tap Watch on the home screen', w_online: 'Online', w_torrents: 'Torrents', movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_original: 'Original', o_seen: 'Watched', o_budget: 'Budget', o_revenue: 'Box office', o_cast: 'Cast', o_related: 'Related Movies', o_related_tv: 'Related Shows', o_details: 'Details', o_continue: 'Continue', fav_added: 'Added to Favorites', tl: 'Trailer language', tl_descr: 'Which language to look for the trailer in. Falls back to English', tl_auto: 'Same as interface', rates: 'Ratings on the online page', rates_descr: 'Which to show, up to 4', rates_max: 'Up to 4 ratings', rate_rtu: 'Rotten Tomatoes (audience)', rate_kp: 'Kinopoisk', fav_removed: 'Removed from Favorites', o_left: '{n} left', o_h: 'h', o_director: 'Director', o_creator: 'Created by', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: 'Episodes: {n}', o_watched: 'Watched {a} of {b} • {c} left' }
+        ru: { oc: 'Обложка в онлайне', oc_descr: 'Что показывать наверху страницы онлайна', oc_cover: 'Кадр с логотипом', oc_full: 'Постер на всю ширину', oc_trailer: 'Трейлер', demo_prof: 'Тест: профили в меню', demo_prof_descr: 'Показывает 8 тестовых профилей в боковом меню, чтобы посмотреть ряд без плагина профилей', demo_prof_add: 'Тут плагин профилей откроет добавление профиля', profiles: 'Профили', profile_add: 'Добавить', hero: 'Слайдер на главной', hero_descr: 'Выключите, чтобы вернуть ряд Lampa «Сейчас смотрят»', all: 'Все', fav_empty_t: 'Ваше избранное', fav_empty_d: 'Добавляйте фильмы и сериалы в избранное, чтобы быстро находить их здесь.', fav_update: 'Обновить', ep_n: 'Серия {n}', interested: 'Вы интересовались', o_eps: 'Эпизоды', next_ep: 'Далее', o_season: 'Сезон', tap: 'Тап по карточке', tap_descr: 'Фильмы и сериалы на главной, в поиске и подборках', tap_watch: 'Как «Смотреть»', tap_card: 'Страница фильма Lampa', s_home: 'Главная', s_online: 'Онлайн', s_tests: 'Для тестов', watch_act: 'Кнопка «Смотреть»', watch_act_descr: 'Что открывается по нажатию на главной', w_online: 'Онлайн', w_torrents: 'Торренты', movie: 'Фильм', series: 'Сериал', watch: 'Смотреть', more: 'Ещё', edit_menu: 'Редактировать меню', reset: 'Сбросить', done: 'Готово', notifications: 'Уведомления', search_placeholder: 'Фильмы, сериалы, люди', profile_name: 'Имя в меню', profile_name_descr: 'Отображается в шапке бокового меню', quality: 'Качество на постерах', quality_descr: 'Alloha, затем торренты (JacRed)', feed_movie: 'Вышел в качестве', feed_series: 'Новый сериал в качестве', feed_episode: 'Новая серия', feed_episodes: 'Новые серии', feed_many: 'Новых уведомлений', feed_empty: 'Пока ничего нового', feed_continue: 'Продолжить', role_actor: 'Актёр', role_actress: 'Актриса', role_director: 'Режиссёр', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Свернуть', o_reversed: 'Обратный', o_original: 'Прямой', o_seen: 'Просмотрено', o_budget: 'Бюджет', o_revenue: 'Сборы', o_cast: 'В ролях', o_related: 'Похожие фильмы', o_related_tv: 'Похожие сериалы', o_details: 'Подробнее', o_continue: 'Продолжить', fav_added: 'Добавлено в закладки', tl: 'Язык трейлера', tl_descr: 'На каком языке искать трейлер в онлайне. Если на нём нет — английский', tl_auto: 'Как в интерфейсе', rates: 'Рейтинги в онлайне', rates_descr: 'Какие показывать, не больше 4', rates_max: 'Не больше 4 рейтингов', rate_rtu: 'Rotten Tomatoes (зрители)', rate_kp: 'Кинопоиск', fav_removed: 'Удалено из закладок', o_left: 'осталось {n}', o_h: ' ч', o_director: 'Режиссёр', o_creator: 'Создатели', o_grid: 'Сетка', o_list: 'Список', o_voice: 'Озвучка', o_source: 'Источник', o_min: ' мин', o_episodes: 'Эпизодов: {n}', o_watched: 'Просмотрено {a} из {b} • осталось {c}', kino: 'Ключ Kino API', kino_descr: 'Необязательно. Рейтинги Кинопоиска и аниме (Shikimori, MyAnimeList), описания и кадры серий, пропуск заставок. Ключ: kinoapi.lampac.dev', kino_wait: 'Проверяем ключ…', kino_ok: 'Ключ работает', kino_bad: 'Ключ не подошёл' },
+        uk: { oc: 'Обкладинка в онлайні', oc_descr: 'Що показувати вгорі сторінки онлайну', oc_cover: 'Кадр з логотипом', oc_full: 'Постер на всю ширину', oc_trailer: 'Трейлер', demo_prof: 'Тест: профілі в меню', demo_prof_descr: 'Показує 8 тестових профілів у бічному меню, щоб подивитися ряд без плагіна профілів', demo_prof_add: 'Тут плагін профілів відкриє додавання профілю', profiles: 'Профілі', profile_add: 'Додати', hero: 'Слайдер на головній', hero_descr: 'Вимкніть, щоб повернути ряд Lampa «Зараз дивляться»', all: 'Усі', fav_empty_t: 'Ваше обране', fav_empty_d: 'Додавайте фільми й серіали в обране, щоб швидко знаходити їх тут.', fav_update: 'Оновити', ep_n: 'Серія {n}', interested: 'Ви цікавились', o_eps: 'Епізоди', next_ep: 'Далі', o_season: 'Сезон', tap: 'Тап по картці', tap_descr: 'Фільми й серіали на головній, у пошуку та добірках', tap_watch: 'Як «Дивитися»', tap_card: 'Сторінка фільму Lampa', s_home: 'Головна', s_online: 'Онлайн', s_tests: 'Для тестів', watch_act: 'Кнопка «Дивитися»', watch_act_descr: 'Що відкривається після натискання на головній', w_online: 'Онлайн', w_torrents: 'Торренти', movie: 'Фільм', series: 'Серіал', watch: 'Дивитися', more: 'Ще', edit_menu: 'Редагувати меню', reset: 'Скинути', done: 'Готово', notifications: 'Сповіщення', search_placeholder: 'Фільми, серіали, люди', profile_name: "Ім'я в меню", profile_name_descr: 'Відображається у шапці бічного меню', quality: 'Якість на постерах', quality_descr: 'Alloha, потім торренти (JacRed)', feed_movie: 'Вийшов у якості', feed_series: 'Новий серіал у якості', feed_episode: 'Нова серія', feed_episodes: 'Нові серії', feed_many: 'Нових сповіщень', feed_empty: 'Поки нічого нового', feed_continue: 'Продовжити', role_actor: 'Актор', role_actress: 'Акторка', role_director: 'Режисер', role_producer: 'Продюсер', role_writer: 'Сценарист', less: 'Згорнути', o_reversed: 'Зворотний', o_original: 'Прямий', o_seen: 'Переглянуто', o_budget: 'Бюджет', o_revenue: 'Збори', o_cast: 'У ролях', o_related: 'Схожі фільми', o_related_tv: 'Схожі серіали', o_details: 'Детальніше', o_continue: 'Продовжити', fav_added: 'Додано до закладок', tl: 'Мова трейлера', tl_descr: 'Якою мовою шукати трейлер в онлайні. Якщо немає — англійською', tl_auto: 'Як в інтерфейсі', rates: 'Рейтинги в онлайні', rates_descr: 'Які показувати, не більше 4', rates_max: 'Не більше 4 рейтингів', rate_rtu: 'Rotten Tomatoes (глядачі)', rate_kp: 'Кінопошук', fav_removed: 'Видалено із закладок', o_left: 'лишилось {n}', o_h: ' год', o_director: 'Режисер', o_creator: 'Автори', o_grid: 'Сітка', o_list: 'Список', o_voice: 'Озвучення', o_source: 'Джерело', o_min: ' хв', o_episodes: 'Епізодів: {n}', o_watched: 'Переглянуто {a} з {b} • лишилось {c}', kino: 'Ключ Kino API', kino_descr: 'Необовʼязково. Рейтинги Кінопошуку та аніме (Shikimori, MyAnimeList), описи й кадри серій, пропуск заставок. Ключ: kinoapi.lampac.dev', kino_wait: 'Перевіряємо ключ…', kino_ok: 'Ключ працює', kino_bad: 'Ключ не підійшов' },
+        en: { oc: 'Online page cover', oc_descr: 'What to show at the top of the online page', oc_cover: 'Cover', oc_full: 'Full cover', oc_trailer: 'Trailer', demo_prof: 'Test: profiles in the menu', demo_prof_descr: 'Shows 8 test profiles in the side menu so you can see the row without a profiles plugin', demo_prof_add: 'A profiles plugin would open “add profile” here', profiles: 'Profiles', profile_add: 'Add', hero: 'Slider on Home', hero_descr: 'Turn off to bring back Lampa\'s Now watching row', all: 'All', fav_empty_t: 'Your favorites', fav_empty_d: 'Add movies and TV shows you like to favorites to quickly find them in this section.', fav_update: 'Update', ep_n: 'Episode {n}', interested: 'You checked out', o_eps: 'Episodes', next_ep: 'Next', o_season: 'Season', tap: 'Card tap', tap_descr: 'Movies and series on Home, in Search and lists', tap_watch: 'Same as Watch', tap_card: 'Lampa movie page', s_home: 'Home', s_online: 'Online', s_tests: 'For testing', watch_act: 'Watch button', watch_act_descr: 'What opens when you tap Watch on the home screen', w_online: 'Online', w_torrents: 'Torrents', movie: 'Movie', series: 'Series', watch: 'Watch', more: 'More', edit_menu: 'Edit Menu', reset: 'Reset', done: 'Done', notifications: 'Notifications', search_placeholder: 'Movies, series, people', profile_name: 'Menu name', profile_name_descr: 'Shown at the top of the side menu', quality: 'Quality on posters', quality_descr: 'Alloha, then torrents (JacRed)', feed_movie: 'Out in', feed_series: 'New series in', feed_episode: 'New episode', feed_episodes: 'New episodes', feed_many: 'New notifications', feed_empty: 'Nothing new yet', feed_continue: 'Continue', role_actor: 'Actor', role_actress: 'Actress', role_director: 'Director', role_producer: 'Producer', role_writer: 'Writer', less: 'Less', o_reversed: 'Reversed', o_original: 'Original', o_seen: 'Watched', o_budget: 'Budget', o_revenue: 'Box office', o_cast: 'Cast', o_related: 'Related Movies', o_related_tv: 'Related Shows', o_details: 'Details', o_continue: 'Continue', fav_added: 'Added to Favorites', tl: 'Trailer language', tl_descr: 'Which language to look for the trailer in. Falls back to English', tl_auto: 'Same as interface', rates: 'Ratings on the online page', rates_descr: 'Which to show, up to 4', rates_max: 'Up to 4 ratings', rate_rtu: 'Rotten Tomatoes (audience)', rate_kp: 'Kinopoisk', fav_removed: 'Removed from Favorites', o_left: '{n} left', o_h: 'h', o_director: 'Director', o_creator: 'Created by', o_grid: 'Grid', o_list: 'List', o_voice: 'Voice-over', o_source: 'Source', o_min: 'm', o_episodes: 'Episodes: {n}', o_watched: 'Watched {a} of {b} • {c} left', kino: 'Kino API key', kino_descr: 'Optional. Kinopoisk and anime ratings (Shikimori, MyAnimeList), episode descriptions and stills, intro skipping. Key: kinoapi.lampac.dev', kino_wait: 'Checking the key…', kino_ok: 'The key works', kino_bad: 'The key was rejected' }
     };
 
     function lang() {
@@ -3233,6 +3233,18 @@
                 }
             });
 
+            // Kino API — личный ключ: рейтинги, описания серий, пропуск заставок
+            add({
+                param: { name: 'mobui_kino_key', type: 'input', values: '', default: '', placeholder: 'kino_live_…' },
+                field: { name: t('kino'), description: t('kino_descr') },
+                onRender: function (item) { self.kinoState(item); },
+                onChange: function () {
+                    Kino.mem = {};
+                    Kino.marks = {};
+                    self.kinoState($('.settings-param[data-name="mobui_kino_key"]'));
+                }
+            });
+
             // ---- Для тестов (внизу) ----
             // Рейтинги берутся из Trakt и Alloha — без ключей у пользователя
             title('mobui_t_tests', t('s_tests'));
@@ -3243,6 +3255,21 @@
             });
             // Версия плагина — последней строкой, чтобы было видно, что обновление подтянулось
             title('mobui_t_version', 'Fluidity ' + VERSION);
+        },
+
+        // Под полем ключа Kino API — работает ли он
+        kinoState: function (item) {
+            var d = $(item).find('.settings-param__descr');
+            if (!d.length) return;
+            // само поле показывает ключ — прячем его середину
+            var v = $(item).find('.settings-param__value');
+            var k = Kino.key();
+            if (v.length && k) v.text(k.length > 14 ? k.slice(0, 10) + '…' + k.slice(-4) : k);
+            if (!k) { d.text(t('kino_descr')); return; }
+            d.text(t('kino_wait'));
+            Kino.check(function (ok, code) {
+                d.text(ok ? t('kino_ok') : t('kino_bad') + (code ? ' (' + code + ')' : ''));
+            });
         },
 
         decorate: function (body) {
@@ -3535,6 +3562,152 @@
     };
 
     /* ------------------------------------------------------------------ */
+    /* Kino API (kinoapi.lampac.dev): ключ вводит сам пользователь         */
+    /* ------------------------------------------------------------------ */
+
+    // Пока только с личным ключом из настроек Fluidity. Без ключа модуль ничего не делает.
+    // Даёт: рейтинги Кинопоиска / IMDb / Shikimori / MyAnimeList, русские описания и кадры
+    // серий (в том числе аниме со сквозной нумерацией) и метки заставок/титров для плеера Lampa
+    var Kino = {
+        BASE: 'https://kinoapi.lampac.dev/api/v1',
+        mem: {},
+        wait: {},
+        marks: {},
+
+        key: function () {
+            return String(Lampa.Storage.get('mobui_kino_key', '') || '').trim();
+        },
+
+        // Kino API отдаёт тексты на русском или английском
+        lang: function () {
+            var l = '';
+            try { l = Lampa.Storage.field('tmdb_lang'); } catch (e) { }
+            l = String(l || Lampa.Storage.get('language', 'ru') || 'ru');
+            return l === 'en' ? 'en' : 'ru';
+        },
+
+        // Один запрос на адрес за сессию; одинаковые запросы ждут первый
+        get: function (path, cb) {
+            var key = this.key(), self = this;
+            if (!key) return cb(null);
+            if (Object.prototype.hasOwnProperty.call(this.mem, path)) return cb(this.mem[path]);
+            if (this.wait[path]) return this.wait[path].push(cb);
+            this.wait[path] = [cb];
+            $.ajax({ url: this.BASE + path, headers: { 'X-API-Key': key }, dataType: 'json', timeout: 10000 })
+                .done(function (j) { self.mem[path] = j || null; })
+                .fail(function (x) {
+                    // «не найдено» запоминаем; перегрузку и сбои сети — нет, спросим в следующий раз
+                    if (x && x.status === 404) self.mem[path] = null;
+                })
+                .always(function () {
+                    var list = self.wait[path] || [];
+                    delete self.wait[path];
+                    var v = self.mem[path] || null;
+                    list.forEach(function (f) { try { f(v); } catch (e) { } });
+                });
+        },
+
+        // Проверка ключа из настроек
+        check: function (cb) {
+            var key = this.key();
+            if (!key) return cb(null);
+            $.ajax({ url: this.BASE + '/titles/by/tmdb/27205?type=movie&view=compact', headers: { 'X-API-Key': key }, dataType: 'json', timeout: 10000 })
+                .done(function () { cb(true); })
+                .fail(function (x) { cb(false, x && x.status); });
+        },
+
+        tid: function (movie) {
+            return Online.tmdbId(movie);
+        },
+
+        title: function (movie, cb) {
+            var id = this.tid(movie);
+            if (!id) return cb(null);
+            this.get('/titles/by/tmdb/' + id + '?type=' + (isSeries(movie) ? 'tv' : 'movie') + '&lang=' + this.lang(), function (j) { cb(j && j.data); });
+        },
+
+        episodes: function (tid, season, cb) {
+            this.get('/tv/by/tmdb/' + tid + '/seasons/' + season + '/episodes?lang=' + this.lang(), function (j) { cb((j && j.data) || []); });
+        },
+
+        // Кадр TMDB приходит полным адресом оригинала — берём путь, размер выберет Lampa
+        still: function (url) {
+            var m = String(url || '').match(/image\.tmdb\.org\/t\/p\/[^/]+(\/.+)$/);
+            return m ? m[1] : (url || '');
+        },
+
+        // ---------- пропуск заставок ----------
+
+        // Метки → формат плеера Lampa: { skip: [{ start, end }] } (Lampa сама пропускает
+        // или предлагает пропустить — по своей настройке)
+        segments: function (d) {
+            if (!d) return null;
+            var skip = [];
+            [['introStart', 'introEnd'], ['recapStart', 'recapEnd'], ['creditsStart', 'creditsEnd'], ['previewStart', 'previewEnd']].forEach(function (p) {
+                var a = parseFloat(d[p[0]]), b = parseFloat(d[p[1]]);
+                if (!isNaN(a) && !isNaN(b) && b - a >= 3) skip.push({ start: a, end: b });
+            });
+            return skip.length ? { skip: skip } : null;
+        },
+
+        // Заранее, пока открыт онлайн: к нажатию на серию метки уже будут под рукой
+        loadMarks: function (movie, season) {
+            var id = this.tid(movie), self = this;
+            if (!id || !this.key()) return;
+            if (!isSeries(movie)) {
+                this.get('/titles/by/tmdb/' + id + '/skip-markers?type=movie&view=compact', function (j) {
+                    var s = j && self.segments(j.data);
+                    if (s) self.marks['m' + id] = s;
+                });
+                return;
+            }
+            season = season || 1;
+            this.get('/tv/by/tmdb/' + id + '/seasons/' + season + '/skip-markers?episodes=all&limit=500&view=compact', function (j) {
+                ((j && j.data) || []).forEach(function (e) {
+                    var s = self.segments(e && e.data);
+                    if (s) self.marks[id + '|' + season + '|' + e.episodeNumber] = s;
+                });
+            });
+        },
+
+        // Lampac передаёт в плеер season/episode каждой серии — подставляем метки,
+        // если у источника своих нет
+        attach: function (item) {
+            if (!item || typeof item !== 'object' || item.segments || !this.key()) return;
+            var act = null;
+            try { act = Lampa.Activity.active(); } catch (e) { }
+            var movie = act && act.movie;
+            if (!movie) return;
+            var id = this.tid(movie);
+            var s = isSeries(movie)
+                ? this.marks[id + '|' + (parseInt(item.season, 10) || 1) + '|' + parseInt(item.episode, 10)]
+                : this.marks['m' + id];
+            if (s) item.segments = JSON.parse(JSON.stringify(s));
+        },
+
+        init: function () {
+            var self = this;
+            var P = Lampa.Player;
+            if (!P || P.mobuiKino) return;
+            P.mobuiKino = true;
+            if (typeof P.play === 'function') {
+                var play = P.play;
+                P.play = function (data) {
+                    try { self.attach(data); (data && data.playlist || []).forEach(function (x) { self.attach(x); }); } catch (e) { }
+                    return play.apply(this, arguments);
+                };
+            }
+            if (typeof P.playlist === 'function') {
+                var playlist = P.playlist;
+                P.playlist = function (list) {
+                    try { (list || []).forEach(function (x) { self.attach(x); }); } catch (e) { }
+                    return playlist.apply(this, arguments);
+                };
+            }
+        }
+    };
+
+    /* ------------------------------------------------------------------ */
     /* Данные для онлайна: плашка, Alloha, рейтинги, «Похожие»             */
     /* ------------------------------------------------------------------ */
 
@@ -3635,7 +3808,9 @@
             { id: 'mc', name: 'Metacritic', label: 'Metacritic' },
             { id: 'trakt', name: 'Trakt', label: 'Trakt' },
             { id: 'lb', name: 'Letterboxd', label: 'Letterboxd' },
-            { id: 'tmdb', name: 'TMDB', label: 'TMDB' }
+            { id: 'tmdb', name: 'TMDB', label: 'TMDB' },
+            { id: 'shiki', name: 'Shikimori', label: 'Shikimori' },
+            { id: 'mal', name: 'MyAnimeList', label: 'MyAnimeList' }
         ],
 
         // По умолчанию: для русского интерфейса — с Кинопоиском, иначе — с Metacritic
@@ -3747,6 +3922,28 @@
                         out.al = 1;
                         if (parseFloat(r.kp)) out.kp = out.kp || parseFloat(r.kp);
                         if (parseFloat(r.imdb)) out.imdb = out.imdb || parseFloat(r.imdb);
+                    }
+                    finish();
+                });
+            }
+
+            // Kino API — только с личным ключом: Кинопоиск напрямую (и для русских фильмов,
+            // которых нет у Alloha), IMDb, Shikimori и MyAnimeList для аниме
+            if (Kino.key() && !out.kn) {
+                pending++;
+                Kino.title(movie, function (d) {
+                    var R = d && d.ratings;
+                    if (R) {
+                        out.kn = 1;
+                        var v = function (x) { var n = parseFloat(x && typeof x === 'object' ? x.value : x); return isNaN(n) ? 0 : n; };
+                        if (v(R.kinopoisk)) out.kp = v(R.kinopoisk);
+                        if (v(R.imdb)) out.imdb = out.imdb || v(R.imdb);
+                        if (v(R.shikimori)) out.shiki = v(R.shikimori);
+                        if (v(R.myAnimeList)) out.mal = v(R.myAnimeList);
+                        (R.omdb || []).forEach(function (x) {
+                            if (x.Source === 'Rotten Tomatoes' && !out.rt) out.rt = parseInt(x.Value, 10) || 0;
+                            if (x.Source === 'Metacritic' && !out.mc) out.mc = parseInt(x.Value, 10) || 0;
+                        });
                     }
                     finish();
                 });
@@ -4618,6 +4815,7 @@
         rates: function (object) {
             var self = this;
             var st = object.mobuiOnline;
+            if (!isSeries(st.movie)) Kino.loadMarks(st.movie);
             Ratings.get(st.movie, st.details || {}, function (r) {
                 st.rates = r;
                 self.drawRates(object);
@@ -4638,6 +4836,8 @@
                 mc: r.mc,
                 trakt: r.trakt,
                 lb: r.lb,
+                shiki: r.shiki,
+                mal: r.mal,
                 tmdb: parseFloat(d.vote_average || m.vote_average || 0)
             };
             var fmt = function (id, v) {
@@ -5443,6 +5643,35 @@
             } catch (e) { }
         },
 
+        // Чего нет на TMDB на языке Lampa: сначала Kino API (русские описания, названия и кадры;
+        // у аниме со сквозной нумерацией — под номерами источника), потом английский TMDB
+        fallback: function (object, tid, path, srcSeason, offset, absolute) {
+            var self = this;
+            var english = function () { if (path) self.english(object, path, srcSeason, offset, absolute); };
+            if (!Kino.key()) return english();
+            this.kinoSeason(object, tid, srcSeason, english);
+        },
+
+        kinoSeason: function (object, tid, srcSeason, done) {
+            var st = object.mobuiOnline, self = this;
+            Kino.episodes(tid, srcSeason, function (list) {
+                var en = Kino.lang() === 'en', got = false;
+                st.still = st.still || {};
+                st.name = st.name || {};
+                list.forEach(function (e) {
+                    var k = srcSeason + ':' + e.episode_number;
+                    var text = en ? (e.overview_en || e.overview_ru) : (e.overview_ru || e.overview_en);
+                    var name = en ? (e.name_en || e.name_ru) : (e.name_ru || e.name_en);
+                    if (!st.desc[k] && text) { st.desc[k] = text; got = true; }
+                    if (!st.name[k] && name && !genericEpTitle(name)) { st.name[k] = name; got = true; }
+                    if (!st.still[k] && e.still_path) { st.still[k] = Kino.still(e.still_path); got = true; }
+                    if (!st.epi[k]) { st.epi[k] = { date: e.air_date || '', vote: e.rating_tmdb || e.rating_imdb || 0, run: e.runtime || 0 }; got = true; }
+                });
+                if (got) { EPI[st.movie.id] = st.epi; self.sync(object); }
+                done();
+            });
+        },
+
         tmdbSeason: function (object, tid, tmdbSeason, done) {
             try {
                 Lampa.Api.sources.tmdb.get('tv/' + tid + '/season/' + tmdbSeason, {}, function (json) { done(json || {}); }, function () { done(null); });
@@ -5458,14 +5687,15 @@
 
             if (!st.seasonsAsked[season]) {
                 st.seasonsAsked[season] = true;
+                Kino.loadMarks(st.movie, season);
                 this.tmdbSeason(object, tid, season, function (json) {
                     st.seasonDone = st.seasonDone || {};
                     st.seasonDone[season] = true;
                     if (json) {
                         st.tmdbCount[season] = (json.episodes || []).length;
                         var r = self.fillSeason(object, season, 0, json);
-                        if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + season, season, 0, false);
-                    }
+                        if (r.missing.length) self.fallback(object, tid, 'tv/' + tid + '/season/' + season, season, 0, false);
+                    } else self.fallback(object, tid, '', season, 0, false);
                     self.sync(object);
                 });
                 return;
@@ -5504,7 +5734,7 @@
                 self.tmdbSeason(object, tid, q.n, function (json) {
                     if (json) {
                         var r = self.fillSeason(object, 1, q.offset, json);
-                        if (r.missing.length) self.english(object, 'tv/' + tid + '/season/' + q.n, 1, q.offset, r.absolute);
+                        if (r.missing.length) self.fallback(object, tid, 'tv/' + tid + '/season/' + q.n, 1, q.offset, r.absolute);
                         self.sync(object);
                     }
                     next();
@@ -7086,7 +7316,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, MainScroll, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online];
+        var parts = [TapGuard, MainScroll, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online, Kino];
 
         parts.forEach(function (part) {
             try { part.init(); }
