@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Собирает fluidity.js из src/: иконки (SVG из Figma) + стили + код."""
+"""Собирает fluidity.js из src/: иконки (SVG из Figma) + стили + код (src/js/*.js по порядку)."""
 import json
 import os
 import re
@@ -72,8 +72,13 @@ def main():
     css = re.sub(r'\s+', ' ', css)
     css = re.sub(r'\s*([{};,>])\s*', r'\1', css).strip()
 
-    with open(os.path.join(SRC, 'main.js'), encoding='utf-8') as fh:
-        js = fh.read()
+    # Код разбит по модулям в src/js/ — склеиваются по порядку имён (00-…, 01-…)
+    js_dir = os.path.join(SRC, 'js')
+    js = ''
+    for f in sorted(os.listdir(js_dir)):
+        if f.endswith('.js'):
+            with open(os.path.join(js_dir, f), encoding='utf-8') as fh:
+                js += fh.read()
 
     js = js.replace('/*@ICONS@*/{}', json.dumps(icons, ensure_ascii=False))
     js = js.replace("/*@CSS@*/''", json.dumps(css, ensure_ascii=False))

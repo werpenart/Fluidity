@@ -1680,25 +1680,6 @@ body.mobui .player-panel { padding-bottom: var(--mu-safe-bottom) !important; }
 body.mobui .selectbox__content,
 body.mobui .modal__content { padding-bottom: var(--mu-safe-bottom); }
 
-/* Диагностика экрана */
-.mobui-diag {
-    /* Только показывает — касания проходят насквозь, иначе блок закрывал переключатели в настройках */
-    pointer-events: none;
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    top: 40%;
-    z-index: 9999;
-    margin: 0;
-    padding: 12px;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.85);
-    color: #7CFC9A;
-    font: 500 11px/16px var(--mu-mono);
-    white-space: pre-wrap;
-    word-break: break-all;
-}
-
 /* Плашка о новых уведомлениях — над табами, в стиле таббара */
 .mobui-toast {
     position: fixed;
@@ -3090,7 +3071,6 @@ body.mobui-player-open { background: #000 !important; background-color: #000 !im
 body.mobui-player-open .mobui-bg,
 body.mobui-player-open > .background { visibility: hidden !important; }
 /* Диагностика поверх плеера: сверху, не перехватывает касания */
-body.mobui-player-open .mobui-diag { top: 8px; left: 18%; right: 18%; z-index: 100000; pointer-events: none; font-size: 10px; line-height: 14px; }
 /* Иконки в пунктах шторок (меню «Ещё» плеера и т. п.) — 24px, как в меню и настройках */
 body.mobui .selectbox-item__icon:has(> svg) { margin-right: 16px !important; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
 body.mobui .selectbox-item__icon > svg { width: 24px !important; height: 24px !important; display: block; color: #fff; }
