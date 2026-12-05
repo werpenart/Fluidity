@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.89**
+Current version: **0.3.90**
 
-**0.3.61–0.3.89**
+**0.3.61–0.3.90**
+- Anime episode stills: with a Kino API key, each episode gets its own frame from AniList (Crunchyroll stills), matched via Kino API's MyAnimeList/AniList episode mapping — instead of TMDB stills that often don't match anime numbering.
 - Kino API (optional personal key, Settings → Fluidity → Online): Kinopoisk rating straight from Kinopoisk (also for Russian titles Alloha doesn't know), Shikimori and MyAnimeList for anime; episode descriptions, titles and stills TMDB lacks (in Russian, including anime with continuous numbering); intro, recap and credits markers handed to Lampa's player, which skips them per its own setting.
 - Search: a title typed in Russian is now found even when TMDB's language is Ukrainian (and vice versa). Fluidity also asks TMDB in the other language and mixes the results in; exact title matches go first. Example: «Начало» now shows Inception first.
 - Clean-up: removed the «Transparent status bar (experiment)» and «Screen diagnostics» settings and the optional OMDb / Kinopoisk API key fields (ratings already come from Trakt and Alloha without keys). Fixed a small leak: the full cover's resize handler stayed attached after leaving the page. The code is now split into modules (`src/js/`) — easier to maintain, the plugin itself is the same single file.

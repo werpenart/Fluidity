@@ -1485,7 +1485,7 @@
                 pic.mobuiHd = true;
                 var low = pic.src;
                 var hd = new Image();
-                hd.onload = function () { pic.src = hd.src; };
+                hd.onload = function () { if (!pic.mobuiThumb) pic.src = hd.src; };
                 hd.src = low.replace('/t/p/w300/', '/t/p/w780/');
             }
             var key = season + ':' + num;
@@ -1500,6 +1500,20 @@
                     sm0[key] = { seen: es0.seen, pct: es0.pct };
                 }
                 return;
+            }
+
+            // Кадр серии аниме с AniList (по сопоставлению Kino API) — вместо кадра TMDB
+            var thumb = st.thumb && st.thumb[key];
+            if (thumb && el.data('mobuiThumb') !== thumb) {
+                var tbox = el.find('.online-prestige__img');
+                var tim = tbox.find('> img')[0];
+                if (tim) {
+                    el.data('mobuiThumb', thumb).data('mobuiStill', 1).data('mobuiBd', 1);
+                    tim.mobuiHd = true;
+                    tim.mobuiThumb = true;
+                    tim.onload = function () { tbox.addClass('online-prestige__img--loaded'); tbox.find('.online-prestige__loader').remove(); };
+                    tim.src = thumb;
+                }
             }
 
             // Кадр серии, которую Lampac не нашёл в TMDB (сквозная нумерация аниме) — ставим сами
@@ -1693,7 +1707,26 @@
                     if (!st.epi[k]) { st.epi[k] = { date: e.air_date || '', vote: e.rating_tmdb || e.rating_imdb || 0, run: e.runtime || 0 }; got = true; }
                 });
                 if (got) { EPI[st.movie.id] = st.epi; self.sync(object); }
+                self.animeThumbs(object, srcSeason, list);
                 done();
+            });
+        },
+
+        // Кадры серий аниме с AniList по сопоставлению из Kino API — точнее кадров TMDB
+        animeThumbs: function (object, srcSeason, list) {
+            var st = object.mobuiOnline, self = this, by = {};
+            list.forEach(function (e) {
+                var a = e && e.anime_mapping;
+                if (!a || !a.anilist_id || !a.mal_episode_number) return;
+                (by[a.anilist_id] = by[a.anilist_id] || []).push([srcSeason + ':' + e.episode_number, a.mal_episode_number]);
+            });
+            Object.keys(by).forEach(function (aid) {
+                Kino.anilist(aid, function (map) {
+                    var got = false;
+                    st.thumb = st.thumb || {};
+                    by[aid].forEach(function (p) { if (map[p[1]] && st.thumb[p[0]] !== map[p[1]]) { st.thumb[p[0]] = map[p[1]]; got = true; } });
+                    if (got) self.sync(object);
+                });
             });
         },
 
@@ -1719,7 +1752,7 @@
                     if (json) {
                         st.tmdbCount[season] = (json.episodes || []).length;
                         var r = self.fillSeason(object, season, 0, json);
-                        if (r.missing.length) self.fallback(object, tid, 'tv/' + tid + '/season/' + season, season, 0, false);
+                        if (r.missing.length || Kino.key()) self.fallback(object, tid, r.missing.length ? 'tv/' + tid + '/season/' + season : '', season, 0, false);
                     } else self.fallback(object, tid, '', season, 0, false);
                     self.sync(object);
                 });
