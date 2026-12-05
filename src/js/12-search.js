@@ -61,7 +61,9 @@
             var wrap = function (orig) {
                 var fn = function (params, oncomplete) {
                     params = params || {};
+                    // экран поиска передаёт запрос уже закодированным для адреса
                     var query = String(params.query || '');
+                    try { query = decodeURIComponent(query); } catch (e) { }
                     var page = parseInt(params.page, 10) || 1;
                     if (!/[а-яёіїєґ]/i.test(query) || page > 1 || typeof oncomplete !== 'function') return orig.apply(this, arguments);
 
