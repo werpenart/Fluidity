@@ -20,7 +20,6 @@
         mixLang: function () {
             var src = Lampa.Api && Lampa.Api.sources && Lampa.Api.sources.tmdb;
             if (!src || !src.search || src.search.mobuiMix) return;
-            var orig = src.search;
 
             var norm = function (v) { return String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-яіїєґ]+/gi, ' ').trim(); };
             var label = function (type) {
@@ -59,38 +58,53 @@
                 return items;
             };
 
-            src.search = function (params, oncomplete) {
-                params = params || {};
-                var query = String(params.query || '');
-                var page = parseInt(params.page, 10) || 1;
-                if (!/[а-яёіїєґ]/i.test(query) || page > 1 || typeof oncomplete !== 'function') return orig.apply(this, arguments);
+            var wrap = function (orig) {
+                var fn = function (params, oncomplete) {
+                    params = params || {};
+                    var query = String(params.query || '');
+                    var page = parseInt(params.page, 10) || 1;
+                    if (!/[а-яёіїєґ]/i.test(query) || page > 1 || typeof oncomplete !== 'function') return orig.apply(this, arguments);
 
-                // язык, на котором Lampa спрашивает TMDB (настройка «Язык TMDB»), а не язык интерфейса
-                var ui = '';
-                try { ui = Lampa.Storage.field('tmdb_lang'); } catch (e) { }
-                ui = String(ui || Lampa.Storage.get('language', 'ru') || 'ru').toLowerCase();
-                var extra = ui === 'ru' ? 'uk' : 'ru';
-                var mine = null, theirs = {}, left = 2, late = false, sent = false;
-                var send = function () {
-                    if (sent || mine === null || (left > 0 && !late)) return;
-                    sent = true;
-                    var out = mine;
-                    try { out = merge(mine.slice(), theirs, norm(query)); } catch (e) { }
-                    oncomplete(out);
+                    // язык, на котором Lampa спрашивает TMDB (настройка «Язык TMDB»), а не язык интерфейса
+                    var ui = '';
+                    try { ui = Lampa.Storage.field('tmdb_lang'); } catch (e) { }
+                    ui = String(ui || Lampa.Storage.get('language', 'ru') || 'ru').toLowerCase();
+                    var extra = ui === 'ru' ? 'uk' : 'ru';
+                    var mine = null, theirs = {}, left = 2, late = false, sent = false;
+                    var send = function () {
+                        if (sent || mine === null || (left > 0 && !late)) return;
+                        sent = true;
+                        var out = mine;
+                        try { out = merge(mine.slice(), theirs, norm(query)); } catch (e) { }
+                        oncomplete(out);
+                    };
+                    var ask = function (type) {
+                        var url = Lampa.TMDB.api('search/' + type + '?query=' + encodeURIComponent(query) + '&api_key=' + Lampa.TMDB.key() + '&language=' + extra);
+                        $.ajax({ url: url, dataType: 'json', timeout: 6000 })
+                            .done(function (j) { theirs[type] = (j && j.results) || []; })
+                            .always(function () { left--; send(); });
+                    };
+                    // ответ на соседнем языке задерживается — не держим поиск дольше 6 с
+                    setTimeout(function () { late = true; send(); }, 6000);
+                    ask('movie');
+                    ask('tv');
+                    orig.call(this, params, function (items) { mine = items || []; send(); });
                 };
-                var ask = function (type) {
-                    var url = Lampa.TMDB.api('search/' + type + '?query=' + encodeURIComponent(query) + '&api_key=' + Lampa.TMDB.key() + '&language=' + extra);
-                    $.ajax({ url: url, dataType: 'json', timeout: 6000 })
-                        .done(function (j) { theirs[type] = (j && j.results) || []; })
-                        .always(function () { left--; send(); });
-                };
-                // ответ на соседнем языке задерживается — не держим поиск дольше 6 с
-                setTimeout(function () { late = true; send(); }, 6000);
-                ask('movie');
-                ask('tv');
-                orig.call(this, params, function (items) { mine = items || []; send(); });
+                fn.mobuiMix = true;
+                return fn;
             };
-            src.search.mobuiMix = true;
+
+            // Экран поиска берёт TMDB через discovery() (там своя ссылка на функцию поиска),
+            // поэтому подменяем и её, и сам Api.sources.tmdb.search
+            src.search = wrap(src.search);
+            if (typeof src.discovery === 'function') {
+                var disc = src.discovery;
+                src.discovery = function () {
+                    var d = disc.apply(this, arguments);
+                    if (d && typeof d.search === 'function' && !d.search.mobuiMix) d.search = wrap(d.search);
+                    return d;
+                };
+            }
         },
 
         decorate: function () {
