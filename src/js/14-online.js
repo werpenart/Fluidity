@@ -172,6 +172,14 @@
                 if (!f[0] || e.source !== f[0].contentWindow) return;
                 var d;
                 try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+                // Владелец запретил встраивать ролик (ошибка 150/101) — берём следующий трейлер
+                if (d && d.event === 'onError') {
+                    var next = self.nextTrailer(st);
+                    end();
+                    if (next) { st.trailerAsked = false; self.trailerTime(object); }
+                    else self.sync(object);
+                    return;
+                }
                 var dur = d && d.info && d.info.duration;
                 if (dur > 0) { st.trailerDur = dur; end(); self.sync(object); }
             };
@@ -183,6 +191,16 @@
             });
             f.attr('src', 'https://www.youtube-nocookie.com/embed/' + st.trailerKey + '?mute=1&playsinline=1&controls=0&enablejsapi=1&origin=' + origin);
             $('body').append(f);
+        },
+
+        // Следующий трейлер из списка (предыдущий нельзя встраивать). Нет — трейлера нет
+        nextTrailer: function (st) {
+            var list = st.trailerList || [];
+            var i = list.indexOf(st.trailerKey);
+            st.trailerKey = list[i + 1] || null;
+            st.trailerDur = 0;
+            st.trailerPlayDur = 0;
+            return st.trailerKey;
         },
 
         // «Похожие» после списка: рекомендации TMDB, если их нет — similar. Карточки как на главной
@@ -334,6 +352,7 @@
                 Lampa.Api.sources.tmdb.get(url, {}, function (json) {
                     var list = (json.results || []).filter(function (v) { return v.site === 'YouTube' && /trailer|teaser/i.test(v.type || ''); });
                     list.sort(function (a, b) { return rank(b) - rank(a); });
+                    st.trailerList = list.map(function (v) { return v.key; });
                     if (list[0]) {
                         st.trailerKey = list[0].key;
                         if (coverMode() === 'trailer') { st.trailer = list[0].key; self.fillCover(object); }
@@ -597,6 +616,31 @@
                         if (!frame[0] || e.source !== frame[0].contentWindow) return;
                         var d;
                         try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+                        // Ролик нельзя встраивать (ошибка 150/101: так решил владелец) — следующий
+                        // трейлер из списка; кончились — обычная обложка вместо трейлера
+                        if (d && d.event === 'onError') {
+                            var nk = Online.nextTrailer(st);
+                            started = false; playing = false; cover = null; resume = null;
+                            box.removeClass('playing resuming idle paused ui');
+                            if (nk) {
+                                st.trailer = nk;
+                                key = nk;
+                                thumb.attr('src', 'https://i.ytimg.com/vi/' + nk + '/maxresdefault.jpg');
+                                send('loadVideoById', [nk]);
+                                send('mute');
+                            } else {
+                                st.trailer = null;
+                                clearInterval(vis);
+                                window.removeEventListener('message', onMsg);
+                                head.find('.mobui-online__bottom').prepend(head.find('.mobui-online__watch'));
+                                head.find('.mobui-online__actions').remove();
+                                box.remove();
+                                head.removeClass('mobui-online--trailer');
+                                Online.fillCover(object);
+                                Online.sync(object);
+                            }
+                            return;
+                        }
                         var info = d && d.info;
                         if (!info) return;
                         var st0 = info.playerState;
