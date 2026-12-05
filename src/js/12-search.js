@@ -13,8 +13,8 @@
             }
         },
 
-        // TMDB ищет по названию только на языке интерфейса (и оригинальному). С украинским
-        // интерфейсом «Начало» не находит «Inception» (он там «Початок»), с русским — наоборот.
+        // TMDB ищет по названию только на языке запроса (и оригинальному). С украинским
+        // языком TMDB «Начало» не находит «Inception» (он там «Початок»), с русским — наоборот.
         // Если запрос кириллицей, дополнительно спрашиваем TMDB на соседнем языке и подмешиваем
         // найденное; точные совпадения названия поднимаем наверх (по популярности)
         mixLang: function () {
@@ -65,7 +65,10 @@
                 var page = parseInt(params.page, 10) || 1;
                 if (!/[а-яёіїєґ]/i.test(query) || page > 1 || typeof oncomplete !== 'function') return orig.apply(this, arguments);
 
-                var ui = (Lampa.Storage.get('language', 'ru') + '').toLowerCase();
+                // язык, на котором Lampa спрашивает TMDB (настройка «Язык TMDB»), а не язык интерфейса
+                var ui = '';
+                try { ui = Lampa.Storage.field('tmdb_lang'); } catch (e) { }
+                ui = String(ui || Lampa.Storage.get('language', 'ru') || 'ru').toLowerCase();
                 var extra = ui === 'ru' ? 'uk' : 'ru';
                 var mine = null, theirs = {}, left = 2, late = false, sent = false;
                 var send = function () {
