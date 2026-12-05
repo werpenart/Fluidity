@@ -428,16 +428,9 @@
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__watch'), function () {
-                // ещё не вышел — трейлер в плеере Lampa, так же, как его запускает карточка фильма
+                // ещё не вышел — свой экран трейлера: стартует сразу без звука, звук — кнопкой
                 if (st.soon && st.trailerKey) {
-                    try {
-                        Lampa.Player.play({
-                            title: st.movie.title || st.movie.name || '',
-                            url: 'https://www.youtube.com/watch?v=' + st.trailerKey,
-                            youtube: true,
-                            id: st.trailerKey
-                        });
-                    } catch (e) { }
+                    TrailerScreen.open(st.trailerKey, st.movie.title || st.movie.name || '');
                     return;
                 }
                 if (st.next) st.next.trigger('hover:enter');

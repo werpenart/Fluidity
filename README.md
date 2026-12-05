@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.91**
+Current version: **0.3.92**
 
-**0.3.61–0.3.91**
+**0.3.61–0.3.92**
+- «Watch trailer» opens Fluidity's own trailer screen instead of Lampa's player: the video starts right away without sound (iPhone allows autoplay only muted), «Turn on sound» or YouTube's own button enables it. No ads before the video.
 - Not released yet (e.g. Avengers: Doomsday): instead of Watch the online page shows «Watch trailer • 2:36» — the trailer opens in Lampa's player. The length is read from YouTube itself.
 - Anime episode stills: with a Kino API key, each episode gets its own frame from AniList (Crunchyroll stills), matched via Kino API's MyAnimeList/AniList episode mapping — instead of TMDB stills that often don't match anime numbering.
 - Kino API (optional personal key, Settings → Fluidity → Online): Kinopoisk rating straight from Kinopoisk (also for Russian titles Alloha doesn't know), Shikimori and MyAnimeList for anime; episode descriptions, titles and stills TMDB lacks (in Russian, including anime with continuous numbering); intro, recap and credits markers handed to Lampa's player, which skips them per its own setting.
