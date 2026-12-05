@@ -6,8 +6,106 @@
         init: function () {
             var self = this;
 
+            this.mixLang();
+
             if (window.MutationObserver) {
                 new MutationObserver(function () { self.decorate(); }).observe($('.main-search')[0] || document.body, { childList: true, subtree: true });
+            }
+        },
+
+        // TMDB ищет по названию только на языке запроса (и оригинальному). С украинским
+        // языком TMDB «Начало» не находит «Inception» (он там «Початок»), с русским — наоборот.
+        // Если запрос кириллицей, дополнительно спрашиваем TMDB на соседнем языке и подмешиваем
+        // найденное; точные совпадения названия поднимаем наверх (по популярности)
+        mixLang: function () {
+            var src = Lampa.Api && Lampa.Api.sources && Lampa.Api.sources.tmdb;
+            if (!src || !src.search || src.search.mobuiMix) return;
+
+            var norm = function (v) { return String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-яіїєґ]+/gi, ' ').trim(); };
+            var label = function (type) {
+                try { return Lampa.Lang.translate(type === 'movie' ? 'menu_movies' : 'menu_tv'); } catch (e) { return type; }
+            };
+
+            // Подмешиваем найденное на соседнем языке в разделы «Фильмы» и «Сериалы»
+            var merge = function (items, theirs, query) {
+                ['movie', 'tv'].forEach(function (type) {
+                    var add = theirs[type] || [];
+                    var sec = null;
+                    items.forEach(function (it) { if (it && it.type === type) sec = it; });
+                    if (!add.length && !sec) return;
+                    if (!sec) {
+                        sec = { type: type, title: label(type), results: [], page: 1, total_pages: 1, total_results: 0 };
+                        items.splice(type === 'movie' ? 0 : (items[0] && items[0].type === 'movie' ? 1 : 0), 0, sec);
+                    }
+                    var have = {};
+                    sec.results.forEach(function (r) { have[r.id] = r; });
+                    add.forEach(function (r) {
+                        var alt = r.title || r.name;
+                        if (have[r.id]) { have[r.id].mobuiAlt = alt; return; }
+                        r.mobuiAlt = alt;
+                        sec.results.push(r);
+                        have[r.id] = r;
+                    });
+                    var exact = function (r) {
+                        return [r.title, r.name, r.original_title, r.original_name, r.mobuiAlt].some(function (v) { return v && norm(v) === query; });
+                    };
+                    var top = [], rest = [];
+                    sec.results.forEach(function (r) { (exact(r) ? top : rest).push(r); });
+                    top.sort(function (x, y) { return (y.popularity || 0) - (x.popularity || 0); });
+                    sec.results = top.concat(rest);
+                    sec.total_results = Math.max(sec.total_results || 0, sec.results.length);
+                });
+                return items;
+            };
+
+            var wrap = function (orig) {
+                var fn = function (params, oncomplete) {
+                    params = params || {};
+                    // экран поиска передаёт запрос уже закодированным для адреса
+                    var query = String(params.query || '');
+                    try { query = decodeURIComponent(query); } catch (e) { }
+                    var page = parseInt(params.page, 10) || 1;
+                    if (!/[а-яёіїєґ]/i.test(query) || page > 1 || typeof oncomplete !== 'function') return orig.apply(this, arguments);
+
+                    // язык, на котором Lampa спрашивает TMDB (настройка «Язык TMDB»), а не язык интерфейса
+                    var ui = '';
+                    try { ui = Lampa.Storage.field('tmdb_lang'); } catch (e) { }
+                    ui = String(ui || Lampa.Storage.get('language', 'ru') || 'ru').toLowerCase();
+                    var extra = ui === 'ru' ? 'uk' : 'ru';
+                    var mine = null, theirs = {}, left = 2, late = false, sent = false;
+                    var send = function () {
+                        if (sent || mine === null || (left > 0 && !late)) return;
+                        sent = true;
+                        var out = mine;
+                        try { out = merge(mine.slice(), theirs, norm(query)); } catch (e) { }
+                        oncomplete(out);
+                    };
+                    var ask = function (type) {
+                        var url = Lampa.TMDB.api('search/' + type + '?query=' + encodeURIComponent(query) + '&api_key=' + Lampa.TMDB.key() + '&language=' + extra);
+                        $.ajax({ url: url, dataType: 'json', timeout: 6000 })
+                            .done(function (j) { theirs[type] = (j && j.results) || []; })
+                            .always(function () { left--; send(); });
+                    };
+                    // ответ на соседнем языке задерживается — не держим поиск дольше 6 с
+                    setTimeout(function () { late = true; send(); }, 6000);
+                    ask('movie');
+                    ask('tv');
+                    orig.call(this, params, function (items) { mine = items || []; send(); });
+                };
+                fn.mobuiMix = true;
+                return fn;
+            };
+
+            // Экран поиска берёт TMDB через discovery() (там своя ссылка на функцию поиска),
+            // поэтому подменяем и её, и сам Api.sources.tmdb.search
+            src.search = wrap(src.search);
+            if (typeof src.discovery === 'function') {
+                var disc = src.discovery;
+                src.discovery = function () {
+                    var d = disc.apply(this, arguments);
+                    if (d && typeof d.search === 'function' && !d.search.mobuiMix) d.search = wrap(d.search);
+                    return d;
+                };
             }
         },
 

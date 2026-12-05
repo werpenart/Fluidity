@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.87**
+**0.3.61–0.3.88**
+- Search: a title typed in Russian is now found even when TMDB's language is Ukrainian (and vice versa). Fluidity also asks TMDB in the other language and mixes the results in; exact title matches go first. Example: «Начало» now shows Inception first.
 - Clean-up: removed the «Transparent status bar (experiment)» and «Screen diagnostics» settings and the optional OMDb / Kinopoisk API key fields (ratings already come from Trakt and Alloha without keys). Fixed a small leak: the full cover's resize handler stayed attached after leaving the page. The code is now split into modules (`src/js/`) — easier to maintain, the plugin itself is the same single file.
 - Online page opens noticeably faster: our own redraws of the list no longer count as «Lampac is still updating» (that extended the skeleton every time), the settle wait is shorter, and «Related» (≈20 Trakt/TMDB requests) loads only after the page is shown. «You checked out» adds the opened card only once Home is really off screen. Removed leftover test code (solid/transparent background tests).
 - Full cover: the glass header no longer blinks when another online page is still open in the history (e.g. after coming from Search).
