@@ -428,9 +428,9 @@
                 self.sync(object);
             });
             onTap(head.find('.mobui-online__watch'), function () {
-                // ещё не вышел — свой экран трейлера: стартует сразу без звука, звук — кнопкой
+                // ещё не вышел — трейлер в плеере Lampa, но со стартом без звука (иначе iPhone ждёт Play)
                 if (st.soon && st.trailerKey) {
-                    TrailerScreen.open(st.trailerKey, st.movie.title || st.movie.name || '');
+                    TrailerMute.play(st.trailerKey, st.movie.title || st.movie.name || '');
                     return;
                 }
                 if (st.next) st.next.trigger('hover:enter');

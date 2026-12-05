@@ -1,76 +1,79 @@
     /* ------------------------------------------------------------------ */
-    /* Экран трейлера (кнопка «Смотреть трейлер» у ещё не вышедших)        */
+    /* Трейлер в плеере Lampa: старт без звука («Смотреть трейлер»)        */
     /* ------------------------------------------------------------------ */
 
-    // Плеер Lampa запускает YouTube со звуком — iPhone такое без нажатия на само видео не пускает
-    // и Lampa просит нажать Play. Здесь ролик стартует сразу без звука (это iOS разрешает),
-    // звук — одной кнопкой. youtube-nocookie: без рекламы перед роликом
-    var TrailerScreen = {
-        el: null,
-        onMsg: null,
+    // Плеер Lampa запускает YouTube со звуком — iPhone такое без нажатия на само видео не пускает,
+    // и Lampa просит нажать Play. Без звука iOS запускает ролик сам. Поэтому для нашей кнопки
+    // «Смотреть трейлер» просим у моста YouTube в Lampa (youtube.html) старт без звука,
+    // а поверх плеера — кнопка «Включить звук». Мост лежит на том же сервере, что и Lampa,
+    // поэтому до его плеера можно дотянуться напрямую
+    var TrailerMute = {
+        armed: 0,
+        frame: null,
+        btn: null,
 
-        open: function (key, title) {
-            var self = this;
+        play: function (key, title) {
             if (!key) return;
-            this.close(true);
-
-            var origin = encodeURIComponent(location.origin);
-            var el = $('<div class="mobui-trailer">' +
-                '<div class="mobui-trailer__top">' +
-                    '<div class="mobui-trailer__back">' + icon('chevron-left') + '</div>' +
-                    '<div class="mobui-trailer__title"></div>' +
-                '</div>' +
-                '<div class="mobui-trailer__video"><iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen frameborder="0"></iframe></div>' +
-                '<div class="mobui-trailer__sound">' + icon('volume-x') + '<span></span></div>' +
-            '</div>');
-            el.find('.mobui-trailer__title').text(title || '');
-            el.find('.mobui-trailer__sound span').text(t('tr_sound'));
-            var frame = el.find('iframe');
-            // свои кнопки YouTube (пауза, перемотка, звук) остаются — они работают и на iPhone
-            frame.attr('src', 'https://www.youtube-nocookie.com/embed/' + key + '?autoplay=1&mute=1&playsinline=1&controls=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=' + origin + '&widget_referrer=' + origin);
-            $('body').append(el).addClass('mobui-trailer-open');
-            this.el = el;
-
-            var send = function (func) {
-                try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*'); } catch (e) { }
-            };
-            var sound = el.find('.mobui-trailer__sound');
-            frame.on('load', function () {
-                var ping = function () { try { frame[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui-tr' }), '*'); } catch (e) { } };
-                ping(); setTimeout(ping, 600); setTimeout(ping, 1800);
-            });
-            // звук включили кнопкой YouTube — наша кнопка больше не нужна
-            this.onMsg = function (e) {
-                if (!frame[0] || e.source !== frame[0].contentWindow) return;
-                var d;
-                try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
-                var info = d && d.info;
-                if (info && info.muted === false) sound.addClass('hide');
-            };
-            window.addEventListener('message', this.onMsg);
-
-            onTap(sound, function () {
-                send('unMute');
-                send('playVideo');
-                sound.addClass('hide');
-            });
-            onTap(el.find('.mobui-trailer__back'), function () { self.close(); });
-
-            Lampa.Controller.add('mobui_trailer', {
-                toggle: function () { },
-                back: function () { self.close(); }
-            });
-            Lampa.Controller.toggle('mobui_trailer');
+            this.armed = Date.now();
+            Lampa.Player.play({ title: title || '', url: 'https://www.youtube.com/watch?v=' + key, youtube: true, id: key });
         },
 
-        close: function (silent) {
-            if (!this.el) return;
-            if (this.onMsg) window.removeEventListener('message', this.onMsg);
-            this.onMsg = null;
-            this.el.remove();
-            this.el = null;
-            $('body').removeClass('mobui-trailer-open');
-            if (!silent) Lampa.Controller.toggle('content');
+        sameOrigin: function (url) {
+            try { return new URL(url, location.href).origin === location.origin; } catch (e) { return false; }
+        },
+
+        // Lampa задаёт адрес моста одной строкой с mute=0 — подменяем на mute=1 только для
+        // трейлера, запущенного нашей кнопкой (и только если мост на нашем сервере)
+        hook: function (el, url) {
+            if (!this.armed || Date.now() - this.armed > 10000) return url;
+            if (typeof url !== 'string' || url.indexOf('youtube.html') < 0 || url.indexOf('bridgeId=') < 0) return url;
+            if (!this.sameOrigin(url)) { this.armed = 0; return url; }
+            this.armed = 0;
+            this.frame = el;
+            var self = this;
+            setTimeout(function () { self.button(); }, 0);
+            return url.replace(/([?&])mute=0/, '$1mute=1');
+        },
+
+        bridge: function () {
+            try { return this.frame && this.frame.contentWindow && this.frame.contentWindow.player; } catch (e) { return null; }
+        },
+
+        button: function () {
+            var self = this;
+            this.drop();
+            var btn = $('<div class="mobui-yt-sound">' + icon('volume-x') + '<span></span></div>');
+            btn.find('span').text(t('tr_sound'));
+            onTap(btn, function () {
+                var p = self.bridge();
+                try { if (p) { p.unMute(); p.setVolume(100); p.playVideo(); } } catch (e) { }
+                self.drop();
+            });
+            $('body').append(btn);
+            this.btn = btn;
+        },
+
+        drop: function () {
+            if (this.btn) { this.btn.remove(); this.btn = null; }
+        },
+
+        init: function () {
+            var self = this;
+            try {
+                var d = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'src');
+                if (d && d.set && !HTMLIFrameElement.prototype.mobuiTr) {
+                    Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
+                        configurable: true,
+                        enumerable: d.enumerable,
+                        get: d.get,
+                        set: function (v) { d.set.call(this, self.armed ? self.hook(this, v) : v); }
+                    });
+                    HTMLIFrameElement.prototype.mobuiTr = true;
+                }
+            } catch (e) { }
+            try {
+                Lampa.Player.listener.follow('destroy', function () { self.drop(); self.frame = null; self.armed = 0; });
+            } catch (e) { }
         }
     };
 
