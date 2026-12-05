@@ -73,6 +73,38 @@
             return m ? m[1] : (url || '');
         },
 
+        // ---------- кадры серий аниме ----------
+
+        // У TMDB кадры аниме часто не те (сезоны по аркам, сквозные номера). Kino API знает,
+        // какая это серия на MyAnimeList / AniList (anime_mapping), а AniList отдаёт к сериям
+        // кадры Crunchyroll («Episode 12 - …»). Один запрос на тайтл AniList, без ключа
+        thumbs: {},
+        thumbWait: {},
+        anilist: function (id, cb) {
+            var self = this;
+            id = parseInt(id, 10);
+            if (!id) return cb({});
+            if (this.thumbs[id]) return cb(this.thumbs[id]);
+            if (this.thumbWait[id]) return this.thumbWait[id].push(cb);
+            this.thumbWait[id] = [cb];
+            var map = {};
+            $.ajax({
+                url: 'https://graphql.anilist.co', type: 'POST', contentType: 'application/json', dataType: 'json', timeout: 10000,
+                data: JSON.stringify({ query: 'query($id:Int){Media(id:$id,type:ANIME){streamingEpisodes{title thumbnail}}}', variables: { id: id } })
+            }).done(function (j) {
+                var list = (j && j.data && j.data.Media && j.data.Media.streamingEpisodes) || [];
+                list.forEach(function (x) {
+                    var m = String(x.title || '').match(/^\s*(?:Episode|Ep\.?)\s*(\d+)/i);
+                    if (m && x.thumbnail && !map[+m[1]]) map[+m[1]] = x.thumbnail;
+                });
+                self.thumbs[id] = map;
+            }).always(function () {
+                var l = self.thumbWait[id] || [];
+                delete self.thumbWait[id];
+                l.forEach(function (f) { try { f(map); } catch (e) { } });
+            });
+        },
+
         // ---------- пропуск заставок ----------
 
         // Метки → формат плеера Lampa: { skip: [{ start, end }] } (Lampa сама пропускает
