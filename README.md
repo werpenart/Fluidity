@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.3.97**
+Current version: **0.3.98**
 
-**0.3.61–0.3.97**
+**0.3.61–0.3.98**
+- When a source finds no exact match and offers alternatives, they're shown in Fluidity's style: a «No exact match. Did you mean» heading and full-width rows with poster, title, year and an arrow (they used to be squeezed into two columns with cut-off titles). The empty Watch button and the List/Grid toggle are hidden there.
 - Episodes without a still are no longer empty or «broken image»: they show the same picture as the «Frame» cover.
 - Home slider: not-yet-released titles get «Watch trailer • 2:36» too, like on the online page.
 - Nova Plus: when it's enabled alongside Fluidity, it no longer takes over the online page (it used to hide Fluidity's header, e.g. on «nothing found»). Fluidity's online page is shown, Nova Plus's own block is hidden there.
