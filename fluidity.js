@@ -5377,6 +5377,7 @@
 
             // Варианты «Возможно, вы искали»: строка в нашем стиле со стрелкой; вид «Список/Сетка» к ним
             // не относится — переключатель прячем, пока на странице только варианты
+            var folders = body.find('> .online-prestige--folder');
             folders.each(function () {
                 var fe = $(this);
                 if (fe.hasClass('mobui-fold')) return;
@@ -5468,8 +5469,7 @@
             head.find('.mobui-online__watch span').text(watchLabel);
             // Список ещё не пришёл (и это не «ничего не найдено») — кнопка скелетоном, а не пустое место
             // (заглушка загрузки Lampac — тоже .online-empty, но без заголовка; «ничего нет» — с заголовком)
-            // Источник не нашёл точного совпадения и предлагает варианты (папки) — это ответ, не загрузка
-            var folders = body.find('> .online-prestige--folder');
+            // варианты (папки) — это ответ источника, а не загрузка
             var waiting = !items.length && !body.find('.online-empty__title').length && !folders.length;
             var wbtn = head.find('.mobui-online__watch');
             var wasSkel = wbtn.hasClass('mobui-skel-btn');
