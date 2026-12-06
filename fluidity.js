@@ -1885,10 +1885,11 @@
             } catch (e) { return false; }
         },
 
-        // Логотип: на языке интерфейса, затем английский, затем любой
-        pickLogo: function (logos) {
+        // Логотип: на языке интерфейса, затем английский, затем на языке оригинала (у русского
+        // сериала при украинском интерфейсе часто есть только русский логотип), затем любой
+        pickLogo: function (logos, orig) {
             var lang = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
-            var order = [lang, 'en', null];
+            var order = [lang, 'en', orig || 'en', null];
 
             for (var i = 0; i < order.length; i++) {
                 var found = logos.filter(function (l) { return (l.iso_639_1 || null) === order[i] && !/\.svg$/i.test(l.file_path); });
@@ -1926,7 +1927,11 @@
             var key = (isSeries(card) ? 'tv' : 'movie') + '_' + card.id;
             var c = this.cache[key];
 
-            if (c && Date.now() - c.t < this.TTL) return cb(c);
+            // в старых записях без логотипа не спрашивали логотип на языке оригинала — дозапрашиваем один раз
+            var orig = String(card.original_language || '').toLowerCase();
+            var lang0 = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
+            var needOrig = !!orig && orig !== lang0 && orig !== 'en';
+            if (c && Date.now() - c.t < this.TTL && (c.logo || c.lo || !needOrig)) return cb(c);
 
             if (this.waiting[key]) return this.waiting[key].push(cb);
             this.waiting[key] = [cb];
@@ -1934,7 +1939,9 @@
             var self = this;
             var lang = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
             // Одним запросом: карточка (жанры — в истории Lampa их не хранит) + кадры и логотипы
-            var method = (isSeries(card) ? 'tv' : 'movie') + '/' + card.id + '?append_to_response=images&include_image_language=' + lang + ',en,null';
+            var langs = [lang, 'en'];
+            if (orig && langs.indexOf(orig) < 0) langs.push(orig);
+            var method = (isSeries(card) ? 'tv' : 'movie') + '/' + card.id + '?append_to_response=images&include_image_language=' + langs.join(',') + ',null';
 
             var finish = function (art) {
                 var cbs = self.waiting[key] || [];
@@ -1956,7 +1963,8 @@
                     var art = {
                         backdrops: backs.slice(0, 3).map(function (b) { return b.file_path; }),
                         poster: posters.length ? posters[0].file_path : '',
-                        logo: self.pickLogo(images.logos || []),
+                        logo: self.pickLogo(images.logos || [], orig),
+                        lo: 1,
                         genre: json.genres && json.genres.length ? json.genres[0].name : '',
                         t: Date.now()
                     };
@@ -4359,6 +4367,25 @@
             });
         },
 
+        autoFold: function (st, folders) {
+            var m = st.movie || {};
+            var src = (st.srcQ || '') + '|' + folders.length + '|' + folders.first().text().slice(0, 40);
+            st.autoFolded = st.autoFolded || {};
+            if (st.autoFolded[src]) return;
+            st.autoFolded[src] = true;
+            var norm = function (v) { return String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-яіїєґ]+/gi, ' ').trim(); };
+            var names = [m.name, m.title, m.original_name, m.original_title].map(norm).filter(Boolean);
+            var year = String((isSeries(m) ? m.first_air_date : m.release_date) || '').slice(0, 4);
+            if (!names.length || !year) return;
+            var hits = folders.filter(function () {
+                var fe = $(this);
+                var parts = fe.find('.online-prestige__title').text().split(' / ').map(norm);
+                var y = (fe.find('.online-prestige__info').text().match(/\b(19|20)\d\d\b/) || [''])[0];
+                return y === year && parts.some(function (p) { return names.indexOf(p) >= 0; });
+            });
+            if (hits.length === 1) setTimeout(function () { hits.trigger('hover:enter'); }, 0);
+        },
+
         // Следующий трейлер из списка (предыдущий нельзя встраивать). Нет — трейлера нет
         nextTrailer: function (st) {
             var list = st.trailerList || [];
@@ -5383,7 +5410,14 @@
                 if (fe.hasClass('mobui-fold')) return;
                 fe.addClass('mobui-fold');
                 fe.append('<div class="mobui-fold__go">' + icon('chevron-right') + '</div>');
+                // Lampac экранирует уже экранированные названия: «Wundersch&#246;n» → «Wunderschön»
+                var ft = fe.find('.online-prestige__title');
+                if (/&#?\w+;/.test(ft.text())) { var dec = document.createElement('textarea'); dec.innerHTML = ft.text(); ft.text(dec.value); }
             });
+            // Среди вариантов ровно один с тем же названием и годом — это он: открываем сами
+            // (так Filmix отвечает на новые сериалы без ID Кинопоиска/IMDb, например «Красота»).
+            // Один раз на источник — если человек вернётся к списку, выбирает сам
+            if (folders.length && !body.find('.online-prestige--full').length) this.autoFold(st, folders);
             head.find('.mobui-online__view').toggle(!(folders.length && !body.find('.online-prestige--full').length));
             // над вариантами — пояснение, почему вместо фильма список
             var ftitle = body.find('> .mobui-fold-title');

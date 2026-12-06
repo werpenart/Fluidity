@@ -60,10 +60,11 @@
             } catch (e) { return false; }
         },
 
-        // Логотип: на языке интерфейса, затем английский, затем любой
-        pickLogo: function (logos) {
+        // Логотип: на языке интерфейса, затем английский, затем на языке оригинала (у русского
+        // сериала при украинском интерфейсе часто есть только русский логотип), затем любой
+        pickLogo: function (logos, orig) {
             var lang = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
-            var order = [lang, 'en', null];
+            var order = [lang, 'en', orig || 'en', null];
 
             for (var i = 0; i < order.length; i++) {
                 var found = logos.filter(function (l) { return (l.iso_639_1 || null) === order[i] && !/\.svg$/i.test(l.file_path); });
@@ -101,7 +102,11 @@
             var key = (isSeries(card) ? 'tv' : 'movie') + '_' + card.id;
             var c = this.cache[key];
 
-            if (c && Date.now() - c.t < this.TTL) return cb(c);
+            // в старых записях без логотипа не спрашивали логотип на языке оригинала — дозапрашиваем один раз
+            var orig = String(card.original_language || '').toLowerCase();
+            var lang0 = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
+            var needOrig = !!orig && orig !== lang0 && orig !== 'en';
+            if (c && Date.now() - c.t < this.TTL && (c.logo || c.lo || !needOrig)) return cb(c);
 
             if (this.waiting[key]) return this.waiting[key].push(cb);
             this.waiting[key] = [cb];
@@ -109,7 +114,9 @@
             var self = this;
             var lang = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
             // Одним запросом: карточка (жанры — в истории Lampa их не хранит) + кадры и логотипы
-            var method = (isSeries(card) ? 'tv' : 'movie') + '/' + card.id + '?append_to_response=images&include_image_language=' + lang + ',en,null';
+            var langs = [lang, 'en'];
+            if (orig && langs.indexOf(orig) < 0) langs.push(orig);
+            var method = (isSeries(card) ? 'tv' : 'movie') + '/' + card.id + '?append_to_response=images&include_image_language=' + langs.join(',') + ',null';
 
             var finish = function (art) {
                 var cbs = self.waiting[key] || [];
@@ -131,7 +138,8 @@
                     var art = {
                         backdrops: backs.slice(0, 3).map(function (b) { return b.file_path; }),
                         poster: posters.length ? posters[0].file_path : '',
-                        logo: self.pickLogo(images.logos || []),
+                        logo: self.pickLogo(images.logos || [], orig),
+                        lo: 1,
                         genre: json.genres && json.genres.length ? json.genres[0].name : '',
                         t: Date.now()
                     };

@@ -165,6 +165,25 @@
             });
         },
 
+        autoFold: function (st, folders) {
+            var m = st.movie || {};
+            var src = (st.srcQ || '') + '|' + folders.length + '|' + folders.first().text().slice(0, 40);
+            st.autoFolded = st.autoFolded || {};
+            if (st.autoFolded[src]) return;
+            st.autoFolded[src] = true;
+            var norm = function (v) { return String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-яіїєґ]+/gi, ' ').trim(); };
+            var names = [m.name, m.title, m.original_name, m.original_title].map(norm).filter(Boolean);
+            var year = String((isSeries(m) ? m.first_air_date : m.release_date) || '').slice(0, 4);
+            if (!names.length || !year) return;
+            var hits = folders.filter(function () {
+                var fe = $(this);
+                var parts = fe.find('.online-prestige__title').text().split(' / ').map(norm);
+                var y = (fe.find('.online-prestige__info').text().match(/\b(19|20)\d\d\b/) || [''])[0];
+                return y === year && parts.some(function (p) { return names.indexOf(p) >= 0; });
+            });
+            if (hits.length === 1) setTimeout(function () { hits.trigger('hover:enter'); }, 0);
+        },
+
         // Следующий трейлер из списка (предыдущий нельзя встраивать). Нет — трейлера нет
         nextTrailer: function (st) {
             var list = st.trailerList || [];
@@ -1189,7 +1208,14 @@
                 if (fe.hasClass('mobui-fold')) return;
                 fe.addClass('mobui-fold');
                 fe.append('<div class="mobui-fold__go">' + icon('chevron-right') + '</div>');
+                // Lampac экранирует уже экранированные названия: «Wundersch&#246;n» → «Wunderschön»
+                var ft = fe.find('.online-prestige__title');
+                if (/&#?\w+;/.test(ft.text())) { var dec = document.createElement('textarea'); dec.innerHTML = ft.text(); ft.text(dec.value); }
             });
+            // Среди вариантов ровно один с тем же названием и годом — это он: открываем сами
+            // (так Filmix отвечает на новые сериалы без ID Кинопоиска/IMDb, например «Красота»).
+            // Один раз на источник — если человек вернётся к списку, выбирает сам
+            if (folders.length && !body.find('.online-prestige--full').length) this.autoFold(st, folders);
             head.find('.mobui-online__view').toggle(!(folders.length && !body.find('.online-prestige--full').length));
             // над вариантами — пояснение, почему вместо фильма список
             var ftitle = body.find('> .mobui-fold-title');
