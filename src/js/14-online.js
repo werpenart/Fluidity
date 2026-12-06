@@ -178,7 +178,7 @@
             if (!names.length || !year) return;
             // «Красота 2026» и «Красота / The Beauty 2026» — оба подходят по году и русскому названию,
             // но у второго другое оригинальное. Сначала ищем, где совпадают все названия
-            var weak = [], strong = [];
+            var strong = [];
             folders.each(function () {
                 var fe = $(this);
                 var parts = fe.find('.online-prestige__title').text().split(' / ').map(norm).filter(Boolean);
@@ -186,9 +186,10 @@
                 if (y !== year || !parts.length) return;
                 var hit = parts.map(function (p) { return names.indexOf(p) >= 0; });
                 if (hit.every(Boolean)) strong.push(fe);
-                else if (hit.some(Boolean)) weak.push(fe);
             });
-            var pick = strong.length === 1 ? strong[0] : (!strong.length && weak.length === 1 ? weak[0] : null);
+            // Только полное совпадение: «Красота / The Beauty» с другим оригинальным названием —
+            // другой сериал, его серии не открываем, даже если он единственный похожий
+            var pick = strong.length === 1 ? strong[0] : null;
             if (pick) setTimeout(function () { pick.trigger('hover:enter'); }, 0);
         },
 
