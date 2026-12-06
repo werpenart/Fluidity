@@ -3458,3 +3458,6 @@ html, body { overscroll-behavior-y: none; }
     white-space: nowrap;
 }
 .mobui-yt-sound svg { width: 24px; height: 24px; }
+
+/* Nova Plus на странице онлайна: Fluidity делает её сама — блок Nova Plus прячем */
+.mobui-nova-off .nova-plus-root { display: none !important; }
