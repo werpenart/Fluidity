@@ -1662,6 +1662,13 @@
                 $(el).find('.card').each(function () { if (this.mobui_card && !this.mobui_wide) { this.mobui_card = false; $(this).find('.mobui-card').remove(); } });
                 this.scan(el);
 
+                // Ряд Lampa «Продолжить просмотр» (только сериалы) успевал показаться раньше нашего
+                // (фильмы и сериалы) и через мгновение подменялся им — карточки «скакали». Если наш
+                // ряд будет, ряд Lampa прячем сразу, как только он появился
+                var own = false, any = false;
+                $(el).find('.card').each(function () { any = true; if (this.card_data && this.card_data.mobui_continue) own = true; });
+                try { if (any && !own && Continue.items().length) el.classList.add('mobui-hidden-line'); } catch (e) { }
+
                 var self = this;
                 self.hideDuplicates($(el).parent());
                 self.moveWide($(el).parent());
