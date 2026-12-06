@@ -390,7 +390,7 @@
 
             // Explorer Lampa дописывает в карточку заглушки («Фильм не найден»), поэтому
             // у сериала берём name, а настоящее название уточняем из TMDB
-            head.find('.mobui-online__title').text(tv ? (m.name || m.original_name || '') : (m.title || m.original_title || ''));
+            head.find('.mobui-online__title').text(tv ? (m.name || m.original_name || '') : (m.mobuiTitle || m.title || m.original_title || ''));
             head.find('.mobui-online__descr').text(m.overview || '');
             head.toggleClass('mobui-online--tv', tv);
 

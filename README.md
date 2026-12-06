@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.4.1**
+Current version: **0.4.2**
 
-**0.3.61–0.4.1**
+**0.3.61–0.4.2**
+- Russian films and series with the interface or TMDB language set to something else (e.g. English): sources are searched by the original Russian title («Красота», not «Beauty») — Lampac sources are Russian-language sites and often can't find the translation. The page still shows the translated title.
 - Source alternatives: an entry is opened automatically only if both its titles match exactly (e.g. «Красота» 2026). «Красота / The Beauty» — a different series with the same Russian title — is no longer opened by mistake.
 - Local films and series (e.g. Russian): the cover uses TMDB's official frames with the title in the original language instead of a text-free frame with a logo. Foreign titles with an English or interface-language logo stay as before.
 - Switching sources back and forth (e.g. Filmix → Aladin → Filmix) no longer loses the episodes: when you return to a source that offers a list of alternatives, the matching title is opened automatically again. The «Reverse» button is hidden while only the list of alternatives is shown.

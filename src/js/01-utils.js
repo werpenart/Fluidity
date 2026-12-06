@@ -500,6 +500,18 @@
         if (!movie.title) movie.title = movie.name || movie.original_name || '';
         if (!movie.original_title) movie.original_title = movie.original_name || movie.title;
 
+        // Русский фильм или сериал при другом языке TMDB: источники Lampac — русскоязычные сайты,
+        // по переводу («Beauty» вместо «Красота») они его не находят. Ищем по оригинальному названию,
+        // а на экране показываем перевод
+        var tl = '';
+        try { tl = Lampa.Storage.field('tmdb_lang'); } catch (e) { }
+        tl = String(tl || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
+        var origTitle = movie.original_title || movie.original_name || '';
+        if (String(movie.original_language || '').toLowerCase() === 'ru' && tl !== 'ru' && origTitle && origTitle !== movie.title) {
+            movie.mobuiTitle = movie.title;
+            movie.title = origTitle;
+        }
+
         var id = Lampa.Utils.hash(isSeries(movie) ? (movie.original_name || movie.original_title) : movie.original_title);
         var all = Lampa.Storage.get('clarification_search', '{}') || {};
 
