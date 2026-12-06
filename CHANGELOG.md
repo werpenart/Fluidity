@@ -6,7 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.98**
+**0.3.61–0.3.99**
+- Online: when a source (e.g. Filmix for new Russian series like «Красота») can't match the title itself and offers a list, and exactly one entry has the same title and year, Fluidity opens it automatically. HTML codes in alternative titles (`&#246;`) are shown as letters.
+- Logos and covers: if there's no logo in the interface language or English, the logo in the title's original language is used (e.g. Russian for a Russian series with a Ukrainian interface). No logo at all — the cover uses a frame with the title already drawn on it, in the interface or original language.
 - When a source finds no exact match and offers alternatives, they're shown in Fluidity's style: a «No exact match. Did you mean» heading and full-width rows with poster, title, year and an arrow (they used to be squeezed into two columns with cut-off titles). The empty Watch button and the List/Grid toggle are hidden there.
 - Episodes without a still are no longer empty or «broken image»: they show the same picture as the «Frame» cover.
 - Home slider: not-yet-released titles get «Watch trailer • 2:36» too, like on the online page.

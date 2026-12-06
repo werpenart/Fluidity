@@ -60,10 +60,11 @@
             } catch (e) { return false; }
         },
 
-        // Логотип: на языке интерфейса, затем английский, затем любой
-        pickLogo: function (logos) {
+        // Логотип: на языке интерфейса, затем английский, затем на языке оригинала (у русского
+        // сериала при украинском интерфейсе часто есть только русский логотип), затем любой
+        pickLogo: function (logos, orig) {
             var lang = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
-            var order = [lang, 'en', null];
+            var order = [lang, 'en', orig || 'en', null];
 
             for (var i = 0; i < order.length; i++) {
                 var found = logos.filter(function (l) { return (l.iso_639_1 || null) === order[i] && !/\.svg$/i.test(l.file_path); });
@@ -101,7 +102,12 @@
             var key = (isSeries(card) ? 'tv' : 'movie') + '_' + card.id;
             var c = this.cache[key];
 
-            if (c && Date.now() - c.t < this.TTL) return cb(c);
+            // в старых записях без логотипа не спрашивали логотип на языке оригинала — дозапрашиваем один раз
+            var orig = String(card.original_language || '').toLowerCase();
+            var lang0 = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
+            var needOrig = !!orig && orig !== lang0 && orig !== 'en';
+            // старые записи без логотипа: тогда не искали логотип на языке оригинала и кадры с названием — один раз дозапрашиваем
+            if (c && Date.now() - c.t < this.TTL && (c.logo || c.ti || (!needOrig && c.lo))) return cb(c);
 
             if (this.waiting[key]) return this.waiting[key].push(cb);
             this.waiting[key] = [cb];
@@ -109,7 +115,9 @@
             var self = this;
             var lang = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
             // Одним запросом: карточка (жанры — в истории Lampa их не хранит) + кадры и логотипы
-            var method = (isSeries(card) ? 'tv' : 'movie') + '/' + card.id + '?append_to_response=images&include_image_language=' + lang + ',en,null';
+            var langs = [lang, 'en'];
+            if (orig && langs.indexOf(orig) < 0) langs.push(orig);
+            var method = (isSeries(card) ? 'tv' : 'movie') + '/' + card.id + '?append_to_response=images&include_image_language=' + langs.join(',') + ',null';
 
             var finish = function (art) {
                 var cbs = self.waiting[key] || [];
@@ -128,10 +136,23 @@
                     // Постер без текста — для обложки «Полный кавер» на странице онлайна
                     var posters = (images.posters || []).filter(function (b) { return !b.iso_639_1; });
 
+                    // Логотипа нет (часто у местных сериалов) — берём кадры, где название уже нарисовано,
+                    // на языке интерфейса или оригинала (например, русский кадр у русского сериала)
+                    var logo = self.pickLogo(images.logos || [], orig);
+                    var titled = [];
+                    if (!logo) {
+                        var pref = [lang, orig].filter(Boolean);
+                        titled = (images.backdrops || []).filter(function (b) { return b.iso_639_1 && pref.indexOf(b.iso_639_1) >= 0; });
+                        titled.sort(function (a, b) { return pref.indexOf(a.iso_639_1) - pref.indexOf(b.iso_639_1); });
+                    }
+
                     var art = {
-                        backdrops: backs.slice(0, 3).map(function (b) { return b.file_path; }),
+                        backdrops: (titled.length ? titled : backs).slice(0, 3).map(function (b) { return b.file_path; }),
+                        titled: titled.length > 0,
+                        ti: 1,
                         poster: posters.length ? posters[0].file_path : '',
-                        logo: self.pickLogo(images.logos || []),
+                        logo: logo,
+                        lo: 1,
                         genre: json.genres && json.genres.length ? json.genres[0].name : '',
                         t: Date.now()
                     };
