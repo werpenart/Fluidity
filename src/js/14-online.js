@@ -1191,6 +1191,10 @@
                 fe.append('<div class="mobui-fold__go">' + icon('chevron-right') + '</div>');
             });
             head.find('.mobui-online__view').toggle(!(folders.length && !body.find('.online-prestige--full').length));
+            // над вариантами — пояснение, почему вместо фильма список
+            var ftitle = body.find('> .mobui-fold-title');
+            if (folders.length && !ftitle.length) $('<div class="mobui-fold-title"></div>').text(t('o_pick')).insertBefore(folders.first());
+            else if (!folders.length) ftitle.remove();
             head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
             head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
             // Сортировка только у сериала; подпись — что будет по нажатию

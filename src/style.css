@@ -3514,3 +3514,4 @@ body.mobui-onl .mobui-fold .online-prestige__info { font: 500 12px/16px var(--mu
 body.mobui-onl .mobui-fold .online-prestige-split { margin: 0 6px; opacity: 0.6; }
 .mobui-fold__go { flex-shrink: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; opacity: 0.48; }
 .mobui-fold__go svg { width: 24px; height: 24px; }
+body.mobui-onl .scroll__body > .mobui-fold-title { grid-column: 1 / -1; font: 600 20px/28px var(--mu-sans); color: #fff; margin: 8px 0 0; }
