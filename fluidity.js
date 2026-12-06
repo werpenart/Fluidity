@@ -5278,10 +5278,21 @@
             if (head[0].parentNode !== body[0] || body[0].firstChild !== head[0]) body.prepend(head);
             // Nova Plus перестраивает ту же страницу онлайна по-своему: прячет всё, кроме своего блока
             // (и нашу шапку на «не найдено»). Fluidity уже делает эту страницу — снимаем с неё область
-            // Nova Plus (все его стили завязаны на этот класс) и прячем его блок. Он может вернуть
-            // класс — поэтому при каждой синхронизации
-            var nova = head.closest('.nova-plus-scope');
-            if (nova.length) nova.removeClass('nova-plus-scope nova-plus-chips').addClass('mobui-nova-off');
+            // Nova Plus (все его стили завязаны на этот класс) и прячем его блок. Nova Plus возвращает
+            // класс — следим и снимаем снова (не больше 50 раз, чтобы не спорить бесконечно)
+            var nova = head.closest('.nova-plus-scope, .mobui-nova-off');
+            if (nova.length && !nova[0].mobuiNova) {
+                var nel = nova[0], fights = 0;
+                var off = function () {
+                    if (!/\bnova-plus-(scope|chips)\b/.test(nel.className) || fights > 50) return;
+                    fights++;
+                    nel.classList.remove('nova-plus-scope', 'nova-plus-chips');
+                };
+                nel.classList.add('mobui-nova-off');
+                off();
+                nel.mobuiNova = new MutationObserver(off);
+                nel.mobuiNova.observe(nel, { attributes: true, attributeFilter: ['class'] });
+            }
             var sc = scrollerOf(body[0]);
             if (sc && !sc.mobuiTop) {
                 sc.mobuiTop = true;
