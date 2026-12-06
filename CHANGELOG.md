@@ -6,7 +6,9 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.3.95**
+**0.3.61–0.3.96**
+- Home slider: not-yet-released titles get «Watch trailer • 2:36» too, like on the online page.
+- Nova Plus: when it's enabled alongside Fluidity, it no longer takes over the online page (it used to hide Fluidity's header, e.g. on «nothing found»). Fluidity's online page is shown, Nova Plus's own block is hidden there.
 - Trailer: if the video's owner forbids playing it outside YouTube (e.g. Van Helsing), the next trailer is taken; if none can be played, the regular cover is shown instead of a frozen player. Same for the «Watch trailer» button.
 - «Trailer» cover: the video shows almost immediately (≈2 s instead of 5+), also on replay. Like Lampa's player, the YouTube player is made much larger than the block, so YouTube's title, mute badge and logo sit far outside it — no more hiding them under the poster in slow motion.
 - «Watch trailer» is back in Lampa's player, but starts right away without sound — no extra Play tap on iPhone; a «Turn on sound» button over the player enables sound.

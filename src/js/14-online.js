@@ -150,47 +150,19 @@
         },
 
         // Фильм (или сериал) ещё не вышел: даты нет или она позже сегодняшней
-        upcoming: function (m, d) {
-            d = d || {};
-            var date = isSeries(m) ? (d.first_air_date || m.first_air_date) : (d.release_date || m.release_date);
-            if (!date) return !!(d.status && d.status !== 'Released' && d.status !== 'Returning Series' && d.status !== 'Ended' && d.status !== 'Canceled');
-            var t = new Date(date + 'T00:00:00').getTime();
-            return !isNaN(t) && t > Date.now();
-        },
+        upcoming: function (m, d) { return Trailers.upcoming(m, d); },
 
-        // Длительность ролика: YouTube без ключа её не отдаёт, поэтому на полсекунды открываем
-        // невидимый плеер — он сразу присылает длительность — и закрываем
+        // Кнопка «Смотреть трейлер • 2:36»: первый ролик, который можно встроить, и его длительность
         trailerTime: function (object) {
             var st = object.mobuiOnline, self = this;
             if (!st.trailerKey || st.trailerAsked) return;
             st.trailerAsked = true;
-            var origin = encodeURIComponent(location.origin);
-            var f = $('<iframe referrerpolicy="strict-origin-when-cross-origin" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>');
-            f.css({ position: 'fixed', left: '-4000px', top: 0, width: '320px', height: '180px', opacity: 0, pointerEvents: 'none' });
-            var end = function () { window.removeEventListener('message', onMsg); clearTimeout(timer); f.remove(); };
-            var onMsg = function (e) {
-                if (!f[0] || e.source !== f[0].contentWindow) return;
-                var d;
-                try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
-                // Владелец запретил встраивать ролик (ошибка 150/101) — берём следующий трейлер
-                if (d && d.event === 'onError') {
-                    var next = self.nextTrailer(st);
-                    end();
-                    if (next) { st.trailerAsked = false; self.trailerTime(object); }
-                    else self.sync(object);
-                    return;
-                }
-                var dur = d && d.info && d.info.duration;
-                if (dur > 0) { st.trailerDur = dur; end(); self.sync(object); }
-            };
-            var timer = setTimeout(end, 15000);
-            window.addEventListener('message', onMsg);
-            f.on('load', function () {
-                var ping = function () { try { f[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui-dur' }), '*'); } catch (e) { } };
-                ping(); setTimeout(ping, 600); setTimeout(ping, 1800);
+            var from = (st.trailerList || []).slice(Math.max(0, (st.trailerList || []).indexOf(st.trailerKey)));
+            Trailers.probe(from.length ? from : [st.trailerKey], function (key, dur) {
+                st.trailerKey = key;
+                st.trailerDur = dur || 0;
+                self.sync(object);
             });
-            f.attr('src', 'https://www.youtube-nocookie.com/embed/' + st.trailerKey + '?mute=1&playsinline=1&controls=0&enablejsapi=1&origin=' + origin);
-            $('body').append(f);
         },
 
         // Следующий трейлер из списка (предыдущий нельзя встраивать). Нет — трейлера нет
@@ -326,41 +298,20 @@
         },
 
         // Язык трейлера из настроек: «как в интерфейсе» или конкретный; запасной — английский
-        trailerLang: function () {
-            var v = Lampa.Storage.get('mobui_trailer_lang', 'auto');
-            if (v === 'auto' || !v) v = Lampa.Storage.get('language', 'ru') || 'ru';
-            return v;
-        },
-
         trailer: function (object) {
             var self = this;
             var st = object.mobuiOnline;
             var m = st.movie;
-            var lang = this.trailerLang();
-            var done = function () { st.trailerDone = true; self.sync(object); };
-            // TMDB отдаёт ролики на языке запроса плюс перечисленные в include_video_language
-            var url = (isSeries(m) ? 'tv/' : 'movie/') + m.id + '/videos?include_video_language=' + lang + ',en,null';
-            var rank = function (v) {
-                var r = 0;
-                if (v.iso_639_1 === lang) r += 100;
-                else if (v.iso_639_1 === 'en') r += 50;
-                if (v.type === 'Trailer') r += 10;
-                if (v.official) r += 5;
-                return r;
-            };
-            try {
-                Lampa.Api.sources.tmdb.get(url, {}, function (json) {
-                    var list = (json.results || []).filter(function (v) { return v.site === 'YouTube' && /trailer|teaser/i.test(v.type || ''); });
-                    list.sort(function (a, b) { return rank(b) - rank(a); });
-                    st.trailerList = list.map(function (v) { return v.key; });
-                    if (list[0]) {
-                        st.trailerKey = list[0].key;
-                        if (coverMode() === 'trailer') { st.trailer = list[0].key; self.fillCover(object); }
-                        else if (self.upcoming(m, st.details)) self.trailerTime(object);
-                    }
-                    done();
-                }, done);
-            } catch (e) { st.trailerDone = true; }
+            Trailers.list(m, function (keys) {
+                st.trailerList = keys;
+                if (keys[0]) {
+                    st.trailerKey = keys[0];
+                    if (coverMode() === 'trailer') { st.trailer = keys[0]; self.fillCover(object); }
+                    else if (self.upcoming(m, st.details)) self.trailerTime(object);
+                }
+                st.trailerDone = true;
+                self.sync(object);
+            });
         },
 
         // ---------- шапка ----------
@@ -1131,6 +1082,23 @@
 
             this.guard(body[0], head[0]);
             if (head[0].parentNode !== body[0] || body[0].firstChild !== head[0]) body.prepend(head);
+            // Nova Plus перестраивает ту же страницу онлайна по-своему: прячет всё, кроме своего блока
+            // (и нашу шапку на «не найдено»). Fluidity уже делает эту страницу — снимаем с неё область
+            // Nova Plus (все его стили завязаны на этот класс) и прячем его блок. Nova Plus возвращает
+            // класс — следим и снимаем снова (не больше 50 раз, чтобы не спорить бесконечно)
+            var nova = head.closest('.nova-plus-scope, .mobui-nova-off');
+            if (nova.length && !nova[0].mobuiNova) {
+                var nel = nova[0], fights = 0;
+                var off = function () {
+                    if (!/\bnova-plus-(scope|chips)\b/.test(nel.className) || fights > 50) return;
+                    fights++;
+                    nel.classList.remove('nova-plus-scope', 'nova-plus-chips');
+                };
+                nel.classList.add('mobui-nova-off');
+                off();
+                nel.mobuiNova = new MutationObserver(off);
+                nel.mobuiNova.observe(nel, { attributes: true, attributeFilter: ['class'] });
+            }
             var sc = scrollerOf(body[0]);
             if (sc && !sc.mobuiTop) {
                 sc.mobuiTop = true;
