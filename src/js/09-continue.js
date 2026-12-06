@@ -34,6 +34,8 @@
                     // Встаём туда же, где Lampa ставит свой ряд: после «Сейчас смотрят»
                     // и «Рекомендуем посмотреть» (если он есть)
                     this.index = 1 + (Continue.hasRecomend(params) ? 1 : 0);
+                    // со слайдером — в самое начало, чтобы ряд рисовался сразу (см. «Вы интересовались»)
+                    try { if (Hero.on()) this.index = 0; } catch (e) { }
                     var results = Continue.items();
                     if (!results.length) return;
 
