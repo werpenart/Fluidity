@@ -189,3 +189,5 @@ else Lampa.Listener.follow('fluidity', function (e) { if (e.type === 'ready') my
 ```
 python3 build.py
 ```
+
+Как устроен код, как проверять и выпускать версии и почему сделано именно так: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).

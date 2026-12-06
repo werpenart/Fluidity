@@ -189,3 +189,5 @@ Build into a single `fluidity.js`:
 ```
 python3 build.py
 ```
+
+How the code is organised, how to test and release, and why things are done the way they are (in Russian): [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
