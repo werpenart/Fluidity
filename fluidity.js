@@ -1931,7 +1931,8 @@
             var orig = String(card.original_language || '').toLowerCase();
             var lang0 = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
             var needOrig = !!orig && orig !== lang0 && orig !== 'en';
-            if (c && Date.now() - c.t < this.TTL && (c.logo || c.lo || !needOrig)) return cb(c);
+            // старые записи без логотипа: тогда не искали логотип на языке оригинала и кадры с названием — один раз дозапрашиваем
+            if (c && Date.now() - c.t < this.TTL && (c.logo || c.ti || (!needOrig && c.lo))) return cb(c);
 
             if (this.waiting[key]) return this.waiting[key].push(cb);
             this.waiting[key] = [cb];
@@ -1960,10 +1961,22 @@
                     // Постер без текста — для обложки «Полный кавер» на странице онлайна
                     var posters = (images.posters || []).filter(function (b) { return !b.iso_639_1; });
 
+                    // Логотипа нет (часто у местных сериалов) — берём кадры, где название уже нарисовано,
+                    // на языке интерфейса или оригинала (например, русский кадр у русского сериала)
+                    var logo = self.pickLogo(images.logos || [], orig);
+                    var titled = [];
+                    if (!logo) {
+                        var pref = [lang, orig].filter(Boolean);
+                        titled = (images.backdrops || []).filter(function (b) { return b.iso_639_1 && pref.indexOf(b.iso_639_1) >= 0; });
+                        titled.sort(function (a, b) { return pref.indexOf(a.iso_639_1) - pref.indexOf(b.iso_639_1); });
+                    }
+
                     var art = {
-                        backdrops: backs.slice(0, 3).map(function (b) { return b.file_path; }),
+                        backdrops: (titled.length ? titled : backs).slice(0, 3).map(function (b) { return b.file_path; }),
+                        titled: titled.length > 0,
+                        ti: 1,
                         poster: posters.length ? posters[0].file_path : '',
-                        logo: self.pickLogo(images.logos || [], orig),
+                        logo: logo,
                         lo: 1,
                         genre: json.genres && json.genres.length ? json.genres[0].name : '',
                         t: Date.now()
