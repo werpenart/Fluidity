@@ -1181,6 +1181,15 @@
             if (voice) head.find('.mobui-online__voice b').text(voice.subtitle || '');
             if (season && !flat) head.find('.mobui-online__season b').text(season.subtitle || '');
 
+            // Варианты «Возможно, вы искали»: строка в нашем стиле со стрелкой; вид «Список/Сетка» к ним
+            // не относится — переключатель прячем, пока на странице только варианты
+            folders.each(function () {
+                var fe = $(this);
+                if (fe.hasClass('mobui-fold')) return;
+                fe.addClass('mobui-fold');
+                fe.append('<div class="mobui-fold__go">' + icon('chevron-right') + '</div>');
+            });
+            head.find('.mobui-online__view').toggle(!(folders.length && !items.length));
             head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
             head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
             // Сортировка только у сериала; подпись — что будет по нажатию
@@ -1265,7 +1274,9 @@
             head.find('.mobui-online__watch span').text(watchLabel);
             // Список ещё не пришёл (и это не «ничего не найдено») — кнопка скелетоном, а не пустое место
             // (заглушка загрузки Lampac — тоже .online-empty, но без заголовка; «ничего нет» — с заголовком)
-            var waiting = !items.length && !body.find('.online-empty__title').length;
+            // Источник не нашёл точного совпадения и предлагает варианты (папки) — это ответ, не загрузка
+            var folders = body.find('> .online-prestige--folder');
+            var waiting = !items.length && !body.find('.online-empty__title').length && !folders.length;
             var wbtn = head.find('.mobui-online__watch');
             var wasSkel = wbtn.hasClass('mobui-skel-btn');
             wbtn.toggleClass('mobui-skel-btn', waiting && !next && !st.soon).css('visibility', (next || waiting || st.soon) ? '' : 'hidden');

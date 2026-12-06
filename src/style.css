@@ -3461,3 +3461,56 @@ html, body { overscroll-behavior-y: none; }
 
 /* Nova Plus на странице онлайна: Fluidity делает её сама — блок Nova Plus прячем */
 .mobui-nova-off .nova-plus-root { display: none !important; }
+
+/* Варианты, когда источник не нашёл точного совпадения («Возможно, вы искали»):
+   строки во всю ширину и в сетке, и в списке — постер, название, год, стрелка */
+body.mobui-onl .scroll__body > .online-prestige--folder { grid-column: 1 / -1; }
+body.mobui-onl .online-prestige--folder.mobui-fold {
+    display: flex !important;
+    align-items: center;
+    gap: 16px;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 12px 16px 12px 12px !important;
+    box-sizing: border-box;
+    border-radius: 16px !important;
+    border: 1px solid var(--mu-glass-border);
+    background: rgba(255, 255, 255, 0.04) !important;
+    -webkit-tap-highlight-color: transparent;
+}
+body.mobui-onl .online-prestige--folder.mobui-fold:active { background: rgba(255, 255, 255, 0.08) !important; }
+body.mobui-onl .mobui-fold .online-prestige__folder {
+    flex-shrink: 0;
+    width: 64px !important;
+    height: 96px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+body.mobui-onl .mobui-fold .online-prestige__folder > img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0 !important; display: block; }
+body.mobui-onl .mobui-fold .online-prestige__folder > img[src*="img_broken"] { width: 32px !important; height: 32px !important; object-fit: contain; opacity: 0.3; }
+body.mobui-onl .mobui-fold .online-prestige__folder > svg { width: 32px !important; height: 32px !important; opacity: 0.5; }
+body.mobui-onl .mobui-fold .online-prestige__body { flex: 1; min-width: 0; padding: 0 !important; display: flex; flex-direction: column; gap: 4px; }
+body.mobui-onl .mobui-fold .online-prestige__head { display: block; margin: 0 !important; }
+body.mobui-onl .mobui-fold .online-prestige__title {
+    font: 600 16px/20px var(--mu-sans) !important;
+    color: #fff;
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+body.mobui-onl .mobui-fold .online-prestige__time:empty { display: none; }
+body.mobui-onl .mobui-fold .online-prestige__time { font: 500 12px/16px var(--mu-mono); color: var(--mu-text-3); margin: 4px 0 0 !important; }
+body.mobui-onl .mobui-fold .online-prestige__footer { margin: 0 !important; display: block; }
+body.mobui-onl .mobui-fold .online-prestige__info { font: 500 12px/16px var(--mu-mono) !important; color: var(--mu-text-2) !important; white-space: normal; }
+body.mobui-onl .mobui-fold .online-prestige-split { margin: 0 6px; opacity: 0.6; }
+.mobui-fold__go { flex-shrink: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; opacity: 0.48; }
+.mobui-fold__go svg { width: 24px; height: 24px; }
