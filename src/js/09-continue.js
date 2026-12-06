@@ -34,6 +34,8 @@
                     // Встаём туда же, где Lampa ставит свой ряд: после «Сейчас смотрят»
                     // и «Рекомендуем посмотреть» (если он есть)
                     this.index = 1 + (Continue.hasRecomend(params) ? 1 : 0);
+                    // со слайдером — в самое начало, чтобы ряд рисовался сразу (см. «Вы интересовались»)
+                    try { if (Hero.on()) this.index = 0; } catch (e) { }
                     var results = Continue.items();
                     if (!results.length) return;
 
@@ -52,6 +54,12 @@
                 call: function (params) {
                     var results = Continue.interested();
                     this.index = 1 + (Continue.hasRecomend(params) ? 1 : 0) + (Continue.items().length ? 1 : 0);
+                    // Со слайдером Lampa рисует первыми лишь несколько рядов, а скрытые (заменённый
+                    // слайдером «Сейчас смотрят» и её «Продолжить») занимают в них места — «Вы
+                    // интересовались» дорисовывался только при прокрутке и вклинивался под
+                    // «Продолжить», карточки ниже прыгали. Ставим его в самое начало списка — он
+                    // рисуется сразу, а на место под «Продолжить» его тут же переносит Cards.line
+                    try { if (Hero.on()) this.index = 0; } catch (e) { }
                     if (!results.length) return;
 
                     return function (call) {
