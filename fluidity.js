@@ -2906,7 +2906,21 @@
                     '</div>'
                 );
 
-                onTap(slide.find('.mobui-hero__watch'), function () { watchOnline(card); });
+                // Ещё не вышел — «Смотреть трейлер • 2:36» (как на странице онлайна), трейлер в плеере Lampa
+                onTap(slide.find('.mobui-hero__watch'), function () {
+                    var tk = slide.data('mobuiTrailer');
+                    if (tk) TrailerMute.play(tk, card.title || card.name || '');
+                    else watchOnline(card);
+                });
+                if (Trailers.upcoming(card)) {
+                    Trailers.list(card, function (keys) {
+                        Trailers.probe(keys, function (key, dur) {
+                            if (!key) return;
+                            slide.data('mobuiTrailer', key);
+                            slide.find('.mobui-hero__watch span').text(t('o_trailer_btn') + (dur ? ' • ' + Trailers.time(dur) : ''));
+                        });
+                    });
+                }
                 onTap(slide.find('.mobui-hero__poster img'), function () { openCard(card); });
                 onTap(slide.find('.mobui-hero__book'), function () {
                     try { Lampa.Favorite.toggle('book', card); } catch (e) { }
@@ -4084,6 +4098,100 @@
         }
     };
 
+    // Трейлеры фильма: список роликов TMDB в порядке предпочтения и проверка, что ролик
+    // можно показать вне YouTube (владелец мог запретить встраивание — ошибка 150/101)
+    var Trailers = {
+        lists: {},
+        found: {},
+
+        lang: function () {
+            var v = Lampa.Storage.get('mobui_trailer_lang', 'auto');
+            if (v === 'auto' || !v) v = Lampa.Storage.get('language', 'ru') || 'ru';
+            return v;
+        },
+
+        // Ключи роликов YouTube: сначала на языке трейлеров, потом английские; трейлер > тизер; официальные выше
+        list: function (m, cb) {
+            var id = (isSeries(m) ? 'tv' : 'movie') + m.id, self = this;
+            if (this.lists[id]) return cb(this.lists[id]);
+            var lang = this.lang();
+            // TMDB отдаёт ролики на языке запроса плюс перечисленные в include_video_language
+            var url = (isSeries(m) ? 'tv/' : 'movie/') + m.id + '/videos?include_video_language=' + lang + ',en,null';
+            var rank = function (v) {
+                var r = 0;
+                if (v.iso_639_1 === lang) r += 100;
+                else if (v.iso_639_1 === 'en') r += 50;
+                if (v.type === 'Trailer') r += 10;
+                if (v.official) r += 5;
+                return r;
+            };
+            var fail = function () { cb([]); };
+            try {
+                Lampa.Api.sources.tmdb.get(url, {}, function (json) {
+                    var list = (json.results || []).filter(function (v) { return v.site === 'YouTube' && /trailer|teaser/i.test(v.type || ''); });
+                    list.sort(function (a, b) { return rank(b) - rank(a); });
+                    self.lists[id] = list.map(function (v) { return v.key; });
+                    cb(self.lists[id]);
+                }, fail);
+            } catch (e) { fail(); }
+        },
+
+        // Первый ролик из списка, который можно встроить, и его длительность. YouTube без ключа
+        // длительность не отдаёт — на полсекунды открываем невидимый плеер и спрашиваем его
+        probe: function (keys, cb) {
+            keys = (keys || []).slice();
+            var k = keys.shift();
+            if (!k) return cb(null, 0);
+            if (this.found[k]) return cb(k, this.found[k]);
+            var self = this, origin = encodeURIComponent(location.origin), fin = false;
+            var f = $('<iframe referrerpolicy="strict-origin-when-cross-origin" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>');
+            f.css({ position: 'fixed', left: '-4000px', top: 0, width: '320px', height: '180px', opacity: 0, pointerEvents: 'none' });
+            var end = function (ok, dur) {
+                if (fin) return;
+                fin = true;
+                window.removeEventListener('message', onMsg);
+                clearTimeout(timer);
+                f.remove();
+                if (ok) { self.found[k] = dur; cb(k, dur); }
+                else self.probe(keys, cb);
+            };
+            var onMsg = function (e) {
+                if (!f[0] || e.source !== f[0].contentWindow) return;
+                var d;
+                try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+                if (d && d.event === 'onError') return end(false);
+                var dur = d && d.info && d.info.duration;
+                if (dur > 0) end(true, dur);
+            };
+            // молчит 12 с — считаем, что ролик не годится, пробуем следующий
+            var timer = setTimeout(function () { end(false); }, 12000);
+            window.addEventListener('message', onMsg);
+            f.on('load', function () {
+                var ping = function () { try { f[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui-dur' }), '*'); } catch (e) { } };
+                ping(); setTimeout(ping, 600); setTimeout(ping, 1800);
+            });
+            f.attr('src', 'https://www.youtube-nocookie.com/embed/' + k + '?mute=1&playsinline=1&controls=0&enablejsapi=1&origin=' + origin);
+            $('body').append(f);
+        },
+
+        // «2:36»
+        time: function (sec) {
+            sec = Math.round(sec || 0);
+            if (!sec) return '';
+            var h = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+            return (h ? h + ':' + pad2(mm) : mm) + ':' + pad2(ss);
+        },
+
+        // Ещё не вышел: даты нет (и статус не «вышел») или она позже сегодняшней
+        upcoming: function (m, d) {
+            d = d || {};
+            var date = isSeries(m) ? (d.first_air_date || m.first_air_date) : (d.release_date || m.release_date);
+            if (!date) return !!(d.status && d.status !== 'Released' && d.status !== 'Returning Series' && d.status !== 'Ended' && d.status !== 'Canceled');
+            var t = new Date(date + 'T00:00:00').getTime();
+            return !isNaN(t) && t > Date.now();
+        }
+    };
+
     /* ------------------------------------------------------------------ */
     /* Онлайн (страница Lampac): структура из макетов, стили — наши        */
     /* ------------------------------------------------------------------ */
@@ -4236,47 +4344,19 @@
         },
 
         // Фильм (или сериал) ещё не вышел: даты нет или она позже сегодняшней
-        upcoming: function (m, d) {
-            d = d || {};
-            var date = isSeries(m) ? (d.first_air_date || m.first_air_date) : (d.release_date || m.release_date);
-            if (!date) return !!(d.status && d.status !== 'Released' && d.status !== 'Returning Series' && d.status !== 'Ended' && d.status !== 'Canceled');
-            var t = new Date(date + 'T00:00:00').getTime();
-            return !isNaN(t) && t > Date.now();
-        },
+        upcoming: function (m, d) { return Trailers.upcoming(m, d); },
 
-        // Длительность ролика: YouTube без ключа её не отдаёт, поэтому на полсекунды открываем
-        // невидимый плеер — он сразу присылает длительность — и закрываем
+        // Кнопка «Смотреть трейлер • 2:36»: первый ролик, который можно встроить, и его длительность
         trailerTime: function (object) {
             var st = object.mobuiOnline, self = this;
             if (!st.trailerKey || st.trailerAsked) return;
             st.trailerAsked = true;
-            var origin = encodeURIComponent(location.origin);
-            var f = $('<iframe referrerpolicy="strict-origin-when-cross-origin" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>');
-            f.css({ position: 'fixed', left: '-4000px', top: 0, width: '320px', height: '180px', opacity: 0, pointerEvents: 'none' });
-            var end = function () { window.removeEventListener('message', onMsg); clearTimeout(timer); f.remove(); };
-            var onMsg = function (e) {
-                if (!f[0] || e.source !== f[0].contentWindow) return;
-                var d;
-                try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
-                // Владелец запретил встраивать ролик (ошибка 150/101) — берём следующий трейлер
-                if (d && d.event === 'onError') {
-                    var next = self.nextTrailer(st);
-                    end();
-                    if (next) { st.trailerAsked = false; self.trailerTime(object); }
-                    else self.sync(object);
-                    return;
-                }
-                var dur = d && d.info && d.info.duration;
-                if (dur > 0) { st.trailerDur = dur; end(); self.sync(object); }
-            };
-            var timer = setTimeout(end, 15000);
-            window.addEventListener('message', onMsg);
-            f.on('load', function () {
-                var ping = function () { try { f[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui-dur' }), '*'); } catch (e) { } };
-                ping(); setTimeout(ping, 600); setTimeout(ping, 1800);
+            var from = (st.trailerList || []).slice(Math.max(0, (st.trailerList || []).indexOf(st.trailerKey)));
+            Trailers.probe(from.length ? from : [st.trailerKey], function (key, dur) {
+                st.trailerKey = key;
+                st.trailerDur = dur || 0;
+                self.sync(object);
             });
-            f.attr('src', 'https://www.youtube-nocookie.com/embed/' + st.trailerKey + '?mute=1&playsinline=1&controls=0&enablejsapi=1&origin=' + origin);
-            $('body').append(f);
         },
 
         // Следующий трейлер из списка (предыдущий нельзя встраивать). Нет — трейлера нет
@@ -4412,41 +4492,20 @@
         },
 
         // Язык трейлера из настроек: «как в интерфейсе» или конкретный; запасной — английский
-        trailerLang: function () {
-            var v = Lampa.Storage.get('mobui_trailer_lang', 'auto');
-            if (v === 'auto' || !v) v = Lampa.Storage.get('language', 'ru') || 'ru';
-            return v;
-        },
-
         trailer: function (object) {
             var self = this;
             var st = object.mobuiOnline;
             var m = st.movie;
-            var lang = this.trailerLang();
-            var done = function () { st.trailerDone = true; self.sync(object); };
-            // TMDB отдаёт ролики на языке запроса плюс перечисленные в include_video_language
-            var url = (isSeries(m) ? 'tv/' : 'movie/') + m.id + '/videos?include_video_language=' + lang + ',en,null';
-            var rank = function (v) {
-                var r = 0;
-                if (v.iso_639_1 === lang) r += 100;
-                else if (v.iso_639_1 === 'en') r += 50;
-                if (v.type === 'Trailer') r += 10;
-                if (v.official) r += 5;
-                return r;
-            };
-            try {
-                Lampa.Api.sources.tmdb.get(url, {}, function (json) {
-                    var list = (json.results || []).filter(function (v) { return v.site === 'YouTube' && /trailer|teaser/i.test(v.type || ''); });
-                    list.sort(function (a, b) { return rank(b) - rank(a); });
-                    st.trailerList = list.map(function (v) { return v.key; });
-                    if (list[0]) {
-                        st.trailerKey = list[0].key;
-                        if (coverMode() === 'trailer') { st.trailer = list[0].key; self.fillCover(object); }
-                        else if (self.upcoming(m, st.details)) self.trailerTime(object);
-                    }
-                    done();
-                }, done);
-            } catch (e) { st.trailerDone = true; }
+            Trailers.list(m, function (keys) {
+                st.trailerList = keys;
+                if (keys[0]) {
+                    st.trailerKey = keys[0];
+                    if (coverMode() === 'trailer') { st.trailer = keys[0]; self.fillCover(object); }
+                    else if (self.upcoming(m, st.details)) self.trailerTime(object);
+                }
+                st.trailerDone = true;
+                self.sync(object);
+            });
         },
 
         // ---------- шапка ----------

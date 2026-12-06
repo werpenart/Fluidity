@@ -370,7 +370,21 @@
                     '</div>'
                 );
 
-                onTap(slide.find('.mobui-hero__watch'), function () { watchOnline(card); });
+                // Ещё не вышел — «Смотреть трейлер • 2:36» (как на странице онлайна), трейлер в плеере Lampa
+                onTap(slide.find('.mobui-hero__watch'), function () {
+                    var tk = slide.data('mobuiTrailer');
+                    if (tk) TrailerMute.play(tk, card.title || card.name || '');
+                    else watchOnline(card);
+                });
+                if (Trailers.upcoming(card)) {
+                    Trailers.list(card, function (keys) {
+                        Trailers.probe(keys, function (key, dur) {
+                            if (!key) return;
+                            slide.data('mobuiTrailer', key);
+                            slide.find('.mobui-hero__watch span').text(t('o_trailer_btn') + (dur ? ' • ' + Trailers.time(dur) : ''));
+                        });
+                    });
+                }
                 onTap(slide.find('.mobui-hero__poster img'), function () { openCard(card); });
                 onTap(slide.find('.mobui-hero__book'), function () {
                     try { Lampa.Favorite.toggle('book', card); } catch (e) { }

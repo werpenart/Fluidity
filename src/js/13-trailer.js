@@ -77,3 +77,97 @@
         }
     };
 
+    // Трейлеры фильма: список роликов TMDB в порядке предпочтения и проверка, что ролик
+    // можно показать вне YouTube (владелец мог запретить встраивание — ошибка 150/101)
+    var Trailers = {
+        lists: {},
+        found: {},
+
+        lang: function () {
+            var v = Lampa.Storage.get('mobui_trailer_lang', 'auto');
+            if (v === 'auto' || !v) v = Lampa.Storage.get('language', 'ru') || 'ru';
+            return v;
+        },
+
+        // Ключи роликов YouTube: сначала на языке трейлеров, потом английские; трейлер > тизер; официальные выше
+        list: function (m, cb) {
+            var id = (isSeries(m) ? 'tv' : 'movie') + m.id, self = this;
+            if (this.lists[id]) return cb(this.lists[id]);
+            var lang = this.lang();
+            // TMDB отдаёт ролики на языке запроса плюс перечисленные в include_video_language
+            var url = (isSeries(m) ? 'tv/' : 'movie/') + m.id + '/videos?include_video_language=' + lang + ',en,null';
+            var rank = function (v) {
+                var r = 0;
+                if (v.iso_639_1 === lang) r += 100;
+                else if (v.iso_639_1 === 'en') r += 50;
+                if (v.type === 'Trailer') r += 10;
+                if (v.official) r += 5;
+                return r;
+            };
+            var fail = function () { cb([]); };
+            try {
+                Lampa.Api.sources.tmdb.get(url, {}, function (json) {
+                    var list = (json.results || []).filter(function (v) { return v.site === 'YouTube' && /trailer|teaser/i.test(v.type || ''); });
+                    list.sort(function (a, b) { return rank(b) - rank(a); });
+                    self.lists[id] = list.map(function (v) { return v.key; });
+                    cb(self.lists[id]);
+                }, fail);
+            } catch (e) { fail(); }
+        },
+
+        // Первый ролик из списка, который можно встроить, и его длительность. YouTube без ключа
+        // длительность не отдаёт — на полсекунды открываем невидимый плеер и спрашиваем его
+        probe: function (keys, cb) {
+            keys = (keys || []).slice();
+            var k = keys.shift();
+            if (!k) return cb(null, 0);
+            if (this.found[k]) return cb(k, this.found[k]);
+            var self = this, origin = encodeURIComponent(location.origin), fin = false;
+            var f = $('<iframe referrerpolicy="strict-origin-when-cross-origin" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>');
+            f.css({ position: 'fixed', left: '-4000px', top: 0, width: '320px', height: '180px', opacity: 0, pointerEvents: 'none' });
+            var end = function (ok, dur) {
+                if (fin) return;
+                fin = true;
+                window.removeEventListener('message', onMsg);
+                clearTimeout(timer);
+                f.remove();
+                if (ok) { self.found[k] = dur; cb(k, dur); }
+                else self.probe(keys, cb);
+            };
+            var onMsg = function (e) {
+                if (!f[0] || e.source !== f[0].contentWindow) return;
+                var d;
+                try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+                if (d && d.event === 'onError') return end(false);
+                var dur = d && d.info && d.info.duration;
+                if (dur > 0) end(true, dur);
+            };
+            // молчит 12 с — считаем, что ролик не годится, пробуем следующий
+            var timer = setTimeout(function () { end(false); }, 12000);
+            window.addEventListener('message', onMsg);
+            f.on('load', function () {
+                var ping = function () { try { f[0].contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mobui-dur' }), '*'); } catch (e) { } };
+                ping(); setTimeout(ping, 600); setTimeout(ping, 1800);
+            });
+            f.attr('src', 'https://www.youtube-nocookie.com/embed/' + k + '?mute=1&playsinline=1&controls=0&enablejsapi=1&origin=' + origin);
+            $('body').append(f);
+        },
+
+        // «2:36»
+        time: function (sec) {
+            sec = Math.round(sec || 0);
+            if (!sec) return '';
+            var h = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+            return (h ? h + ':' + pad2(mm) : mm) + ':' + pad2(ss);
+        },
+
+        // Ещё не вышел: даты нет (и статус не «вышел») или она позже сегодняшней
+        upcoming: function (m, d) {
+            d = d || {};
+            var date = isSeries(m) ? (d.first_air_date || m.first_air_date) : (d.release_date || m.release_date);
+            if (!date) return !!(d.status && d.status !== 'Released' && d.status !== 'Returning Series' && d.status !== 'Ended' && d.status !== 'Canceled');
+            var t = new Date(date + 'T00:00:00').getTime();
+            return !isNaN(t) && t > Date.now();
+        }
+    };
+
