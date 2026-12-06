@@ -194,7 +194,7 @@
                 return String(($(this).data('item') || {}).title || '') === title;
             });
             if (hits.length !== 1) return null;
-            var m = String(hits.data('mobuiKey') || '').match(/^(\d+):(\d+)$/);
+            var m = String(hits.data('mobuiEpKey') || '').match(/^(\d+):(\d+)$/);
             return m ? [+m[1], +m[2]] : null;
         },
 

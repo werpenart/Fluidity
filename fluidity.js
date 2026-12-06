@@ -3822,7 +3822,7 @@
                 return String(($(this).data('item') || {}).title || '') === title;
             });
             if (hits.length !== 1) return null;
-            var m = String(hits.data('mobuiKey') || '').match(/^(\d+):(\d+)$/);
+            var m = String(hits.data('mobuiEpKey') || '').match(/^(\d+):(\d+)$/);
             return m ? [+m[1], +m[2]] : null;
         },
 
@@ -5898,7 +5898,7 @@
                 hd.src = low.replace('/t/p/w300/', '/t/p/w780/');
             }
             var key = season + ':' + num;
-            el.data('mobuiKey', key);
+            el.data('mobuiEpKey', key);
 
             // Серия вне выбранного диапазона (её не видно): только номер и отметка для плейлиста,
             // без отрисовки — иначе каждый проход по 1000 серий подвешивал приложение
