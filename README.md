@@ -11,9 +11,11 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.4.0**
+Current version: **0.4.1**
 
-**0.3.61–0.4.0**
+**0.3.61–0.4.1**
+- Source alternatives: an entry is opened automatically only if both its titles match exactly (e.g. «Красота» 2026). «Красота / The Beauty» — a different series with the same Russian title — is no longer opened by mistake.
+- Local films and series (e.g. Russian): the cover uses TMDB's official frames with the title in the original language instead of a text-free frame with a logo. Foreign titles with an English or interface-language logo stay as before.
 - Switching sources back and forth (e.g. Filmix → Aladin → Filmix) no longer loses the episodes: when you return to a source that offers a list of alternatives, the matching title is opened automatically again. The «Reverse» button is hidden while only the list of alternatives is shown.
 - Online: when a source (e.g. Filmix for new Russian series like «Красота») can't match the title itself and offers a list, and exactly one entry has the same title and year, Fluidity opens it automatically. HTML codes in alternative titles (`&#246;`) are shown as letters.
 - Logos and covers: if there's no logo in the interface language or English, the logo in the title's original language is used (e.g. Russian for a Russian series with a Ukrainian interface). No logo at all — the cover uses a frame with the title already drawn on it, in the interface or original language.

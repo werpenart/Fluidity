@@ -62,16 +62,17 @@
 
         // Логотип: на языке интерфейса, затем английский, затем на языке оригинала (у русского
         // сериала при украинском интерфейсе часто есть только русский логотип), затем любой
+        // Возвращает логотип (объект TMDB) или null — нужен и язык логотипа
         pickLogo: function (logos, orig) {
             var lang = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
             var order = [lang, 'en', orig || 'en', null];
 
             for (var i = 0; i < order.length; i++) {
                 var found = logos.filter(function (l) { return (l.iso_639_1 || null) === order[i] && !/\.svg$/i.test(l.file_path); });
-                if (found.length) return found[0].file_path;
+                if (found.length) return found[0];
             }
 
-            return logos.length ? logos[0].file_path : '';
+            return logos.length ? logos[0] : null;
         },
 
         // Постер без текста для «Постера на всю ширину». В старых записях кэша его нет —
@@ -104,10 +105,8 @@
 
             // в старых записях без логотипа не спрашивали логотип на языке оригинала — дозапрашиваем один раз
             var orig = String(card.original_language || '').toLowerCase();
-            var lang0 = (Lampa.Storage.field('tmdb_lang') || Lampa.Storage.get('language', 'ru') || 'ru').split(/[-_]/)[0];
-            var needOrig = !!orig && orig !== lang0 && orig !== 'en';
             // старые записи без логотипа: тогда не искали логотип на языке оригинала и кадры с названием — один раз дозапрашиваем
-            if (c && Date.now() - c.t < this.TTL && (c.logo || c.ti || (!needOrig && c.lo))) return cb(c);
+            if (c && Date.now() - c.t < this.TTL && (c.ti === 2 || (c.logo && (!orig || orig === 'en')))) return cb(c);
 
             if (this.waiting[key]) return this.waiting[key].push(cb);
             this.waiting[key] = [cb];
@@ -136,20 +135,28 @@
                     // Постер без текста — для обложки «Полный кавер» на странице онлайна
                     var posters = (images.posters || []).filter(function (b) { return !b.iso_639_1; });
 
-                    // Логотипа нет (часто у местных сериалов) — берём кадры, где название уже нарисовано,
-                    // на языке интерфейса или оригинала (например, русский кадр у русского сериала)
-                    var logo = self.pickLogo(images.logos || [], orig);
+                    // Местный фильм или сериал (логотипа нет или он только на языке оригинала) — берём
+                    // кадры TMDB, где название уже нарисовано, на языке интерфейса или оригинала
+                    // (у русского сериала — «Backdrops: Russian»): это официальные обложки
+                    var lg = self.pickLogo(images.logos || [], orig);
+                    var lgLang = lg ? (lg.iso_639_1 || null) : null;
+                    var logo = lg ? lg.file_path : '';
                     var titled = [];
-                    if (!logo) {
+                    // логотип на местном языке оригинала (русский у русского сериала) — тоже берём
+                    // официальные кадры с названием; английский или логотип на языке интерфейса
+                    // для иностранного фильма — оставляем логотип
+                    if (!logo || (lgLang && lgLang !== 'en' && (lgLang === orig || lgLang !== lang))) {
                         var pref = [lang, orig].filter(Boolean);
                         titled = (images.backdrops || []).filter(function (b) { return b.iso_639_1 && pref.indexOf(b.iso_639_1) >= 0; });
                         titled.sort(function (a, b) { return pref.indexOf(a.iso_639_1) - pref.indexOf(b.iso_639_1); });
+                        // есть кадры с названием — логотип поверх не нужен
+                        if (titled.length) logo = '';
                     }
 
                     var art = {
                         backdrops: (titled.length ? titled : backs).slice(0, 3).map(function (b) { return b.file_path; }),
                         titled: titled.length > 0,
-                        ti: 1,
+                        ti: 2,
                         poster: posters.length ? posters[0].file_path : '',
                         logo: logo,
                         lo: 1,
