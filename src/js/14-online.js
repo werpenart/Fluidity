@@ -165,9 +165,10 @@
             });
         },
 
-        autoFold: function (st, folders) {
+        autoFold: function (st, folders, srcName) {
             var m = st.movie || {};
-            var src = (st.srcQ || '') + '|' + folders.length + '|' + folders.first().text().slice(0, 40);
+            // внутри того же источника вернулись к списку — человек выбирает сам, не мешаем
+            var src = srcName + '|' + folders.length + '|' + folders.first().text().replace(/\s+/g, ' ').slice(0, 40);
             st.autoFolded = st.autoFolded || {};
             if (st.autoFolded[src]) return;
             st.autoFolded[src] = true;
@@ -1148,6 +1149,9 @@
 
             // Источник, сезон, озвучка
             var src = f ? (f.get('sort') || []).filter(function (s) { return s.selected; })[0] : null;
+            // Сменили источник — у нового свой список вариантов: снова можно выбрать за человека (autoFold)
+            var srcName = src ? (src.source || src.title || '') : '';
+            if (st.foldSrc !== srcName) { st.foldSrc = srcName; st.autoFolded = {}; }
             var filt = f ? (f.get('filter') || []) : [];
             var season = filt.filter(function (x) { return x.stype === 'season'; })[0];
             var voice = filt.filter(function (x) { return x.stype === 'voice'; })[0];
@@ -1222,7 +1226,8 @@
             // Среди вариантов ровно один с тем же названием и годом — это он: открываем сами
             // (так Filmix отвечает на новые сериалы без ID Кинопоиска/IMDb, например «Красота»).
             // Один раз на источник — если человек вернётся к списку, выбирает сам
-            if (folders.length && !body.find('.online-prestige--full').length) this.autoFold(st, folders);
+            var onlyFolders = folders.length && !body.find('.online-prestige--full').length;
+            if (onlyFolders) this.autoFold(st, folders, srcName);
             head.find('.mobui-online__view').toggle(!(folders.length && !body.find('.online-prestige--full').length));
             // над вариантами — пояснение, почему вместо фильма список
             var ftitle = body.find('> .mobui-fold-title');
@@ -1231,7 +1236,7 @@
             head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
             head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
             // Сортировка только у сериала; подпись — что будет по нажатию
-            head.find('.mobui-online__sort').toggle(tv);
+            head.find('.mobui-online__sort').toggle(tv && !onlyFolders);
             // у фильмов сортировки нет — переключатель вида стоит слева, а не одиноко справа
             head.find('.mobui-online__row--tools').removeClass('mobui-online__row--end');
             head.find('.mobui-online__sort span').text(t(st.reversed ? 'o_original' : 'o_reversed'));
