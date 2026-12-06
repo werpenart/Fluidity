@@ -5779,25 +5779,35 @@
             if (still && !el.data('mobuiStill') && !el.hasClass('mobui-ep--out')) {
                 var box = el.find('.online-prestige__img');
                 var im = box.find('> img')[0];
-                if (im && !(im.getAttribute('src') || '')) {
+                var isrc = im ? (im.getAttribute('src') || '') : '';
+                if (im && (!isrc || /img_broken|\/(undefined|null)$/.test(isrc))) {
                     el.data('mobuiStill', 1);
+                    im.onerror = null;
                     im.mobuiHd = true;
                     im.onload = function () { box.addClass('online-prestige__img--loaded'); box.find('.online-prestige__loader').remove(); };
                     im.src = tmdbImg(still, 'w780');
                 }
             }
 
-            // Серии нет на TMDB (источник опередил TMDB: там 15, у источника 16) — вместо пустого
-            // серого кадра задник сериала. Ждём ответа TMDB по сезону, чтобы не перебить настоящий кадр
-            if (season && !still && !el.data('mobuiBd') && !el.hasClass('mobui-ep--out') && st.seasonDone && st.seasonDone[season] &&
-                !(st.epi[key]) && st.movie && st.movie.backdrop_path) {
-                var bbox = el.find('.online-prestige__img');
-                var bim = bbox.find('> img')[0];
-                if (bim && !(bim.getAttribute('src') || '')) {
+            // Нет кадра серии (на TMDB его нет, Lampac поставил «сломанную картинку» или ничего) —
+            // вместо пустого серого блока та же картинка, что в обложке вида «Кадр». Для пустого
+            // кадра ждём ответа TMDB по сезону, чтобы не перебить настоящий кадр
+            var bbox = el.find('.online-prestige__img');
+            var bim = bbox.find('> img')[0];
+            if (bim && !el.data('mobuiBd') && !el.data('mobuiStill') && !el.hasClass('mobui-ep--out')) {
+                var bsrc = bim.getAttribute('src') || '';
+                var broken = /img_broken|\/(undefined|null)$/.test(bsrc);
+                if (!bim.mobuiErr) {
+                    bim.mobuiErr = true;
+                    bim.addEventListener('error', function () { Online.sync(object); });
+                }
+                var cov = (st.art && st.art.backdrops && st.art.backdrops[0]) || (st.movie && st.movie.backdrop_path) || (st.details && st.details.backdrop_path);
+                if (cov && (broken || (!bsrc && !still && (!season || (st.seasonDone && st.seasonDone[season]))))) {
                     el.data('mobuiBd', 1);
                     bim.mobuiHd = true;
+                    bim.onerror = null;
                     bim.onload = function () { bbox.addClass('online-prestige__img--loaded'); bbox.find('.online-prestige__loader').remove(); };
-                    bim.src = tmdbImg(st.movie.backdrop_path, 'w780');
+                    bim.src = tmdbImg(cov, 'w780');
                 }
             }
 
