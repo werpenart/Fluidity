@@ -3760,11 +3760,36 @@
             }
             season = season || 1;
             this.get('/tv/by/tmdb/' + id + '/seasons/' + season + '/skip-markers?episodes=all&limit=500&view=compact', function (j) {
+                var missing = [];
                 ((j && j.data) || []).forEach(function (e) {
                     var s = self.segments(e && e.data);
                     if (s) self.marks[id + '|' + season + '|' + e.episodeNumber] = s;
+                    else if (e && e.episodeNumber) missing.push(e.episodeNumber);
                 });
+                // Запрос по всему сезону отдаёт только то, что у Kino API уже есть в кэше (у новых
+                // сериалов вроде «Nocturne» — ничего). Запрос по одной серии спрашивает базы меток
+                // на месте — дозапрашиваем так недостающие серии, по три одновременно, не больше 30
+                self.perEpisode(id, season, missing.slice(0, 30));
             });
+        },
+
+        perEpisode: function (id, season, list) {
+            var self = this, i = 0, busy = 0;
+            var next = function () {
+                while (busy < 3 && i < list.length) {
+                    var ep = list[i++];
+                    busy++;
+                    (function (ep) {
+                        self.get('/tv/by/tmdb/' + id + '/seasons/' + season + '/episodes/' + ep + '/skip-markers', function (j) {
+                            var s = j && self.segments(j.data);
+                            if (s) self.marks[id + '|' + season + '|' + ep] = s;
+                            busy--;
+                            next();
+                        });
+                    })(ep);
+                }
+            };
+            next();
         },
 
         // Lampac передаёт в плеер season/episode каждой серии — подставляем метки,
