@@ -132,11 +132,36 @@
             }
             season = season || 1;
             this.get('/tv/by/tmdb/' + id + '/seasons/' + season + '/skip-markers?episodes=all&limit=500&view=compact', function (j) {
+                var missing = [];
                 ((j && j.data) || []).forEach(function (e) {
                     var s = self.segments(e && e.data);
                     if (s) self.marks[id + '|' + season + '|' + e.episodeNumber] = s;
+                    else if (e && e.episodeNumber) missing.push(e.episodeNumber);
                 });
+                // Запрос по всему сезону отдаёт только то, что у Kino API уже есть в кэше (у новых
+                // сериалов вроде «Nocturne» — ничего). Запрос по одной серии спрашивает базы меток
+                // на месте — дозапрашиваем так недостающие серии, по три одновременно, не больше 30
+                self.perEpisode(id, season, missing.slice(0, 30));
             });
+        },
+
+        perEpisode: function (id, season, list) {
+            var self = this, i = 0, busy = 0;
+            var next = function () {
+                while (busy < 3 && i < list.length) {
+                    var ep = list[i++];
+                    busy++;
+                    (function (ep) {
+                        self.get('/tv/by/tmdb/' + id + '/seasons/' + season + '/episodes/' + ep + '/skip-markers', function (j) {
+                            var s = j && self.segments(j.data);
+                            if (s) self.marks[id + '|' + season + '|' + ep] = s;
+                            busy--;
+                            next();
+                        });
+                    })(ep);
+                }
+            };
+            next();
         },
 
         // Lampac передаёт в плеер season/episode каждой серии — подставляем метки,
@@ -150,10 +175,27 @@
             var movie = act && act.movie;
             if (!movie) return;
             var id = this.tid(movie);
+            var se = parseInt(item.season, 10) || 1, ep = parseInt(item.episode, 10);
+            // UAFresh не передаёт в плеер номер сезона и серии — находим серию на своей странице по названию
+            if (isSeries(movie) && !(ep > 0)) {
+                var k = this.uafKey(item);
+                if (k) { se = k[0]; ep = k[1]; }
+            }
             var s = isSeries(movie)
-                ? this.marks[id + '|' + (parseInt(item.season, 10) || 1) + '|' + parseInt(item.episode, 10)]
+                ? this.marks[id + '|' + se + '|' + ep]
                 : this.marks['m' + id];
             if (s) item.segments = JSON.parse(JSON.stringify(s));
+        },
+
+        uafKey: function (item) {
+            var title = String(item.title || '');
+            if (!title) return null;
+            var hits = $('.activity--active .uakino-online__item').filter(function () {
+                return String(($(this).data('item') || {}).title || '') === title;
+            });
+            if (hits.length !== 1) return null;
+            var m = String(hits.data('mobuiEpKey') || '').match(/^(\d+):(\d+)$/);
+            return m ? [+m[1], +m[2]] : null;
         },
 
         init: function () {
