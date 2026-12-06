@@ -5384,7 +5384,7 @@
                 fe.addClass('mobui-fold');
                 fe.append('<div class="mobui-fold__go">' + icon('chevron-right') + '</div>');
             });
-            head.find('.mobui-online__view').toggle(!(folders.length && !items.length));
+            head.find('.mobui-online__view').toggle(!(folders.length && !body.find('.online-prestige--full').length));
             head.find('.mobui-online__view i').html(icon(st.view === 'list' ? 'o-grid' : 'o-list'));
             head.find('.mobui-online__view span').text(t(st.view === 'list' ? 'o_grid' : 'o_list'));
             // Сортировка только у сериала; подпись — что будет по нажатию
