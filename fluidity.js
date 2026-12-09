@@ -4298,9 +4298,108 @@
     // запуск серий — всё его. Мы только перестраиваем вид: сверху обложка (кадр +
     // логотип или трейлер), название, рейтинги, описание, ряд выбора источника,
     // сортировки и вида, выбор сезона и озвучки, а серии — сеткой или списком.
+
+    // Настоящее качество файла. Подписи источников врут («Filmix - 2160p» — это лучшее у источника,
+    // а не у файла), поэтому при запуске узнаём сами: по списку качеств ссылки, а если его нет —
+    // по размеру кадра в плеере. Запоминаем и показываем на бейдже в следующий раз
+    var RealQ = {
+        KEY: 'mobui_realq',
+        RANK: { SD: 1, HD: 2, FHD: 3, '4K': 4 },
+        pending: null,
+        last: null,
+        timer: 0,
+
+        all: function () {
+            var o = null;
+            try { o = Lampa.Storage.get(this.KEY, '{}'); } catch (e) { }
+            return o && typeof o === 'object' ? o : {};
+        },
+
+        get: function (k) { return k ? this.all()[k] || '' : ''; },
+
+        put: function (k, q) {
+            if (!k || !q) return;
+            var o = this.all();
+            if (o[k] === q) return;
+            delete o[k];
+            o[k] = q;
+            var keys = Object.keys(o);
+            if (keys.length > 400) keys.slice(0, 100).forEach(function (x) { delete o[x]; });
+            try { Lampa.Storage.set(this.KEY, o); } catch (e) { }
+            try { var a = Lampa.Activity.active(); if (a && a.mobuiOnline) Online.sync(a); } catch (e) { }
+        },
+
+        // 3840×1600 у широкоэкранного фильма — тоже 4K: смотрим и на ширину, и на высоту
+        dim: function (w, h) {
+            if (!w || !h) return '';
+            if (w >= 3200 || h >= 1800) return '4K';
+            if (w >= 1800 || h >= 1000) return 'FHD';
+            if (w >= 1200 || h >= 700) return 'HD';
+            return 'SD';
+        },
+
+        // Список качеств у ссылки («2160p», «1080p» …) — берём наибольшее
+        fromMap: function (map) {
+            if (!map || typeof map !== 'object') return '';
+            var best = 0;
+            Object.keys(map).forEach(function (k) { var n = parseInt(k, 10) || (/4k/i.test(k) ? 2160 : 0); if (n > best) best = n; });
+            return Object.keys(map).length > 1 && best ? (best >= 2160 ? '4K' : best >= 1080 ? 'FHD' : best >= 720 ? 'HD' : 'SD') : '';
+        },
+
+        // Нажатие на файл и запуск плеера бывают в любом порядке — сводим их, если рядом по времени
+        tap: function (k) {
+            this.pending = { k: k, t: Date.now() };
+            if (this.last && Date.now() - this.last.t < 1500) this.bind(k, this.last.data);
+        },
+
+        play: function (data) {
+            if (!data || typeof data !== 'object' || data.youtube || /youtube\.com|youtu\.be/.test(String(data.url || ''))) return;
+            this.last = { data: data, t: Date.now() };
+            if (this.pending && Date.now() - this.pending.t < 60000) this.bind(this.pending.k, data);
+        },
+
+        bind: function (k, data) {
+            var self = this;
+            this.pending = null;
+            this.last = null;
+            var q = this.fromMap(data.quality);
+            if (q) return this.put(k, q);
+            // Ссылки без списка качеств — меряем кадр, пока плеер открыт (до минуты, лучшее из увиденного)
+            clearInterval(this.timer);
+            var best = '', n = 0;
+            this.timer = setInterval(function () {
+                n++;
+                var v = null;
+                try { v = Lampa.PlayerVideo.video(); } catch (e) { }
+                var d = v ? self.dim(v.videoWidth, v.videoHeight) : '';
+                if (d && (!best || self.RANK[d] > self.RANK[best])) { best = d; self.put(k, d); }
+                var open = true;
+                try { open = Lampa.Player.opened(); } catch (e) { }
+                if (n >= 30 || !open) clearInterval(self.timer);
+            }, 2000);
+        },
+
+        init: function () {
+            var self = this;
+            var P = Lampa.Player;
+            if (!P || P.mobuiRealQ || typeof P.play !== 'function') return;
+            P.mobuiRealQ = true;
+            var play = P.play;
+            P.play = function (data) {
+                try { self.play(data); } catch (e) { }
+                return play.apply(this, arguments);
+            };
+            $(document).on('hover:enter', '.online-prestige', function () {
+                var k = $(this).data('mobuiQKey');
+                if (k) self.tap(k);
+            });
+        }
+    };
+
     var Online = {
         init: function () {
             var self = this;
+            try { RealQ.init(); } catch (e) { }
 
             // Фильтр Lampac нужен, чтобы открывать его меню из своих кнопок
             try {
@@ -5992,7 +6091,13 @@
             }
 
             var e = st.epi[key] || {};
-            var stamp = key + '|' + !!(st.seasonDone && st.seasonDone[season]) + '|' + !!st.desc[key] + '|' + !!(st.still && st.still[key]) + '|' + !!(st.name && st.name[key]) + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
+            // Ключ файла для настоящего качества: сериал/фильм, серия, название и сведения файла
+            var qKey = this.tmdbId(st.movie) + '|' + (season ? key : '') + '|' +
+                String(el.find('.online-prestige__title').text() || '').replace(/\s+/g, ' ').trim().slice(0, 120) + '|' +
+                String(el.find('.online-prestige__info').text() || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+            el.data('mobuiQKey', qKey);
+            var realQ = RealQ.get(qKey);
+            var stamp = realQ + '|' + key + '|' + !!(st.seasonDone && st.seasonDone[season]) + '|' + !!st.desc[key] + '|' + !!(st.still && st.still[key]) + '|' + !!(st.name && st.name[key]) + '|' + !!st.epi[key] + '|' + !!st.details + '|' + (st.srcQ || '') + '|' + seen + '|' + Math.round(pct);
             if (el.data('mobuiKey') === stamp) return;
             el.data('mobuiKey', stamp).data('mobuiEp', num);
 
@@ -6007,9 +6112,14 @@
             var time = String(el.find('.online-prestige__time').text() || '').trim();
             // Качество файла: из названия, из поля качества, из строки сведений («1080p / 13.6 GB / SDR» у
             // торрентов PidTor) — и только потом общее качество источника («Pid<s>T</s>or - 2160p»)
-            var infoQ = String(el.find('.online-prestige__info').text() || '').match(/\b(?:2160|1440|1080|720|576|480)p\b|\b4K\b/i);
-            var quality = (isMovie && normQuality(rawTitle.replace(/^[^\[]*/, ''))) || normQuality(el.find('.online-prestige__quality').text().trim()) ||
-                (infoQ ? normQuality(infoQ[0]) : '') || st.srcQ || '';
+            var info = String(el.find('.online-prestige__info').text() || '');
+            var infoQ = info.match(/\b(?:2160|1440|1080|720|576|480)p\b|\b4K\b/i);
+            // Экранка: «TS», «CAM», «CamRip» в сведениях — это тип записи, а не размер кадра
+            var cam = /(^|[\s·•\/,|(])(TS|TC|CAM|CamRip|HDCAM|HDTS|TeleSync|TeleCine)(?=$|[\s·•\/,|)])/i.test(info);
+            // Сначала то, что узнали сами при запуске; общее качество источника — только для серий:
+            // у фильма это лишь лучшее, что источник умеет, и бейдж врал (экранка в 1920 — «4K»)
+            var quality = realQ || (cam ? 'CamRip' : '') || (isMovie && normQuality(rawTitle.replace(/^[^\[]*/, ''))) || normQuality(el.find('.online-prestige__quality').text().trim()) ||
+                (infoQ ? normQuality(infoQ[0]) : '') || (isMovie ? '' : st.srcQ) || '';
             var rate = parseFloat(e.vote || el.find('.online-prestige-rate span').first().text() || 0);
 
             // Длительность: из TMDB, иначе из «чч:мм» Lampac
