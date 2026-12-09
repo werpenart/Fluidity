@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.4.5**
+Current version: **0.4.6**
 
-**0.3.61–0.4.5**
+**0.3.61–0.4.6**
+- Online page, quality badge: after a file is played once, its badge shows the file's real quality — from the stream's quality list or the actual frame size (1920×800 → FHD). Screen recordings (TS, CAM) are marked CamRip. A film's file no longer gets the source's top quality («Filmix - 2160p» → 4K) when its own is unknown: until it is played, no badge.
 - Torrents in the online page (PidTor): each file now shows its own quality (FHD, 4K…) taken from its details line («1080p / 13.6 GB / SDR»), instead of the source's top quality — 4K on every file.
 - Intro skipping (Kino API key): now also works for new series like «Nocturne». Kino API's request for a whole season only returns markers it already has stored; for the missing episodes Fluidity now asks episode by episode, which makes Kino API look them up.
 - Home: «Continue watching» and «You checked out» no longer jump. Lampa's own Continue row (series only) used to show for a moment before Fluidity's (films and series) and was then swapped; and «You checked out» was drawn only after scrolling the slider and squeezed in under Continue. Both rows are now drawn right away, Lampa's duplicate is hidden from the start.
