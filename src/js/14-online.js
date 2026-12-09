@@ -1713,7 +1713,11 @@
             var rawTitle = title;
             if (isMovie) title = voiceName(title);
             var time = String(el.find('.online-prestige__time').text() || '').trim();
-            var quality = (isMovie && normQuality(rawTitle.replace(/^[^\[]*/, ''))) || normQuality(el.find('.online-prestige__quality').text().trim()) || st.srcQ || '';
+            // Качество файла: из названия, из поля качества, из строки сведений («1080p / 13.6 GB / SDR» у
+            // торрентов PidTor) — и только потом общее качество источника («Pid<s>T</s>or - 2160p»)
+            var infoQ = String(el.find('.online-prestige__info').text() || '').match(/\b(?:2160|1440|1080|720|576|480)p\b|\b4K\b/i);
+            var quality = (isMovie && normQuality(rawTitle.replace(/^[^\[]*/, ''))) || normQuality(el.find('.online-prestige__quality').text().trim()) ||
+                (infoQ ? normQuality(infoQ[0]) : '') || st.srcQ || '';
             var rate = parseFloat(e.vote || el.find('.online-prestige-rate span').first().text() || 0);
 
             // Длительность: из TMDB, иначе из «чч:мм» Lampac
