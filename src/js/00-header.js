@@ -8,7 +8,7 @@
     if (window.mobui_plugin_loaded) return;
     window.mobui_plugin_loaded = true;
 
-    var VERSION = '0.4.6';
+    var VERSION = '0.4.7';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 

@@ -5,7 +5,7 @@
     // Лучшее качество, в котором фильм уже раздают, берётся из того же парсера,
     // что и торренты в Lampa (у Lampac это JacRed). Результат кешируется на сутки
     var Quality = {
-        CACHE_KEY: 'mobui_quality_v5',
+        CACHE_KEY: 'mobui_quality_v6',
         TTL_FOUND: 24 * 3600 * 1000,
         TTL_EMPTY: 2 * 3600 * 1000,
         KEEP: 30 * 24 * 3600 * 1000,
@@ -23,6 +23,8 @@
         init: function () {
             var self = this;
 
+            // Старый кэш (до учёта экранок с разрешением 1080) — убираем, качество спросим заново
+            try { localStorage.removeItem('mobui_quality_v5'); } catch (e) { }
             try { this.cache = JSON.parse(localStorage.getItem(this.CACHE_KEY) || '{}') || {}; }
             catch (e) { this.cache = {}; }
 
@@ -193,21 +195,33 @@
         bestAlloha: function (data) {
             if (!data) return '';
 
-            var res = 0;
+            var CAM = /\b(cam|camrip|ts|telesync|tc|hdcam|hdts)\b/i;
+            var top = [].concat(data.quality || []).join(' ');
+            var res = 0, cam = false, good = false, names = [];
             var uhd = data.flags && data.flags.uhd;
 
+            // Экранка с разрешением 1080 («TS», 1080/720/…) — всё равно экранка: её разрешения не считаем.
+            // У озвучки без своей пометки качества берём общую пометку фильма
             (data.translations || []).forEach(function (tr) {
+                var q = tr.quality || top;
+                if (CAM.test(q)) { cam = true; return; }
+                good = true;
+                names.push(q);
                 if (tr.uhd) uhd = true;
                 (tr.resolutions || []).forEach(function (r) { if (r > res) res = r; });
             });
+
+            if (!(data.translations || []).length) {
+                if (CAM.test(top)) return 'CamRip';
+                names.push(top);
+            }
+            if (cam && !good) return 'CamRip';
 
             if (uhd || res >= 2160) return '4K';
             if (res >= 1080) return 'FHD';
             if (res >= 720) return 'HD';
 
-            var names = [].concat(data.quality || []).concat((data.translations || []).map(function (tr) { return tr.quality || ''; })).join(' ');
-
-            if (/\b(cam|camrip|ts|telesync|tc|hdcam|hdts)\b/i.test(names)) return 'CamRip';
+            names = names.join(' ');
             if (/2160|4k|uhd/i.test(names)) return '4K';
             if (/1080/i.test(names)) return 'FHD';
             if (/720/i.test(names)) return 'HD';

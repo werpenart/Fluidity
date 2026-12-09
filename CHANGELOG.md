@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.4.6**
+**0.3.61–0.4.7**
+- Poster quality badges: a screen recording that Alloha offers in 1080p (e.g. «Wildwood», TS) now shows CamRip, not FHD. A film gets FHD/4K only if a non-cam version exists. Saved badges are re-checked.
 - Online page, quality badge: after a file is played once, its badge shows the file's real quality — from the stream's quality list or the actual frame size (1920×800 → FHD). Screen recordings (TS, CAM) are marked CamRip. A film's file no longer gets the source's top quality («Filmix - 2160p» → 4K) when its own is unknown: until it is played, no badge.
 - Torrents in the online page (PidTor): each file now shows its own quality (FHD, 4K…) taken from its details line («1080p / 13.6 GB / SDR»), instead of the source's top quality — 4K on every file.
 - Intro skipping (Kino API key): now also works for new series like «Nocturne». Kino API's request for a whole season only returns markers it already has stored; for the missing episodes Fluidity now asks episode by episode, which makes Kino API look them up.
