@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.4.4**
+**0.3.61–0.4.5**
+- Torrents in the online page (PidTor): each file now shows its own quality (FHD, 4K…) taken from its details line («1080p / 13.6 GB / SDR»), instead of the source's top quality — 4K on every file.
 - Intro skipping (Kino API key): now also works for new series like «Nocturne». Kino API's request for a whole season only returns markers it already has stored; for the missing episodes Fluidity now asks episode by episode, which makes Kino API look them up.
 - Home: «Continue watching» and «You checked out» no longer jump. Lampa's own Continue row (series only) used to show for a moment before Fluidity's (films and series) and was then swapped; and «You checked out» was drawn only after scrolling the slider and squeezed in under Continue. Both rows are now drawn right away, Lampa's duplicate is hidden from the start.
 - Russian films and series with the interface or TMDB language set to something else (e.g. English): sources are searched by the original Russian title («Красота», not «Beauty») — Lampac sources are Russian-language sites and often can't find the translation. The page still shows the translated title.

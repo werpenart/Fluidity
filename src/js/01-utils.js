@@ -219,7 +219,8 @@
     }
 
     function srcParse(title, key) {
-        var raw = String(title || '');
+        // Теги иногда приходят экранированными («Pid&lt;s&gt;T&lt;/s&gt;or») — сначала раскодируем
+        var raw = String(title || '').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#0?39;/g, "'").replace(/&amp;/gi, '&');
         // Lampac пишет некоторые названия с тегами: «Pid<s>T</s>or»
         title = raw.replace(/<\/?(s|b|i|u|em|strong|small)\b[^>]*>/gi, '').replace(/<[^>]*(>|$)/g, ' ').replace(/\s+/g, ' ').trim();
         var m = title.match(/^(.*?)\s*[~\-–—|•]?\s*(\d{3,4})p?\s*$/i);
