@@ -3,13 +3,13 @@
     /* свои размеры (body.mobui-desk, стили в desk.css) и поведение мыши   */
     /* ------------------------------------------------------------------ */
 
-    // Все размеры десктопного вида заданы для экрана шириной 1920 и умножаются на --dk:
-    // на 1280 интерфейс в 1,5 раза мельче, на 2560 — в 1,33 раза крупнее
+    // Все размеры десктопного вида — из макета для экрана шириной 2560 и умножаются на --dk
+    // (ширина окна / 2560): интерфейс резиновый, на любой ширине пропорции макета
     var Desk = {
         on: function () { return document.body.classList.contains('mobui-desk'); },
 
         scale: function () {
-            var k = Math.max(0.6, Math.min(2, window.innerWidth / 1920));
+            var k = Math.max(0.4, Math.min(1.6, window.innerWidth / 2560));
             document.documentElement.style.setProperty('--dk', k.toFixed(4));
         },
 
@@ -61,8 +61,7 @@
                     // По центру кадра карточки (ряд увеличен zoom — считаем в его единицах)
                     var v = line.find('.card__view')[0];
                     if (v && v.offsetHeight) {
-                        var z = v.getBoundingClientRect().height / v.offsetHeight || 1;
-                        var top = (v.getBoundingClientRect().top - box[0].getBoundingClientRect().top) / z + v.offsetHeight / 2 - 16.5;
+                        var top = v.getBoundingClientRect().top - box[0].getBoundingClientRect().top + v.offsetHeight / 2 - (next[0].offsetHeight || 0) / 2;
                         prev.css('top', top + 'px');
                         next.css('top', top + 'px');
                     }

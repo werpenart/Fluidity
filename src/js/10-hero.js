@@ -589,7 +589,20 @@
             // Пауза, пока мышь над слайдером
             hero.on('mouseenter', function () { clearTimeout(self.timer); hero.addClass('holding'); });
             hero.on('mouseleave', function () { self.schedule(hero); });
-            $(window).on('resize', function () { self.position(track, hero.data('index') || 0, 0); });
+            // После того как Desk пересчитал масштаб (--dk) под новую ширину окна
+            // (Lampa подгоняет ширину страницы сама через 100 мс после изменения окна — ждём её)
+            var rs = 0;
+            var fit = function () {
+                track.addClass('dragging');
+                self.position(track, hero.data('index') || 0, 0);
+                void track[0].offsetWidth;
+                track.removeClass('dragging');
+            };
+            $(window).on('resize', function () {
+                clearTimeout(rs);
+                rs = setTimeout(fit, 60);
+                setTimeout(fit, 350);
+            });
         },
 
         state: function (slide, card) {

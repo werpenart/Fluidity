@@ -1,14 +1,16 @@
 /* ==========================================================================
    Вид для компьютера (body.mobui-desk) — поверх мобильных стилей.
-   Размеры заданы для экрана шириной 1920: dk(Npx) = N × (ширина экрана / 1920).
-   Ряды карточек — мобильная вёрстка, увеличенная через zoom (--dz), чтобы
-   все пропорции карточек, бейджей и подписей сохранились.
+   Все размеры — из макета Figma «2560» (lampac, node 635:36) в пикселях
+   экрана шириной 2560: dk(Npx) = N × (ширина окна / 2560). Интерфейс резиновый —
+   на любой ширине те же пропорции, что в макете.
    ========================================================================== */
 
 body.mobui-desk {
-    --mu-head: dk(124px);
-    --dz: calc(2 * var(--dk, 1));
-    --dpad: dk(90px);
+    --mu-head: dk(104px);
+    --dpad: dk(64px);
+    /* Панели без отдельного макета (меню, настройки, уведомления, онлайн, поиск) —
+       мобильная вёрстка, увеличенная zoom */
+    --dz2: calc(1.87 * var(--dk, 1));
 }
 
 /* Нижней панели нет: «Назад», поиск и настройки — в шапке */
@@ -18,33 +20,34 @@ body.mobui-desk .mobui-tabbar { display: none !important; }
 
 body.mobui-desk .mobui-head {
     height: var(--mu-head);
-    padding: dk(24px) dk(24px) dk(24px);
+    padding: dk(24px) dk(24px) 0;
     align-items: flex-start;
+    box-sizing: border-box;
 }
 
-body.mobui-desk .mobui-head__leading { gap: dk(36px); align-items: center; height: dk(76px); }
+body.mobui-desk .mobui-head__leading { gap: dk(32px); align-items: center; height: dk(80px); }
 
 .mobui-dpill {
     display: flex;
     align-items: center;
-    gap: dk(16px);
-    height: dk(76px);
+    gap: dk(8px);
+    height: dk(80px);
     box-sizing: border-box;
-    padding: dk(8px);
+    padding: dk(7px);
     border-radius: 999px;
-    border: 1px solid var(--mu-glass-border);
-    background: var(--mu-glass);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
 }
 
 .mobui-dpill__div { width: 1px; height: dk(32px); background: rgba(255, 255, 255, 0.16); }
 
 .mobui-dbtn {
     flex-shrink: 0;
-    width: dk(60px);
-    height: dk(60px);
+    width: dk(64px);
+    height: dk(64px);
+    box-sizing: border-box;
     border-radius: 999px;
     display: flex;
     align-items: center;
@@ -55,61 +58,92 @@ body.mobui-desk .mobui-head__leading { gap: dk(36px); align-items: center; heigh
     transition: background 0.15s, color 0.15s;
 }
 
-.mobui-dbtn svg { width: dk(30px) !important; height: dk(30px) !important; }
-.mobui-dbtn--text { width: auto; padding: 0 dk(22px) 0 dk(16px); font: 500 dk(19px)/1 var(--mu-sans); }
-.mobui-dbtn--text svg { width: dk(20px) !important; height: dk(20px) !important; }
+.mobui-dbtn svg { width: dk(32px) !important; height: dk(32px) !important; }
+.mobui-dbtn--text { width: auto; min-width: dk(127px); padding: 0 dk(12px) 0 dk(8px); font: 400 dk(20px)/dk(24px) var(--mu-sans); }
+.mobui-dbtn--text svg { width: dk(24px) !important; height: dk(24px) !important; }
+body.mobui-desk .mobui-head__menu svg { width: dk(20px) !important; height: dk(20px) !important; }
 
 /* Наведение: белая подложка, тёмная иконка и текст */
-.mobui-dbtn:hover { background: #fff; color: #161616; }
-.mobui-dbtn:hover svg [stroke] { stroke: #161616 !important; stroke-opacity: 1 !important; }
-.mobui-dbtn:hover svg [fill]:not([fill="none"]) { fill: #161616 !important; fill-opacity: 1 !important; }
+.mobui-dbtn:hover { background: #fff; color: #292929; }
+.mobui-dbtn:hover svg [stroke] { stroke: #292929 !important; stroke-opacity: 1 !important; }
+.mobui-dbtn:hover svg [fill]:not([fill="none"]) { fill: #292929 !important; fill-opacity: 1 !important; }
 .mobui-dbtn svg [stroke] { stroke-opacity: 1; }
 
-body.mobui-desk .mobui-head__menu { width: dk(60px); height: dk(60px); }
-body.mobui-desk .mobui-head__actions { gap: dk(20px); padding: dk(8px) dk(16px) dk(8px) dk(8px); }
-body.mobui-desk .mobui-head__bell { width: dk(60px); height: dk(60px); }
-body.mobui-desk .mobui-head__bell svg { width: dk(52px) !important; height: dk(52px) !important; }
-body.mobui-desk .mobui-head__avatar { width: dk(60px) !important; height: dk(60px) !important; font-size: dk(24px) !important; cursor: pointer; }
+body.mobui-desk .mobui-head__actions { gap: dk(16px); padding: dk(7px) dk(7px) dk(7px) dk(7px); }
+/* У колокольчика в svg своё поле (40 при значке 20) — кнопка 64, значок 32 */
+body.mobui-desk .mobui-head__bell svg { width: dk(64px) !important; height: dk(64px) !important; }
+body.mobui-desk .mobui-head__avatar {
+    width: dk(64px) !important;
+    height: dk(64px) !important;
+    font-size: dk(28px) !important;
+    line-height: 1 !important;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
 
-body.mobui-desk .mobui-head__title { font: 400 dk(34px)/dk(42px) var(--mu-sans); }
+body.mobui-desk .mobui-head__title { font: 400 dk(32px)/dk(40px) var(--mu-sans); }
 body.mobui-desk .mobui-head__sub { font: 600 dk(16px)/dk(20px) var(--mu-mono); }
 
-/* Шапка Lampa под нашей: кнопки управления у нас свои */
 body.mobui-desk .head { z-index: 60; }
 
-/* ---------- Слайдер ---------- */
+/* Под шапкой — затемнение, чтобы прокручиваемая страница не мешала читать заголовок */
+body.mobui-desk .head::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: dk(136px);
+    background: linear-gradient(to bottom, rgba(10, 8, 8, 0.72), rgba(10, 8, 8, 0.4) 60%, rgba(10, 8, 8, 0));
+    pointer-events: none;
+    z-index: -1;
+}
 
-body.mobui-desk .mobui-hero { margin: dk(10px) 0 dk(56px); position: relative; overflow: hidden; }
+/* ---------- Слайдер: 1600×560, соседи 1486×520, зазор 48 ---------- */
 
-body.mobui-desk .mobui-hero__track { gap: dk(56px); }
+/* У мобильной страницы под шапкой ещё 11px отступа — учтены, чтобы слайдер стоял на 136 */
+body.mobui-desk .mobui-hero { margin: calc(dk(32px) - 11px) 0 0; position: relative; overflow: hidden; }
+
+body.mobui-desk .mobui-hero__track { gap: dk(48px); align-items: center; }
 
 body.mobui-desk .mobui-hero__slide {
-    flex: 0 0 dk(1112px);
+    flex: 0 0 dk(1600px);
+    padding: 0 0 dk(40px);
     transform-origin: 50% 50%;
-    padding: dk(34px) 0 dk(50px);
     transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.45s;
-    transform: scale(0.9);
-    opacity: 0.55;
+    transform: scale(0.92875);
     cursor: pointer;
 }
 
-body.mobui-desk .mobui-hero__slide--on { transform: none; opacity: 1; cursor: default; }
-body.mobui-desk .mobui-hero__slide--l { transform-origin: 100% 50%; }
-body.mobui-desk .mobui-hero__slide--r { transform-origin: 0 50%; }
+body.mobui-desk .mobui-hero__slide--on { transform: none; cursor: default; }
+body.mobui-desk .mobui-hero__slide--l { transform-origin: 100% calc(50% - dk(20px)); }
+body.mobui-desk .mobui-hero__slide--r { transform-origin: 0 calc(50% - dk(20px)); }
 body.mobui-desk .mobui-hero__track.dragging .mobui-hero__slide { transition: none; }
+
+/* Неактивные слайды притушены, кнопки на них не нужны */
+body.mobui-desk .mobui-hero__slide:not(.mobui-hero__slide--on) .mobui-hero__bottom,
+body.mobui-desk .mobui-hero__slide:not(.mobui-hero__slide--on) .mobui-hero__rating { opacity: 0; transition: opacity 0.3s; }
+body.mobui-desk .mobui-hero__slide:not(.mobui-hero__slide--on) .mobui-hero__poster > .mobui-hero__bd { filter: brightness(0.7); }
+
 /* Заглушка до загрузки — одна по центру */
 body.mobui-desk .mobui-hero--wait .mobui-hero__track { justify-content: center; }
-body.mobui-desk .mobui-hero--wait .mobui-hero__slide { transform: none; opacity: 1; }
+body.mobui-desk .mobui-hero--wait .mobui-hero__slide { transform: none; }
 
 body.mobui-desk .mobui-hero__poster {
-    aspect-ratio: 1112 / 624;
-    border-radius: dk(36px);
+    aspect-ratio: 1600 / 560;
+    border-radius: dk(32px);
     overflow: hidden;
     background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 dk(24px) dk(48px) rgba(0, 0, 0, 0.64);
 }
 
-body.mobui-desk .mobui-hero__poster::before,
-body.mobui-desk .mobui-hero__poster::after { border-radius: dk(36px); }
+body.mobui-desk .mobui-hero__poster::before { border-radius: dk(32px); }
+body.mobui-desk .mobui-hero__poster::after {
+    border-radius: dk(32px);
+    box-shadow: inset 0 dk(4px) dk(12px) rgba(255, 255, 255, 0.24);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.48));
+    z-index: 1;
+}
 body.mobui-desk .mobui-hero__shadow { display: none; }
 
 .mobui-hero__bd {
@@ -119,22 +153,19 @@ body.mobui-desk .mobui-hero__shadow { display: none; }
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 0.3s;
+    transition: opacity 0.3s, filter 0.45s;
 }
 .mobui-hero__bd.loaded { opacity: 1; }
 
-/* Затемнение снизу — под кнопкой и действиями */
-body.mobui-desk .mobui-hero__poster .mobui-hero__badges::before { content: none; }
-body.mobui-desk .mobui-hero__poster > .mobui-hero__bd + .mobui-hero__logo + * { z-index: 2; }
-
+/* Логотип названия по центру (в макете 690×96) */
 body.mobui .mobui-hero__poster > img.mobui-hero__logo {
     position: absolute;
     inset: auto;
     left: 50%;
     top: 50%;
     border-radius: 0;
-    max-width: 58%;
-    max-height: 34%;
+    max-width: 43%;
+    max-height: 30%;
     width: auto;
     height: auto;
     object-fit: contain;
@@ -148,38 +179,59 @@ body.mobui .mobui-hero__poster > img.mobui-hero__logo {
 body.mobui .mobui-hero__poster > img.mobui-hero__logo.loaded { opacity: 1; }
 body.mobui .mobui-hero__poster > img.mobui-hero__logo.mobui-wide-logo--light { filter: brightness(0) invert(1) drop-shadow(0 4px 24px rgba(0, 0, 0, 0.4)); }
 
-body.mobui-desk { --dz2: calc(1.4 * var(--dk, 1)); --dzb: calc(1.25 * var(--dk, 1)); }
-body.mobui-desk .mobui-hero__badges { zoom: var(--dzb); left: calc(dk(44px) / var(--dzb)); top: calc(dk(44px) / var(--dzb)); }
-body.mobui-desk .mobui-hero__rating { zoom: var(--dzb); right: calc(dk(44px) / var(--dzb)); top: calc(dk(44px) / var(--dzb)); }
+body.mobui-desk .mobui-hero__badges,
+body.mobui-desk .mobui-hero__rating,
+body.mobui-desk .mobui-hero__bottom { z-index: 3; }
 
-body.mobui-desk .mobui-hero__bottom { left: dk(44px); right: dk(44px); bottom: dk(44px); }
+body.mobui-desk .mobui-hero__badges { left: dk(40px); top: dk(40px); gap: dk(16px); }
+body.mobui-desk .mobui-hero__rating { right: dk(40px); top: dk(40px); }
+body.mobui-desk .mobui-hero__badges .mobui-badge {
+    padding: dk(7px) dk(12px);
+    border-radius: dk(12px);
+    font-size: dk(16px);
+    line-height: dk(20px);
+}
+body.mobui-desk .mobui-hero__rating .mobui-rating {
+    gap: dk(8px);
+    padding: dk(7px) dk(12px);
+    border-radius: dk(12px);
+    font-size: dk(24px);
+    line-height: dk(32px);
+}
+body.mobui-desk .mobui-hero__rating .mobui-rating svg { width: dk(24px); height: dk(24px); }
+
+body.mobui-desk .mobui-hero__bottom { left: dk(40px); right: dk(40px); bottom: dk(40px); }
 body.mobui-desk .mobui-hero__watch {
     width: auto;
-    min-width: dk(250px);
-    height: dk(62px);
-    padding: 0 dk(36px);
-    gap: dk(14px);
-    font-size: dk(18px) !important;
+    min-width: dk(240px);
+    height: dk(64px);
+    padding: dk(20px) dk(24px);
+    gap: dk(16px);
+    font-size: dk(20px) !important;
+    line-height: dk(24px) !important;
+    color: #292929;
 }
-body.mobui-desk .mobui-hero__watch svg { width: dk(14px); height: dk(22px); }
-body.mobui-desk .mobui-hero__actions { padding: dk(7px); gap: dk(12px); }
+body.mobui-desk .mobui-hero__watch svg { width: dk(16px); height: dk(24px); }
+body.mobui-desk .mobui-hero__actions { padding: dk(7px); gap: dk(8px); }
 body.mobui-desk .mobui-hero__book,
-body.mobui-desk .mobui-hero__add { width: dk(46px); height: dk(46px); border-radius: 999px; }
+body.mobui-desk .mobui-hero__add { width: dk(48px); height: dk(48px); border-radius: dk(16px); }
 body.mobui-desk .mobui-hero__book svg,
-body.mobui-desk .mobui-hero__add svg { width: dk(22px); height: dk(22px); }
-body.mobui-desk .mobui-hero__book:hover { background: rgba(255, 255, 255, 0.12); }
-body.mobui-desk .mobui-hero__div { height: dk(22px); }
+body.mobui-desk .mobui-hero__add svg { width: dk(24px); height: dk(24px); }
+body.mobui-desk .mobui-hero__book:hover,
+body.mobui-desk .mobui-hero__add:hover { background: rgba(255, 255, 255, 0.12); }
+body.mobui-desk .mobui-hero__div { height: dk(16px); }
 
-/* Стрелки — поверх выглядывающих соседних слайдов */
+/* Стрелки 64×64, в 128 от краёв экрана, по центру слайда */
 .mobui-hero__arrow { display: none; }
 body.mobui-desk .mobui-hero__arrow {
     position: absolute;
-    top: calc(dk(34px) + dk(312px) - dk(33px));
-    width: dk(66px);
-    height: dk(66px);
+    top: calc(dk(280px) - dk(32px));
+    width: dk(64px);
+    height: dk(64px);
+    box-sizing: border-box;
     border-radius: 999px;
-    border: 1px solid var(--mu-glass-border);
-    background: var(--mu-glass);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     display: flex;
@@ -189,52 +241,147 @@ body.mobui-desk .mobui-hero__arrow {
     z-index: 5;
     transition: background 0.15s;
 }
-body.mobui-desk .mobui-hero__arrow svg { width: dk(28px); height: dk(28px); }
+body.mobui-desk .mobui-hero__arrow svg { width: dk(32px); height: dk(32px); }
 body.mobui-desk .mobui-hero__arrow:hover { background: #fff; }
-body.mobui-desk .mobui-hero__arrow:hover svg [stroke] { stroke: #161616 !important; }
-body.mobui-desk .mobui-hero__arrow--prev { left: calc(50% - dk(556px) - dk(56px) - dk(300px)); }
-body.mobui-desk .mobui-hero__arrow--next { right: calc(50% - dk(556px) - dk(56px) - dk(300px)); }
+body.mobui-desk .mobui-hero__arrow:hover svg [stroke] { stroke: #292929 !important; }
+body.mobui-desk .mobui-hero__arrow--prev { left: dk(128px); }
+body.mobui-desk .mobui-hero__arrow--next { right: dk(128px); }
 
-body.mobui-desk .mobui-hero__pager { zoom: var(--dz); }
+/* Точки: 10, активная 48, между ними 16, пауза 24; от слайдера 40, до ряда 48 */
+body.mobui-desk .mobui-hero__pager { gap: dk(16px); padding: dk(12px) dk(17px); margin: 0 auto dk(48px); }
+body.mobui-desk .mobui-hero__dots { gap: dk(16px); }
+body.mobui-desk .mobui-hero__dot { width: dk(10px); height: dk(10px); border-radius: 999px; background: rgba(255, 255, 255, 0.24); }
+body.mobui-desk .mobui-hero__dot.active { width: dk(48px); }
+body.mobui-desk .mobui-hero__pause,
+body.mobui-desk .mobui-hero__pause svg { width: dk(24px); height: dk(24px); }
 
-/* ---------- Ряды и карточки: мобильная вёрстка в масштабе ---------- */
-
-body.mobui-desk .items-line { zoom: var(--dz); }
-body.mobui-desk .items-line__head { padding: 0 calc(var(--dpad) / var(--dz)); }
-body.mobui-desk .items-line__title,
-body.mobui-desk .items-line__title .full-person__name { font-size: 16px !important; line-height: 20px !important; }
-body.mobui-desk .items-line .scroll__body { padding: 0 calc(var(--dpad) / var(--dz)) !important; gap: 17px; }
-
-body.mobui-desk .card.mobui-card-el { width: 172px !important; }
-body.mobui-desk .card.mobui-card-el .card__view { height: 258px; }
-body.mobui-desk .card.mobui-card-el .card__title { font-size: 13.5px !important; line-height: 17px !important; max-height: 34px; }
-body.mobui-desk .items-line .mobui-meta { font-size: 9.5px; line-height: 12px; }
-
-/* «Продолжить просмотр»: мобильная карточка 240×136 целиком, в масштабе ширины 388 на экране 1920 —
-   бейджи, логотип и подписи в тех же пропорциях, что на телефоне */
-body.mobui-desk .items-line.mobui-line--wide { --dz: calc(1.62 * var(--dk, 1)); }
-body.mobui-desk .mobui-line--wide .items-line__title { font-size: calc(32px / 1.62) !important; line-height: 1.2 !important; }
-
-/* Наведение мыши: обводка и лёгкое увеличение */
-body.mobui-desk .card.mobui-card-el { cursor: pointer; }
-body.mobui-desk .card.mobui-card-el .card__view { transition: transform 0.25s ease, box-shadow 0.25s ease !important; }
-body.mobui-desk .card.mobui-card-el:hover .card__view {
-    transform: scale(1.04) !important;
-    box-shadow: 0 0 0 2px #121212, 0 0 0 3.5px #fff, 0 8px 20px rgba(0, 0, 0, 0.5) !important;
-    z-index: 2;
+/* Фон-градиент под слайдером: низ мягко уходит в основной цвет, без видимой границы */
+body.mobui-desk .mobui-bg__img {
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
-body.mobui-desk .card.mobui-card-el:hover .card__view::after { border-color: rgba(255, 255, 255, 0.4); }
+
+/* ---------- Ряды ---------- */
+
+body.mobui-desk .items-line { padding-bottom: dk(64px); }
+body.mobui-desk .items-line__head { padding: 0 var(--dpad); margin-bottom: dk(32px); min-height: dk(40px); }
+body.mobui-desk .items-line__title,
+body.mobui-desk .items-line__title .full-person__name { font: 500 dk(32px)/dk(40px) var(--mu-sans) !important; }
+body.mobui-desk .items-line__more {
+    gap: dk(6px);
+    padding: dk(10px) dk(8px) dk(10px) dk(16px);
+    border-radius: dk(12px);
+    font-size: dk(18px);
+    line-height: dk(22px);
+    cursor: pointer;
+}
+body.mobui-desk .items-line__more svg { width: dk(20px); height: dk(20px); }
+body.mobui-desk .items-line__more:hover { background: #fff; color: #292929; }
+body.mobui-desk .items-line__more:hover svg [stroke] { stroke: #292929 !important; }
+
+/* Место для обводки и увеличения при наведении — ряд обрезает всё за своими краями */
+body.mobui-desk .items-line .scroll__body {
+    gap: dk(32px);
+    padding: dk(12px) var(--dpad) !important;
+    margin: dk(-12px) 0;
+}
+
+/* ---------- Постер 340×510 ---------- */
+
+body.mobui-desk .card.mobui-card-el { width: dk(340px) !important; gap: dk(24px); }
+body.mobui-desk .card.mobui-card-el .card__view { height: dk(510px); border-radius: dk(16px); }
+body.mobui-desk .card.mobui-card-el .card__view::after {
+    border-radius: dk(16px);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 dk(5px) dk(11px) rgba(255, 255, 255, 0.16), inset 0 dk(5px) dk(22px) rgba(0, 0, 0, 0.08);
+}
+body.mobui-desk .card.mobui-card-el .card__img { border-radius: dk(16px); }
+
+body.mobui-desk .card.mobui-card-el .mobui-badges { left: dk(16px); top: dk(16px); gap: dk(8px); }
+body.mobui-desk .card.mobui-card-el .mobui-badge {
+    padding: dk(5px) dk(8px);
+    border-radius: dk(8px);
+    font-size: dk(16px);
+    line-height: dk(20px);
+}
+body.mobui-desk .card.mobui-card-el .mobui-card__rating { left: dk(16px); bottom: dk(16px); }
+body.mobui-desk .card.mobui-card-el .mobui-rating {
+    gap: dk(8px);
+    padding: dk(7px) dk(12px);
+    border-radius: dk(12px);
+    font-size: dk(20px);
+    line-height: dk(24px);
+}
+body.mobui-desk .card.mobui-card-el .mobui-rating svg { width: dk(24px); height: dk(24px); }
+body.mobui-desk .card.mobui-card-el .card__icons { right: dk(16px) !important; bottom: dk(16px) !important; }
+
+body.mobui-desk .card.mobui-card-el .card__title {
+    font: 500 dk(24px)/dk(32px) var(--mu-sans) !important;
+    max-height: dk(64px);
+    margin-bottom: dk(-16px);
+}
+body.mobui-desk .card.mobui-card-el .mobui-meta,
+body.mobui-desk .card.mobui-card-el .mobui-time { gap: dk(12px); font-size: dk(16px); line-height: dk(20px); }
+body.mobui-desk .card.mobui-card-el .mobui-meta { color: rgba(255, 255, 255, 0.64); }
+body.mobui-desk .card.mobui-card-el .mobui-sep { width: dk(4px); height: dk(4px); }
+
+/* ---------- «Продолжить просмотр»: кадр 440×248, подписей под кадром нет ---------- */
+
+body.mobui-desk .mobui-line--wide .card.mobui-card-el { width: dk(440px) !important; }
+body.mobui-desk .mobui-line--wide .card.mobui-card-el .card__view { height: dk(248px); }
+body.mobui-desk .mobui-line--wide .card.mobui-card-el > :not(.card__view) { display: none !important; }
+body.mobui-desk .mobui-line--wide .card.mobui-card-el .mobui-badge {
+    padding: dk(5px) dk(8px);
+    font-size: dk(14px);
+    line-height: dk(16px);
+}
+body.mobui-desk .mobui-line--wide .card.mobui-card-el .mobui-rating {
+    gap: dk(6px);
+    padding: dk(3px) dk(8px);
+    border-radius: dk(8px);
+    font-size: dk(16px);
+    line-height: dk(20px);
+}
+body.mobui-desk .mobui-line--wide .card.mobui-card-el .mobui-rating svg { width: dk(16px); height: dk(16px); }
+body.mobui-desk .mobui-line--wide .mobui-wide-img { border-radius: dk(16px); }
+body.mobui-desk .mobui-line--wide .mobui-wide-logo { max-width: dk(336px); max-height: dk(78px); }
+body.mobui-desk .mobui-line--wide .mobui-progress { left: dk(16px); right: dk(16px); bottom: dk(16px); height: dk(6px); }
+body.mobui-desk .mobui-line--wide .mobui-has-progress .mobui-card__rating { bottom: dk(38px); }
+body.mobui-desk .mobui-line--wide .mobui-wide-watch { right: dk(16px); bottom: dk(20px); gap: dk(8px); }
+body.mobui-desk .mobui-line--wide .mobui-has-progress .mobui-wide-watch { bottom: dk(42px); }
+body.mobui-desk .mobui-line--wide .mobui-wide-watch svg { width: dk(20px); height: dk(20px); }
+body.mobui-desk .mobui-line--wide .mobui-wide-watch__text { gap: dk(6px); font-size: dk(16px); line-height: dk(20px); }
+
+/* ---------- Наведение мыши: белая обводка 2px с зазором и лёгкое увеличение ---------- */
+
+body.mobui-desk .card.mobui-card-el { cursor: pointer; }
+body.mobui-desk .card.mobui-card-el .card__view { overflow: visible; transition: transform 0.25s ease !important; }
+body.mobui-desk .card.mobui-card-el .card__view::before {
+    content: '' !important;
+    display: block !important;
+    position: absolute;
+    inset: dk(-4px);
+    border-radius: dk(20px);
+    border: dk(2px) solid #fff;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 4;
+}
+body.mobui-desk .card.mobui-card-el:hover .card__view { transform: scale(1.03) !important; }
+body.mobui-desk .card.mobui-card-el:hover .card__view::before { opacity: 1; }
 
 /* Стрелки прокрутки ряда */
 .mobui-rarr { display: none; }
 body.mobui-desk .mobui-rarr {
     position: absolute;
     z-index: 6;
-    width: 33px;
-    height: 33px;
+    width: dk(64px);
+    height: dk(64px);
+    box-sizing: border-box;
     border-radius: 999px;
-    border: 1px solid var(--mu-glass-border);
-    background: rgba(30, 30, 30, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.6);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     display: flex;
@@ -242,37 +389,27 @@ body.mobui-desk .mobui-rarr {
     justify-content: center;
     cursor: pointer;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.2s, background 0.15s;
 }
-body.mobui-desk .mobui-rarr svg { width: 14px; height: 14px; }
+body.mobui-desk .mobui-rarr svg { width: dk(32px); height: dk(32px); }
 body.mobui-desk .mobui-rarr:hover { background: #fff; }
-body.mobui-desk .mobui-rarr:hover svg [stroke] { stroke: #161616 !important; }
-body.mobui-desk .items-line:hover .mobui-rarr.on { opacity: 1; }
-body.mobui-desk .mobui-rarr--prev { left: calc(var(--dpad) / var(--dz) / 2 - 16px); }
-body.mobui-desk .mobui-rarr--next { right: calc(var(--dpad) / var(--dz) / 2 - 16px); }
-body.mobui-desk .items-line__body { position: relative; }
+body.mobui-desk .mobui-rarr:hover svg [stroke] { stroke: #292929 !important; }
+body.mobui-desk .items-line:hover .mobui-rarr.on { opacity: 1; pointer-events: auto; }
+body.mobui-desk .mobui-rarr--prev { left: dk(16px); }
+body.mobui-desk .mobui-rarr--next { right: dk(16px); }
 
-/* Колесо мыши над рядом прокручивает страницу; полосы прокрутки рядов не показываем */
 body.mobui-desk .items-line .scroll--horizontal { scrollbar-width: none; }
 body.mobui-desk .items-line .scroll--horizontal::-webkit-scrollbar { display: none; }
 
-/* Отступы страницы */
-body.mobui-desk .activity__body > div > .scroll > .scroll__content { padding-bottom: dk(80px); }
+body.mobui-desk .activity__body > div > .scroll > .scroll__content { padding-bottom: dk(64px); }
 
-/* Затемнение снизу кадра — под «Смотреть» и закладкой; сверху — под бейджами */
-body.mobui-desk .mobui-hero__poster::after {
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 38%), linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0) 22%);
-    z-index: 1;
-}
-body.mobui-desk .mobui-hero__badges,
-body.mobui-desk .mobui-hero__rating,
-body.mobui-desk .mobui-hero__bottom { z-index: 3; }
 
 /* ---------- Меню и настройки: мобильные панели, крупнее ---------- */
 
-body.mobui-desk .mobui-drawer__panel { zoom: 1.5; zoom: calc(1.5 * var(--dk, 1)); }
-body.mobui-desk .settings__content { zoom: calc(1.5 * var(--dk, 1)); }
-body.mobui-desk .selectbox__content { zoom: calc(1.4 * var(--dk, 1)); }
+body.mobui-desk .mobui-drawer__panel { zoom: calc(2 * var(--dk, 1)); }
+body.mobui-desk .settings__content { zoom: calc(2 * var(--dk, 1)); }
+body.mobui-desk .selectbox__content { zoom: calc(1.87 * var(--dk, 1)); }
 body.mobui-desk .mobui-drawer__scrim,
 body.mobui-desk .settings__layer { background: rgba(0, 0, 0, 0.48) !important; }
 
@@ -284,8 +421,8 @@ body.mobui-desk .mobui-sheet__surface {
     zoom: var(--dz2);
     left: auto;
     bottom: auto;
-    right: calc(dk(150px) / var(--dz2));
-    top: calc(dk(112px) / var(--dz2));
+    right: calc(dk(200px) / var(--dz2));
+    top: calc(dk(116px) / var(--dz2));
     width: 400px;
     height: auto;
     min-height: 0;
@@ -322,23 +459,24 @@ body.mobui-desk .settings { z-index: 80; }
 /* ---------- Поиск: отдельная страница под нашей шапкой ---------- */
 
 body.mobui-desk.search--open .head { display: block !important; z-index: 200; }
-body.mobui-desk .main-search > .scroll > .scroll__content { padding-top: var(--mu-head) !important; }
+body.mobui-desk .main-search > .scroll > .scroll__content { padding-top: calc(var(--mu-head) + dk(32px)) !important; }
+body.mobui-desk .main-search .search__body > :not(.items-line):not([class*=search__]) { padding-left: var(--dpad) !important; padding-right: var(--dpad) !important; }
 body.mobui-desk .main-search .head-backward { display: none !important; }
 body.mobui-desk .main-search .search__keypad,
 body.mobui-desk .main-search .search__history,
 body.mobui-desk .main-search .search__sources,
 body.mobui-desk .main-search .search__body > .search-empty,
 body.mobui-desk .main-search .search__body > .empty { zoom: var(--dz2); }
-body.mobui-desk .main-search .search__keypad { padding: 0 calc(var(--dpad) / var(--dz2)) !important; max-width: calc(dk(1100px) / var(--dz2)); }
+body.mobui-desk .main-search .search__keypad { padding: 0 calc(var(--dpad) / var(--dz2)) !important; max-width: calc(dk(1460px) / var(--dz2)); }
 body.mobui-desk .main-search .search__history .scroll__body,
 body.mobui-desk .main-search .search__sources .scroll__body { padding: 0 calc(var(--dpad) / var(--dz2)) !important; }
-body.mobui-desk .main-search .search__body { gap: dk(32px); margin-top: dk(8px); }
+body.mobui-desk .main-search .search__body { gap: dk(40px); margin-top: dk(8px); }
 
 /* ---------- Онлайн: мобильная страница крупнее, по центру; серии — сеткой ---------- */
 
 body.mobui-desk.mobui-onl .explorer__files-body .scroll__body {
     zoom: var(--dz2);
-    max-width: calc(dk(1560px) / var(--dz2));
+    max-width: calc(dk(2080px) / var(--dz2));
     margin-left: auto !important;
     margin-right: auto !important;
 }
@@ -358,22 +496,5 @@ body.mobui-desk.mobui-onl .mobui-ep { cursor: pointer; }
 body.mobui-desk.mobui-onl .mobui-ep .online-prestige__img { transition: transform 0.25s ease, box-shadow 0.25s ease; }
 body.mobui-desk.mobui-onl .mobui-ep:hover .online-prestige__img { transform: scale(1.03); box-shadow: 0 0 0 2px #121212, 0 0 0 3.5px #fff; }
 
-/* Под шапкой — затемнение, чтобы прокручиваемая страница не мешала читать заголовок */
-body.mobui-desk .head::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: calc(var(--mu-head) + dk(24px));
-    background: linear-gradient(to bottom, rgba(10, 8, 8, 0.72), rgba(10, 8, 8, 0.4) 60%, rgba(10, 8, 8, 0));
-    pointer-events: none;
-    z-index: -1;
-}
 
-/* Фон-градиент под слайдером: низ мягко уходит в основной цвет, без видимой границы */
-body.mobui-desk .mobui-bg__img {
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-}
 body.mobui-desk .mobui-line--wide .scroll__body { gap: 21px; }

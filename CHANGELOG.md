@@ -6,7 +6,8 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.4.9**
+**0.3.61–0.4.10**
+- Desktop view (test): rebuilt from the 2560 mockup and made fluid — every size is the mockup's, scaled to the window width (no separate layouts per resolution): header 80, slider 1600×560 with 1486×520 neighbours 48 apart, arrows 128 from the edges, dots, rows with 64 margins, Continue watching cards 440×248 (no captions, as in the mockup), posters 340×510, hover — a white 2px frame. The slider stays centred when the window is resized. Search starts below the header.
 - Desktop view (test): the slider loops endlessly — neighbours on both sides, no empty space; the gap between slides is as in the mockup. Search: the header stays on top, Back and the other buttons work. Continue watching keeps the phone card proportions (badges and logos no longer oversized). Full-screen icon as in the mockup. Header icons are larger, texts a bit smaller.
 - New, for testing: desktop view. Settings → Fluidity → «Desktop view (test)» (shown on a computer only; Lampa reloads). Header with a menu and Back on the left and search, notifications, settings, full screen and profile on the right; a wide slider with neighbouring slides, arrows and dots (TMDB frame + title logo); bigger cards with a hover outline, arrows to scroll rows; notifications as a pop-up under the bell; settings as a right panel; search as its own page; the online page is centred with episodes in a grid. Everything scales with the screen width. Phones are not affected.
 - Poster quality badges: a screen recording that Alloha offers in 1080p (e.g. «Wildwood», TS) now shows CamRip, not FHD. A film gets FHD/4K only if a non-cam version exists. Saved badges are re-checked.
