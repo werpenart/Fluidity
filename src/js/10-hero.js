@@ -357,7 +357,7 @@
                     '<div class="mobui-hero__slide">' +
                         '<div class="mobui-hero__poster">' +
                             '<div class="mobui-hero__shadow"></div>' +
-                            (Desk.on() ? '<img class="mobui-hero__bd" /><img class="mobui-hero__logo" />' : '<img src="' + esc(tmdbImg(card.poster_path, 'w500')) + '" />') +
+                            '<img src="' + esc(tmdbImg(card.poster_path, 'w500')) + '" />' +
                             '<div class="mobui-hero__badges">' + badge(isSeries(card) ? t('series') : t('movie'), 'mobui-badge--big') + (cardQuality(card) ? badge(cardQuality(card), 'mobui-badge--big') : '') + '</div>' +
                             '<div class="mobui-hero__rating">' + rating(cardVote(card), true) + '</div>' +
                             '<div class="mobui-hero__bottom">' +
@@ -386,7 +386,6 @@
                     });
                 }
                 onTap(slide.find('.mobui-hero__poster img'), function () { openCard(card); });
-                slide.attr('data-i', i);
                 onTap(slide.find('.mobui-hero__book'), function () {
                     try { Lampa.Favorite.toggle('book', card); } catch (e) { }
                     self.state(slide, card);
@@ -423,21 +422,6 @@
             });
 
             this.bindSwipe(hero, track);
-            if (Desk.on()) {
-                // Копии двух последних слайдов — перед первым, двух первых — после последнего:
-                // по бокам всегда видны соседи, пустого места нет
-                var real = track.children();
-                if (real.length > 1) {
-                    var k = Math.min(2, real.length);
-                    for (var c = 0; c < k; c++) {
-                        track.append(real.eq(c).clone().addClass('mobui-hero__slide--copy'));
-                        track.prepend(real.eq(real.length - 1 - c).clone().addClass('mobui-hero__slide--copy'));
-                    }
-                    track.data('off', k);
-                }
-                items.forEach(function (card, i) { self.deskArt(track.children('[data-i="' + i + '"]'), card); });
-                this.deskNav(hero, track);
-            }
 
             hero.data('items', items);
             hero.data('index', 0);
@@ -453,11 +437,6 @@
             Cards.moveWide(body);
 
             this.select(hero, 0, items);
-            if (Desk.on()) {
-                this.position(track, 0, 0);
-                // Пока главная собирается, ширина слайда ещё не та — уточняем
-                [60, 400, 1200].forEach(function (ms) { setTimeout(function () { self.position(track, hero.data('index') || 0, 0); }, ms); });
-            }
             this.schedule(hero);
         },
 
@@ -532,77 +511,7 @@
         },
 
         position: function (track, index, dx) {
-            // Компьютер: активный слайд по центру, соседние выглядывают по краям
-            if (Desk.on()) {
-                var first = track.children()[0];
-                var w = first ? first.offsetWidth : 0;
-                var gap = parseFloat(getComputedStyle(track[0]).columnGap) || 0;
-                var dom = index + (track.data('off') || 0);
-                var off = (track.parent().width() - w) / 2 - dom * (w + gap) + (dx || 0);
-                track.css('transform', 'translate3d(' + off + 'px, 0, 0)');
-                // Соседи уменьшаются к активному слайду — зазор между ними не растёт
-                track.children().each(function (j) {
-                    this.classList.toggle('mobui-hero__slide--on', j === dom);
-                    this.classList.toggle('mobui-hero__slide--l', j < dom);
-                    this.classList.toggle('mobui-hero__slide--r', j > dom);
-                });
-                return;
-            }
             track.css('transform', 'translate3d(calc(' + (-index * 100) + '% + ' + (dx || 0) + 'px), 0, 0)');
-        },
-
-        // Компьютер: широкий кадр TMDB и логотип названия (или кадр с названием, если логотипа нет)
-        deskArt: function (slide, card) {
-            var bd = slide.find('.mobui-hero__bd');
-            var logo = slide.find('.mobui-hero__logo');
-            bd.on('load', function () { $(this).addClass('loaded'); });
-            logo.each(function () { this.crossOrigin = 'anonymous'; });
-            logo.on('load', function () {
-                try { if (Art.isDark(this)) $(this).addClass('mobui-wide-logo--light'); } catch (e) { }
-                $(this).addClass('loaded');
-            });
-            logo.on('error', function () {
-                if (this.crossOrigin) { var src = this.getAttribute('src'); this.removeAttribute('crossorigin'); this.setAttribute('src', src); }
-            });
-            Art.get(card, function (art) {
-                var list = art && art.backdrops && art.backdrops.length ? art.backdrops : (card.backdrop_path ? [card.backdrop_path] : []);
-                if (list.length) bd.attr('src', tmdbImg(list[0], 'w1280'));
-                if (art && art.logo) logo.attr('src', tmdbImg(art.logo, 'w500'));
-            });
-        },
-
-        // Компьютер: стрелки по бокам, клик по соседнему слайду листает к нему
-        deskNav: function (hero, track) {
-            var self = this;
-            var prev = $('<div class="mobui-hero__arrow mobui-hero__arrow--prev">' + icon('chevron-left') + '</div>');
-            var next = $('<div class="mobui-hero__arrow mobui-hero__arrow--next">' + icon('chevron-right') + '</div>');
-            hero.append(prev).append(next);
-            onTap(prev, function () { self.go(hero, (hero.data('index') || 0) - 1); });
-            onTap(next, function () { self.go(hero, (hero.data('index') || 0) + 1); });
-            track[0].addEventListener('click', function (e) {
-                var slide = $(e.target).closest('.mobui-hero__slide');
-                if (!slide.length || slide.hasClass('mobui-hero__slide--on')) return;
-                e.preventDefault();
-                e.stopPropagation();
-                self.go(hero, slide.index() - (track.data('off') || 0));
-            }, true);
-            // Пауза, пока мышь над слайдером
-            hero.on('mouseenter', function () { clearTimeout(self.timer); hero.addClass('holding'); });
-            hero.on('mouseleave', function () { self.schedule(hero); });
-            // После того как Desk пересчитал масштаб (--dk) под новую ширину окна
-            // (Lampa подгоняет ширину страницы сама через 100 мс после изменения окна — ждём её)
-            var rs = 0;
-            var fit = function () {
-                track.addClass('dragging');
-                self.position(track, hero.data('index') || 0, 0);
-                void track[0].offsetWidth;
-                track.removeClass('dragging');
-            };
-            $(window).on('resize', function () {
-                clearTimeout(rs);
-                rs = setTimeout(fit, 60);
-                setTimeout(fit, 350);
-            });
         },
 
         state: function (slide, card) {
@@ -628,27 +537,6 @@
             var track = hero.find('.mobui-hero__track');
             var count = track.children().length;
             if (!count) return;
-
-            // Компьютер: слайдер бесконечный — за последним снова первый. Едем к копии слайда
-            // за краем, а после анимации незаметно встаём на настоящий
-            if (Desk.on()) {
-                var n = (hero.data('items') || []).length || count;
-                if (index < 0 || index >= n) {
-                    var real = ((index % n) + n) % n;
-                    var self = this;
-                    this.position(track, index, 0);
-                    this.select(hero, real, hero.data('items') || []);
-                    this.schedule(hero);
-                    clearTimeout(hero.data('snap'));
-                    hero.data('snap', setTimeout(function () {
-                        track.addClass('dragging');
-                        self.position(track, real, 0);
-                        void track[0].offsetWidth;
-                        track.removeClass('dragging');
-                    }, 480));
-                    return;
-                }
-            }
 
             index = Math.max(0, Math.min(count - 1, index));
 
@@ -680,8 +568,8 @@
                     return self.schedule(hero);
                 }
 
-                var count = (hero.data('items') || []).length || hero.find('.mobui-hero__slide').length;
-                var next = Desk.on() ? (hero.data('index') || 0) + 1 : ((hero.data('index') || 0) + 1) % count;
+                var count = hero.find('.mobui-hero__slide').length;
+                var next = ((hero.data('index') || 0) + 1) % count;
                 self.go(hero, next);
             }, SLIDE_TIME);
         },
@@ -694,7 +582,6 @@
                     if (items[i]) Hero.state($(this), items[i]);
                 });
                 this.select(hero, hero.data('index') || 0, hero.data('items') || []);
-                if (Desk.on()) this.position(hero.find('.mobui-hero__track'), hero.data('index') || 0, 0);
                 this.schedule(hero);
             }
         }

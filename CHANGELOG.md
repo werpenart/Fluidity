@@ -6,10 +6,7 @@ The highlights of each stage. The full list of changes is in the [commit history
 
 ## 0.3 — UAFresh in our look · 29 November 2026
 
-**0.3.61–0.4.10**
-- Desktop view (test): rebuilt from the 2560 mockup and made fluid — every size is the mockup's, scaled to the window width (no separate layouts per resolution): header 80, slider 1600×560 with 1486×520 neighbours 48 apart, arrows 128 from the edges, dots, rows with 64 margins, Continue watching cards 440×248 (no captions, as in the mockup), posters 340×510, hover — a white 2px frame. The slider stays centred when the window is resized. Search starts below the header.
-- Desktop view (test): the slider loops endlessly — neighbours on both sides, no empty space; the gap between slides is as in the mockup. Search: the header stays on top, Back and the other buttons work. Continue watching keeps the phone card proportions (badges and logos no longer oversized). Full-screen icon as in the mockup. Header icons are larger, texts a bit smaller.
-- New, for testing: desktop view. Settings → Fluidity → «Desktop view (test)» (shown on a computer only; Lampa reloads). Header with a menu and Back on the left and search, notifications, settings, full screen and profile on the right; a wide slider with neighbouring slides, arrows and dots (TMDB frame + title logo); bigger cards with a hover outline, arrows to scroll rows; notifications as a pop-up under the bell; settings as a right panel; search as its own page; the online page is centred with episodes in a grid. Everything scales with the screen width. Phones are not affected.
+**0.3.61–0.4.7**
 - Poster quality badges: a screen recording that Alloha offers in 1080p (e.g. «Wildwood», TS) now shows CamRip, not FHD. A film gets FHD/4K only if a non-cam version exists. Saved badges are re-checked.
 - Online page, quality badge: after a file is played once, its badge shows the file's real quality — from the stream's quality list or the actual frame size (1920×800 → FHD). Screen recordings (TS, CAM) are marked CamRip. A film's file no longer gets the source's top quality («Filmix - 2160p» → 4K) when its own is unknown: until it is played, no badge.
 - Torrents in the online page (PidTor): each file now shows its own quality (FHD, 4K…) taken from its details line («1080p / 13.6 GB / SDR»), instead of the source's top quality — 4K on every file.
