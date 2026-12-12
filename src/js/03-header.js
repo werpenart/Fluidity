@@ -20,11 +20,48 @@
                 '</div>'
             );
 
+            // Компьютер: слева «капсула» меню и «Назад», справа — капсула инструментов
+            if (Desk.on()) {
+                this.el = $(
+                    '<div class="mobui-head mobui-head--desk">' +
+                        '<div class="mobui-head__leading">' +
+                            '<div class="mobui-dpill mobui-head__nav">' +
+                                '<div class="mobui-dbtn mobui-head__menu">' + icon('menu') + '</div>' +
+                                '<div class="mobui-dpill__div"></div>' +
+                                '<div class="mobui-dbtn mobui-dbtn--text mobui-head__back">' + icon('chevron-left') + '<span>' + esc(t('back')) + '</span></div>' +
+                            '</div>' +
+                            '<div class="mobui-head__titles"><div class="mobui-head__title"></div><div class="mobui-head__sub"></div></div>' +
+                        '</div>' +
+                        '<div class="mobui-dpill mobui-head__actions">' +
+                            '<div class="mobui-dbtn mobui-head__search">' + icon('tab-search') + '</div>' +
+                            '<div class="mobui-dbtn mobui-head__bell">' + icon('bell-dot') + '</div>' +
+                            '<div class="mobui-dbtn mobui-head__settings">' + icon('tab-settings') + '</div>' +
+                            '<div class="mobui-dbtn mobui-head__full">' + icon('maximize') + '</div>' +
+                            '<div class="mobui-avatar mobui-head__avatar"></div>' +
+                        '</div>' +
+                    '</div>'
+                );
+                onTap(this.el.find('.mobui-head__back'), function () { Lampa.Controller.back(); });
+                onTap(this.el.find('.mobui-head__search'), function () { TabBar.go('search'); });
+                onTap(this.el.find('.mobui-head__settings'), function () { TabBar.go('settings'); });
+                onTap(this.el.find('.mobui-head__full'), function () {
+                    var b = $('.head .full--screen');
+                    if (b.length) b.trigger('hover:enter');
+                    else if (document.fullscreenElement) document.exitFullscreen();
+                    else document.documentElement.requestFullscreen();
+                });
+            }
+
             $('.head').append(this.el);
 
             onTap(this.el.find('.mobui-head__menu'), function () { Drawer.open(); });
             onTap(this.el.find('.mobui-head__bell'), function () { Notify.open(); });
-            onTap(this.el.find('.mobui-head__avatar'), function () { Lampa.Controller.toggle('settings'); });
+            onTap(this.el.find('.mobui-head__avatar'), function () {
+                // На компьютере настройки — своя кнопка; аватар открывает аккаунт Lampa
+                var prof = $('.head .open--profile');
+                if (Desk.on() && prof.length) prof.trigger('hover:enter');
+                else Lampa.Controller.toggle('settings');
+            });
 
             var title = $('.head .head__title');
             var sync = function () { self.setTitle(title.text()); };
@@ -59,7 +96,7 @@
             var size = 24;
             el.style.fontSize = '';
             el.style.lineHeight = '';
-            if (!el.clientWidth) return;
+            if (!el.clientWidth || Desk.on()) return;
             while (el.scrollWidth > el.clientWidth + 1 && size > 18) {
                 size -= 1;
                 el.style.fontSize = size + 'px';

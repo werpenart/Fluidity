@@ -68,6 +68,12 @@ def main():
 
     with open(os.path.join(SRC, 'style.css'), encoding='utf-8') as fh:
         css = fh.read()
+    # Вид для компьютера — отдельным файлом после основных стилей. Размеры в нём заданы для
+    # экрана шириной 1920: запись dk(344px) превращается в calc(344px * var(--dk))
+    desk = os.path.join(SRC, 'desk.css')
+    if os.path.exists(desk):
+        with open(desk, encoding='utf-8') as fh:
+            css += '\n' + re.sub(r'dk\((-?[\d.]+px)\)', r'calc(\1 * var(--dk, 1))', fh.read())
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     css = re.sub(r'\s+', ' ', css)
     css = re.sub(r'\s*([{};,>])\s*', r'\1', css).strip()

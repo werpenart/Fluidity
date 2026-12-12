@@ -3,9 +3,16 @@
     /* ------------------------------------------------------------------ */
 
     function isMobile() {
+        if (window.mobui_desk) return false;
         try { if (Lampa.Platform.screen('mobile')) return true; } catch (e) { }
         return window.innerWidth <= 600 && ('ontouchstart' in window);
     }
+
+    // Вид для компьютера — пока тестовый, включается в настройках Fluidity
+    function deskOn() {
+        try { var v = Lampa.Storage.get('mobui_desktop', false); return v === true || v === 'true'; } catch (e) { return false; }
+    }
+    function isDesk() { return !isMobile() && deskOn(); }
 
     function start() {
         if (window.mobui_started) return;
@@ -13,7 +20,9 @@
 
         Lampa.Manifest && Lampa.Manifest.plugins && Lampa.Manifest.plugins.push && Lampa.Manifest.plugins.push({ type: 'other', name: 'Fluidity', version: VERSION });
 
-        if (!isMobile()) {
+        if (!isMobile() && !deskOn()) {
+            // На компьютере без включённого вида — только переключатель в настройках
+            try { Settings.deskOnly(); } catch (e) { }
             console.log('Fluidity', 'not a mobile screen, skip');
             return;
         }
@@ -22,6 +31,7 @@
         $('head').append('<style id="mobui-style">' + CSS + '</style>');
 
         document.body.classList.add('mobui');
+        if (isDesk()) { document.body.classList.add('mobui-desk'); Desk.scale(); }
 
         // Z01 в «новом» виде рисует серии своей разметкой (mo-tile), которую наша страница онлайна
         // не понимает. Пока работает Fluidity, Z01 читает «классический» вид — сохранённую
@@ -60,7 +70,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, MainScroll, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online, Kino, TrailerMute];
+        var parts = [TapGuard, MainScroll, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online, Kino, TrailerMute, Desk];
 
         parts.forEach(function (part) {
             try { part.init(); }
@@ -73,6 +83,24 @@
 
     function boot() {
         if (!window.Lampa || !Lampa.Listener) return setTimeout(boot, 200);
+
+        // Вид для компьютера: Lampa должна вести себя как на телефоне (обычная прокрутка колесом/
+        // полосой вместо «телевизионной», те же шторки) — на этом построены все модули Fluidity.
+        // Подменяем её проверку «экран телефона / телевизора», пока вид включён
+        try {
+            if (!window.mobui_desk_patched && deskOn() && Lampa.Platform && !Lampa.Platform.screen('mobile')) {
+                window.mobui_desk_patched = true;
+                var scr = Lampa.Platform.screen;
+                Lampa.Platform.screen = function (need) {
+                    if (need === 'tv') return false;
+                    if (need === 'mobile') return true;
+                    return scr.apply(this, arguments);
+                };
+                window.mobui_desk = true;
+                // touch-device — у Lampa это обычная прокрутка (колесо, полоса) вместо «телевизионной»
+                $('body').addClass('true--mobile touch-device');
+            }
+        } catch (e) { }
 
         try {
             if (isMobile()) {

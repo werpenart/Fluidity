@@ -137,6 +137,7 @@
             // ---- Для тестов (внизу) ----
             // Рейтинги берутся из Trakt и Alloha — без ключей у пользователя
             title('mobui_t_tests', t('s_tests'));
+            if (document.body.classList.contains('mobui-desk')) this.deskParam();
             add({
                 param: { name: 'mobui_demo_profiles', type: 'trigger', default: false },
                 field: { name: t('demo_prof'), description: t('demo_prof_descr') },
@@ -144,6 +145,22 @@
             });
             // Версия плагина — последней строкой, чтобы было видно, что обновление подтянулось
             title('mobui_t_version', 'Fluidity ' + VERSION);
+        },
+
+        // Переключатель вида для компьютера (виден только на большом экране)
+        deskParam: function () {
+            Lampa.SettingsApi.addParam({
+                component: 'mobui',
+                param: { name: 'mobui_desktop', type: 'trigger', default: false },
+                field: { name: t('desk'), description: t('desk_descr') },
+                onChange: function () { setTimeout(function () { location.reload(); }, 300); }
+            });
+        },
+
+        // На компьютере, пока вид не включён, Fluidity ничего не меняет — только раздел с переключателем
+        deskOnly: function () {
+            Lampa.SettingsApi.addComponent({ component: 'mobui', name: 'Fluidity', icon: icon('s-fluidity') });
+            this.deskParam();
         },
 
         // Под полем ключа Kino API — работает ли он

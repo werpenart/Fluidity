@@ -11,9 +11,10 @@ It turns on only on phones. On TVs and desktops Lampa stays as it was.
 <!-- whats-new:start -->
 ## What's New
 
-Current version: **0.4.7**
+Current version: **0.4.8**
 
-**0.3.61–0.4.7**
+**0.3.61–0.4.8**
+- New, for testing: desktop view. Settings → Fluidity → «Desktop view (test)» (shown on a computer only; Lampa reloads). Header with a menu and Back on the left and search, notifications, settings, full screen and profile on the right; a wide slider with neighbouring slides, arrows and dots (TMDB frame + title logo); bigger cards with a hover outline, arrows to scroll rows; notifications as a pop-up under the bell; settings as a right panel; search as its own page; the online page is centred with episodes in a grid. Everything scales with the screen width. Phones are not affected.
 - Poster quality badges: a screen recording that Alloha offers in 1080p (e.g. «Wildwood», TS) now shows CamRip, not FHD. A film gets FHD/4K only if a non-cam version exists. Saved badges are re-checked.
 - Online page, quality badge: after a file is played once, its badge shows the file's real quality — from the stream's quality list or the actual frame size (1920×800 → FHD). Screen recordings (TS, CAM) are marked CamRip. A film's file no longer gets the source's top quality («Filmix - 2160p» → 4K) when its own is unknown: until it is played, no badge.
 - Torrents in the online page (PidTor): each file now shows its own quality (FHD, 4K…) taken from its details line («1080p / 13.6 GB / SDR»), instead of the source's top quality — 4K on every file.

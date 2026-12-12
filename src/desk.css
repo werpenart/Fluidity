@@ -1,0 +1,372 @@
+/* ==========================================================================
+   Вид для компьютера (body.mobui-desk) — поверх мобильных стилей.
+   Размеры заданы для экрана шириной 1920: dk(Npx) = N × (ширина экрана / 1920).
+   Ряды карточек — мобильная вёрстка, увеличенная через zoom (--dz), чтобы
+   все пропорции карточек, бейджей и подписей сохранились.
+   ========================================================================== */
+
+body.mobui-desk {
+    --mu-head: dk(124px);
+    --dz: calc(2 * var(--dk, 1));
+    --dpad: dk(90px);
+}
+
+/* Нижней панели нет: «Назад», поиск и настройки — в шапке */
+body.mobui-desk .mobui-tabbar { display: none !important; }
+
+/* ---------- Шапка ---------- */
+
+body.mobui-desk .mobui-head {
+    height: var(--mu-head);
+    padding: dk(24px) dk(24px) dk(24px);
+    align-items: flex-start;
+}
+
+body.mobui-desk .mobui-head__leading { gap: dk(36px); align-items: center; height: dk(76px); }
+
+.mobui-dpill {
+    display: flex;
+    align-items: center;
+    gap: dk(16px);
+    height: dk(76px);
+    box-sizing: border-box;
+    padding: dk(8px);
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+}
+
+.mobui-dpill__div { width: 1px; height: dk(32px); background: rgba(255, 255, 255, 0.16); }
+
+.mobui-dbtn {
+    flex-shrink: 0;
+    width: dk(60px);
+    height: dk(60px);
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: dk(8px);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.mobui-dbtn svg { width: dk(28px) !important; height: dk(28px) !important; }
+.mobui-dbtn--text { width: auto; padding: 0 dk(22px) 0 dk(16px); font: 500 dk(20px)/1 var(--mu-sans); }
+.mobui-dbtn--text svg { width: dk(20px) !important; height: dk(20px) !important; }
+
+/* Наведение: белая подложка, тёмная иконка и текст */
+.mobui-dbtn:hover { background: #fff; color: #161616; }
+.mobui-dbtn:hover svg [stroke] { stroke: #161616 !important; stroke-opacity: 1 !important; }
+.mobui-dbtn:hover svg [fill]:not([fill="none"]) { fill: #161616 !important; fill-opacity: 1 !important; }
+.mobui-dbtn svg [stroke] { stroke-opacity: 1; }
+
+body.mobui-desk .mobui-head__menu { width: dk(60px); height: dk(60px); }
+body.mobui-desk .mobui-head__actions { gap: dk(20px); padding: dk(8px) dk(16px) dk(8px) dk(8px); }
+body.mobui-desk .mobui-head__bell { width: dk(60px); height: dk(60px); }
+body.mobui-desk .mobui-head__bell svg { width: dk(52px) !important; height: dk(52px) !important; }
+body.mobui-desk .mobui-head__avatar { width: dk(60px) !important; height: dk(60px) !important; font-size: dk(24px) !important; cursor: pointer; }
+
+body.mobui-desk .mobui-head__title { font: 400 dk(40px)/dk(48px) var(--mu-sans); }
+body.mobui-desk .mobui-head__sub { font: 600 dk(16px)/dk(20px) var(--mu-mono); }
+
+/* Шапка Lampa под нашей: кнопки управления у нас свои */
+body.mobui-desk .head { z-index: 60; }
+
+/* ---------- Слайдер ---------- */
+
+body.mobui-desk .mobui-hero { margin: dk(10px) 0 dk(56px); position: relative; overflow: hidden; }
+
+body.mobui-desk .mobui-hero__track { gap: dk(56px); }
+
+body.mobui-desk .mobui-hero__slide {
+    flex: 0 0 dk(1112px);
+    padding: dk(34px) 0 dk(50px);
+    transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.45s;
+    transform: scale(0.9);
+    opacity: 0.55;
+    cursor: pointer;
+}
+
+body.mobui-desk .mobui-hero__slide--on { transform: none; opacity: 1; cursor: default; }
+/* Заглушка до загрузки — одна по центру */
+body.mobui-desk .mobui-hero--wait .mobui-hero__track { justify-content: center; }
+body.mobui-desk .mobui-hero--wait .mobui-hero__slide { transform: none; opacity: 1; }
+
+body.mobui-desk .mobui-hero__poster {
+    aspect-ratio: 1112 / 624;
+    border-radius: dk(36px);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+body.mobui-desk .mobui-hero__poster::before,
+body.mobui-desk .mobui-hero__poster::after { border-radius: dk(36px); }
+body.mobui-desk .mobui-hero__shadow { display: none; }
+
+.mobui-hero__bd {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.mobui-hero__bd.loaded { opacity: 1; }
+
+/* Затемнение снизу — под кнопкой и действиями */
+body.mobui-desk .mobui-hero__poster .mobui-hero__badges::before { content: none; }
+body.mobui-desk .mobui-hero__poster > .mobui-hero__bd + .mobui-hero__logo + * { z-index: 2; }
+
+body.mobui .mobui-hero__poster > img.mobui-hero__logo {
+    position: absolute;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    border-radius: 0;
+    max-width: 58%;
+    max-height: 34%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.4));
+}
+body.mobui .mobui-hero__poster > img.mobui-hero__logo.loaded { opacity: 1; }
+body.mobui .mobui-hero__poster > img.mobui-hero__logo.mobui-wide-logo--light { filter: brightness(0) invert(1) drop-shadow(0 4px 24px rgba(0, 0, 0, 0.4)); }
+
+body.mobui-desk { --dz2: calc(1.4 * var(--dk, 1)); }
+body.mobui-desk .mobui-hero__badges { zoom: var(--dz2); left: calc(dk(44px) / var(--dz2)); top: calc(dk(44px) / var(--dz2)); }
+body.mobui-desk .mobui-hero__rating { zoom: var(--dz2); right: calc(dk(44px) / var(--dz2)); top: calc(dk(44px) / var(--dz2)); }
+
+body.mobui-desk .mobui-hero__bottom { left: dk(44px); right: dk(44px); bottom: dk(44px); }
+body.mobui-desk .mobui-hero__watch {
+    width: auto;
+    min-width: dk(250px);
+    height: dk(62px);
+    padding: 0 dk(36px);
+    gap: dk(14px);
+    font-size: dk(20px) !important;
+}
+body.mobui-desk .mobui-hero__watch svg { width: dk(14px); height: dk(22px); }
+body.mobui-desk .mobui-hero__actions { padding: dk(7px); gap: dk(12px); }
+body.mobui-desk .mobui-hero__book,
+body.mobui-desk .mobui-hero__add { width: dk(46px); height: dk(46px); border-radius: 999px; }
+body.mobui-desk .mobui-hero__book svg,
+body.mobui-desk .mobui-hero__add svg { width: dk(22px); height: dk(22px); }
+body.mobui-desk .mobui-hero__book:hover { background: rgba(255, 255, 255, 0.12); }
+body.mobui-desk .mobui-hero__div { height: dk(22px); }
+
+/* Стрелки — поверх выглядывающих соседних слайдов */
+.mobui-hero__arrow { display: none; }
+body.mobui-desk .mobui-hero__arrow {
+    position: absolute;
+    top: calc(dk(34px) + dk(312px) - dk(33px));
+    width: dk(66px);
+    height: dk(66px);
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: background 0.15s;
+}
+body.mobui-desk .mobui-hero__arrow svg { width: dk(28px); height: dk(28px); }
+body.mobui-desk .mobui-hero__arrow:hover { background: #fff; }
+body.mobui-desk .mobui-hero__arrow:hover svg [stroke] { stroke: #161616 !important; }
+body.mobui-desk .mobui-hero__arrow--prev { left: calc(50% - dk(556px) - dk(56px) - dk(300px)); }
+body.mobui-desk .mobui-hero__arrow--next { right: calc(50% - dk(556px) - dk(56px) - dk(300px)); }
+
+body.mobui-desk .mobui-hero__pager { zoom: var(--dz); }
+
+/* ---------- Ряды и карточки: мобильная вёрстка в масштабе ---------- */
+
+body.mobui-desk .items-line { zoom: var(--dz); }
+body.mobui-desk .items-line__head { padding: 0 calc(var(--dpad) / var(--dz)); }
+body.mobui-desk .items-line__title,
+body.mobui-desk .items-line__title .full-person__name { font-size: 18px !important; line-height: 22px !important; }
+body.mobui-desk .items-line .scroll__body { padding: 0 calc(var(--dpad) / var(--dz)) !important; gap: 17px; }
+
+body.mobui-desk .card.mobui-card-el { width: 172px !important; }
+body.mobui-desk .card.mobui-card-el .card__view { height: 258px; }
+body.mobui-desk .card.mobui-card-el .card__title { font-size: 15px !important; line-height: 19px !important; max-height: 38px; }
+body.mobui-desk .mobui-meta { font-size: 10.5px; }
+
+body.mobui-desk .mobui-line--wide .card.mobui-card-el { width: 200px !important; }
+body.mobui-desk .mobui-line--wide .card.mobui-card-el .card__view { height: 112px; }
+
+/* Наведение мыши: обводка и лёгкое увеличение */
+body.mobui-desk .card.mobui-card-el { cursor: pointer; }
+body.mobui-desk .card.mobui-card-el .card__view { transition: transform 0.25s ease, box-shadow 0.25s ease !important; }
+body.mobui-desk .card.mobui-card-el:hover .card__view {
+    transform: scale(1.04) !important;
+    box-shadow: 0 0 0 2px #121212, 0 0 0 3.5px #fff, 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+    z-index: 2;
+}
+body.mobui-desk .card.mobui-card-el:hover .card__view::after { border-color: rgba(255, 255, 255, 0.4); }
+
+/* Стрелки прокрутки ряда */
+.mobui-rarr { display: none; }
+body.mobui-desk .mobui-rarr {
+    position: absolute;
+    z-index: 6;
+    width: 33px;
+    height: 33px;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: rgba(30, 30, 30, 0.6);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s, background 0.15s;
+}
+body.mobui-desk .mobui-rarr svg { width: 14px; height: 14px; }
+body.mobui-desk .mobui-rarr:hover { background: #fff; }
+body.mobui-desk .mobui-rarr:hover svg [stroke] { stroke: #161616 !important; }
+body.mobui-desk .items-line:hover .mobui-rarr.on { opacity: 1; }
+body.mobui-desk .mobui-rarr--prev { left: calc(var(--dpad) / var(--dz) / 2 - 16px); }
+body.mobui-desk .mobui-rarr--next { right: calc(var(--dpad) / var(--dz) / 2 - 16px); }
+body.mobui-desk .items-line__body { position: relative; }
+
+/* Колесо мыши над рядом прокручивает страницу; полосы прокрутки рядов не показываем */
+body.mobui-desk .items-line .scroll--horizontal { scrollbar-width: none; }
+body.mobui-desk .items-line .scroll--horizontal::-webkit-scrollbar { display: none; }
+
+/* Отступы страницы */
+body.mobui-desk .activity__body > div > .scroll > .scroll__content { padding-bottom: dk(80px); }
+
+/* Затемнение снизу кадра — под «Смотреть» и закладкой; сверху — под бейджами */
+body.mobui-desk .mobui-hero__poster::after {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 38%), linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0) 22%);
+    z-index: 1;
+}
+body.mobui-desk .mobui-hero__badges,
+body.mobui-desk .mobui-hero__rating,
+body.mobui-desk .mobui-hero__bottom { z-index: 3; }
+
+/* ---------- Меню и настройки: мобильные панели, крупнее ---------- */
+
+body.mobui-desk .mobui-drawer__panel { zoom: 1.5; zoom: calc(1.5 * var(--dk, 1)); }
+body.mobui-desk .settings__content { zoom: calc(1.5 * var(--dk, 1)); }
+body.mobui-desk .selectbox__content { zoom: calc(1.4 * var(--dk, 1)); }
+body.mobui-desk .mobui-drawer__scrim,
+body.mobui-desk .settings__layer { background: rgba(0, 0, 0, 0.48) !important; }
+
+/* ---------- Уведомления: окно под колокольчиком ---------- */
+
+body.mobui-desk .mobui-sheet__scrim { background: transparent; }
+
+body.mobui-desk .mobui-sheet__surface {
+    zoom: var(--dz2);
+    left: auto;
+    bottom: auto;
+    right: calc(dk(150px) / var(--dz2));
+    top: calc(dk(112px) / var(--dz2));
+    width: 400px;
+    height: auto;
+    min-height: 0;
+    max-height: calc((100vh - dk(150px)) / var(--dz2));
+    border-radius: 32px;
+    border-bottom: 1px solid var(--mu-glass-border);
+    background: rgba(28, 28, 30, 0.72);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    transform: translateY(-8px);
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+body.mobui-desk .mobui-sheet.open .mobui-sheet__surface { transform: none; opacity: 1; }
+
+body.mobui-desk .mobui-sheet__list {
+    padding-bottom: 24px;
+    padding-right: 14px;
+    margin-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+body.mobui-desk .mobui-sheet__list::-webkit-scrollbar { display: block; width: 6px; }
+body.mobui-desk .mobui-sheet__list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border-radius: 3px; }
+body.mobui-desk .mobui-sheet__list::-webkit-scrollbar-track { background: transparent; }
+body.mobui-desk .mobui-notice { border-radius: 12px; transition: background 0.15s; }
+body.mobui-desk .mobui-notice:hover .mobui-notice__title { text-decoration: underline; text-underline-offset: 3px; }
+body.mobui-desk .mobui-sheet__close:hover { background: #fff; }
+body.mobui-desk .mobui-sheet__close:hover svg [stroke] { stroke: #161616 !important; }
+
+/* Настройки поверх шапки */
+body.mobui-desk .settings { z-index: 80; }
+
+/* ---------- Поиск: отдельная страница под нашей шапкой ---------- */
+
+body.mobui-desk.search--open .head { display: block !important; z-index: 40; }
+body.mobui-desk .main-search > .scroll > .scroll__content { padding-top: var(--mu-head) !important; }
+body.mobui-desk .main-search .head-backward { display: none !important; }
+body.mobui-desk .main-search .search__keypad,
+body.mobui-desk .main-search .search__history,
+body.mobui-desk .main-search .search__sources,
+body.mobui-desk .main-search .search__body > .search-empty,
+body.mobui-desk .main-search .search__body > .empty { zoom: var(--dz2); }
+body.mobui-desk .main-search .search__keypad { padding: 0 calc(var(--dpad) / var(--dz2)) !important; max-width: calc(dk(1100px) / var(--dz2)); }
+body.mobui-desk .main-search .search__history .scroll__body,
+body.mobui-desk .main-search .search__sources .scroll__body { padding: 0 calc(var(--dpad) / var(--dz2)) !important; }
+body.mobui-desk .main-search .search__body { gap: dk(32px); margin-top: dk(8px); }
+
+/* ---------- Онлайн: мобильная страница крупнее, по центру; серии — сеткой ---------- */
+
+body.mobui-desk.mobui-onl .explorer__files-body .scroll__body {
+    zoom: var(--dz2);
+    max-width: calc(dk(1560px) / var(--dz2));
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+body.mobui-desk.mobui-onl .explorer__files-body .scroll__body.mobui-ep--grid,
+body.mobui-desk.mobui-onl .explorer__files-body .scroll__body.mobui-ep--list {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 24px;
+    align-items: start;
+}
+body.mobui-desk.mobui-onl .explorer__files-body .scroll__body.mobui-ep--list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.mobui-desk.mobui-onl .explorer__files-body .scroll__body.mobui-ep--grid.mobui-ep--movie { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body.mobui-desk.mobui-onl .explorer__files-body .scroll__body > *:not(.online-prestige),
+body.mobui-desk.mobui-onl .explorer__files-body .scroll__body > .online-prestige--folder { grid-column: 1 / -1; }
+body.mobui-desk.mobui-onl .mobui-ep { cursor: pointer; }
+body.mobui-desk.mobui-onl .mobui-ep .online-prestige__img { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+body.mobui-desk.mobui-onl .mobui-ep:hover .online-prestige__img { transform: scale(1.03); box-shadow: 0 0 0 2px #121212, 0 0 0 3.5px #fff; }
+
+/* Под шапкой — затемнение, чтобы прокручиваемая страница не мешала читать заголовок */
+body.mobui-desk .head::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: calc(var(--mu-head) + dk(24px));
+    background: linear-gradient(to bottom, rgba(10, 8, 8, 0.72), rgba(10, 8, 8, 0.4) 60%, rgba(10, 8, 8, 0));
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Фон-градиент под слайдером: низ мягко уходит в основной цвет, без видимой границы */
+body.mobui-desk .mobui-bg__img {
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
