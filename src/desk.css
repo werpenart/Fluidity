@@ -55,8 +55,8 @@ body.mobui-desk .mobui-head__leading { gap: dk(36px); align-items: center; heigh
     transition: background 0.15s, color 0.15s;
 }
 
-.mobui-dbtn svg { width: dk(28px) !important; height: dk(28px) !important; }
-.mobui-dbtn--text { width: auto; padding: 0 dk(22px) 0 dk(16px); font: 500 dk(20px)/1 var(--mu-sans); }
+.mobui-dbtn svg { width: dk(30px) !important; height: dk(30px) !important; }
+.mobui-dbtn--text { width: auto; padding: 0 dk(22px) 0 dk(16px); font: 500 dk(19px)/1 var(--mu-sans); }
 .mobui-dbtn--text svg { width: dk(20px) !important; height: dk(20px) !important; }
 
 /* Наведение: белая подложка, тёмная иконка и текст */
@@ -71,7 +71,7 @@ body.mobui-desk .mobui-head__bell { width: dk(60px); height: dk(60px); }
 body.mobui-desk .mobui-head__bell svg { width: dk(52px) !important; height: dk(52px) !important; }
 body.mobui-desk .mobui-head__avatar { width: dk(60px) !important; height: dk(60px) !important; font-size: dk(24px) !important; cursor: pointer; }
 
-body.mobui-desk .mobui-head__title { font: 400 dk(40px)/dk(48px) var(--mu-sans); }
+body.mobui-desk .mobui-head__title { font: 400 dk(34px)/dk(42px) var(--mu-sans); }
 body.mobui-desk .mobui-head__sub { font: 600 dk(16px)/dk(20px) var(--mu-mono); }
 
 /* Шапка Lampa под нашей: кнопки управления у нас свои */
@@ -85,6 +85,7 @@ body.mobui-desk .mobui-hero__track { gap: dk(56px); }
 
 body.mobui-desk .mobui-hero__slide {
     flex: 0 0 dk(1112px);
+    transform-origin: 50% 50%;
     padding: dk(34px) 0 dk(50px);
     transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.45s;
     transform: scale(0.9);
@@ -93,6 +94,9 @@ body.mobui-desk .mobui-hero__slide {
 }
 
 body.mobui-desk .mobui-hero__slide--on { transform: none; opacity: 1; cursor: default; }
+body.mobui-desk .mobui-hero__slide--l { transform-origin: 100% 50%; }
+body.mobui-desk .mobui-hero__slide--r { transform-origin: 0 50%; }
+body.mobui-desk .mobui-hero__track.dragging .mobui-hero__slide { transition: none; }
 /* Заглушка до загрузки — одна по центру */
 body.mobui-desk .mobui-hero--wait .mobui-hero__track { justify-content: center; }
 body.mobui-desk .mobui-hero--wait .mobui-hero__slide { transform: none; opacity: 1; }
@@ -144,9 +148,9 @@ body.mobui .mobui-hero__poster > img.mobui-hero__logo {
 body.mobui .mobui-hero__poster > img.mobui-hero__logo.loaded { opacity: 1; }
 body.mobui .mobui-hero__poster > img.mobui-hero__logo.mobui-wide-logo--light { filter: brightness(0) invert(1) drop-shadow(0 4px 24px rgba(0, 0, 0, 0.4)); }
 
-body.mobui-desk { --dz2: calc(1.4 * var(--dk, 1)); }
-body.mobui-desk .mobui-hero__badges { zoom: var(--dz2); left: calc(dk(44px) / var(--dz2)); top: calc(dk(44px) / var(--dz2)); }
-body.mobui-desk .mobui-hero__rating { zoom: var(--dz2); right: calc(dk(44px) / var(--dz2)); top: calc(dk(44px) / var(--dz2)); }
+body.mobui-desk { --dz2: calc(1.4 * var(--dk, 1)); --dzb: calc(1.25 * var(--dk, 1)); }
+body.mobui-desk .mobui-hero__badges { zoom: var(--dzb); left: calc(dk(44px) / var(--dzb)); top: calc(dk(44px) / var(--dzb)); }
+body.mobui-desk .mobui-hero__rating { zoom: var(--dzb); right: calc(dk(44px) / var(--dzb)); top: calc(dk(44px) / var(--dzb)); }
 
 body.mobui-desk .mobui-hero__bottom { left: dk(44px); right: dk(44px); bottom: dk(44px); }
 body.mobui-desk .mobui-hero__watch {
@@ -155,7 +159,7 @@ body.mobui-desk .mobui-hero__watch {
     height: dk(62px);
     padding: 0 dk(36px);
     gap: dk(14px);
-    font-size: dk(20px) !important;
+    font-size: dk(18px) !important;
 }
 body.mobui-desk .mobui-hero__watch svg { width: dk(14px); height: dk(22px); }
 body.mobui-desk .mobui-hero__actions { padding: dk(7px); gap: dk(12px); }
@@ -198,16 +202,18 @@ body.mobui-desk .mobui-hero__pager { zoom: var(--dz); }
 body.mobui-desk .items-line { zoom: var(--dz); }
 body.mobui-desk .items-line__head { padding: 0 calc(var(--dpad) / var(--dz)); }
 body.mobui-desk .items-line__title,
-body.mobui-desk .items-line__title .full-person__name { font-size: 18px !important; line-height: 22px !important; }
+body.mobui-desk .items-line__title .full-person__name { font-size: 16px !important; line-height: 20px !important; }
 body.mobui-desk .items-line .scroll__body { padding: 0 calc(var(--dpad) / var(--dz)) !important; gap: 17px; }
 
 body.mobui-desk .card.mobui-card-el { width: 172px !important; }
 body.mobui-desk .card.mobui-card-el .card__view { height: 258px; }
-body.mobui-desk .card.mobui-card-el .card__title { font-size: 15px !important; line-height: 19px !important; max-height: 38px; }
-body.mobui-desk .mobui-meta { font-size: 10.5px; }
+body.mobui-desk .card.mobui-card-el .card__title { font-size: 13.5px !important; line-height: 17px !important; max-height: 34px; }
+body.mobui-desk .items-line .mobui-meta { font-size: 9.5px; line-height: 12px; }
 
-body.mobui-desk .mobui-line--wide .card.mobui-card-el { width: 200px !important; }
-body.mobui-desk .mobui-line--wide .card.mobui-card-el .card__view { height: 112px; }
+/* «Продолжить просмотр»: мобильная карточка 240×136 целиком, в масштабе ширины 388 на экране 1920 —
+   бейджи, логотип и подписи в тех же пропорциях, что на телефоне */
+body.mobui-desk .items-line.mobui-line--wide { --dz: calc(1.62 * var(--dk, 1)); }
+body.mobui-desk .mobui-line--wide .items-line__title { font-size: calc(32px / 1.62) !important; line-height: 1.2 !important; }
 
 /* Наведение мыши: обводка и лёгкое увеличение */
 body.mobui-desk .card.mobui-card-el { cursor: pointer; }
@@ -315,7 +321,7 @@ body.mobui-desk .settings { z-index: 80; }
 
 /* ---------- Поиск: отдельная страница под нашей шапкой ---------- */
 
-body.mobui-desk.search--open .head { display: block !important; z-index: 40; }
+body.mobui-desk.search--open .head { display: block !important; z-index: 200; }
 body.mobui-desk .main-search > .scroll > .scroll__content { padding-top: var(--mu-head) !important; }
 body.mobui-desk .main-search .head-backward { display: none !important; }
 body.mobui-desk .main-search .search__keypad,
@@ -370,3 +376,4 @@ body.mobui-desk .mobui-bg__img {
     -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
+body.mobui-desk .mobui-line--wide .scroll__body { gap: 21px; }

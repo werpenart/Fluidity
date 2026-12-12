@@ -386,7 +386,7 @@
                     });
                 }
                 onTap(slide.find('.mobui-hero__poster img'), function () { openCard(card); });
-                if (Desk.on()) self.deskArt(slide, card);
+                slide.attr('data-i', i);
                 onTap(slide.find('.mobui-hero__book'), function () {
                     try { Lampa.Favorite.toggle('book', card); } catch (e) { }
                     self.state(slide, card);
@@ -423,7 +423,21 @@
             });
 
             this.bindSwipe(hero, track);
-            if (Desk.on()) this.deskNav(hero, track);
+            if (Desk.on()) {
+                // Копии двух последних слайдов — перед первым, двух первых — после последнего:
+                // по бокам всегда видны соседи, пустого места нет
+                var real = track.children();
+                if (real.length > 1) {
+                    var k = Math.min(2, real.length);
+                    for (var c = 0; c < k; c++) {
+                        track.append(real.eq(c).clone().addClass('mobui-hero__slide--copy'));
+                        track.prepend(real.eq(real.length - 1 - c).clone().addClass('mobui-hero__slide--copy'));
+                    }
+                    track.data('off', k);
+                }
+                items.forEach(function (card, i) { self.deskArt(track.children('[data-i="' + i + '"]'), card); });
+                this.deskNav(hero, track);
+            }
 
             hero.data('items', items);
             hero.data('index', 0);
@@ -523,9 +537,15 @@
                 var first = track.children()[0];
                 var w = first ? first.offsetWidth : 0;
                 var gap = parseFloat(getComputedStyle(track[0]).columnGap) || 0;
-                var off = (track.parent().width() - w) / 2 - index * (w + gap) + (dx || 0);
+                var dom = index + (track.data('off') || 0);
+                var off = (track.parent().width() - w) / 2 - dom * (w + gap) + (dx || 0);
                 track.css('transform', 'translate3d(' + off + 'px, 0, 0)');
-                track.children().removeClass('mobui-hero__slide--on').eq(index).addClass('mobui-hero__slide--on');
+                // Соседи уменьшаются к активному слайду — зазор между ними не растёт
+                track.children().each(function (j) {
+                    this.classList.toggle('mobui-hero__slide--on', j === dom);
+                    this.classList.toggle('mobui-hero__slide--l', j < dom);
+                    this.classList.toggle('mobui-hero__slide--r', j > dom);
+                });
                 return;
             }
             track.css('transform', 'translate3d(calc(' + (-index * 100) + '% + ' + (dx || 0) + 'px), 0, 0)');
@@ -535,14 +555,14 @@
         deskArt: function (slide, card) {
             var bd = slide.find('.mobui-hero__bd');
             var logo = slide.find('.mobui-hero__logo');
-            bd.on('load', function () { bd.addClass('loaded'); });
-            logo[0].crossOrigin = 'anonymous';
+            bd.on('load', function () { $(this).addClass('loaded'); });
+            logo.each(function () { this.crossOrigin = 'anonymous'; });
             logo.on('load', function () {
-                try { if (Art.isDark(logo[0])) logo.addClass('mobui-wide-logo--light'); } catch (e) { }
-                logo.addClass('loaded');
+                try { if (Art.isDark(this)) $(this).addClass('mobui-wide-logo--light'); } catch (e) { }
+                $(this).addClass('loaded');
             });
             logo.on('error', function () {
-                if (logo[0].crossOrigin) { var src = logo.attr('src'); logo[0].removeAttribute('crossorigin'); logo.attr('src', src); }
+                if (this.crossOrigin) { var src = this.getAttribute('src'); this.removeAttribute('crossorigin'); this.setAttribute('src', src); }
             });
             Art.get(card, function (art) {
                 var list = art && art.backdrops && art.backdrops.length ? art.backdrops : (card.backdrop_path ? [card.backdrop_path] : []);
@@ -564,7 +584,7 @@
                 if (!slide.length || slide.hasClass('mobui-hero__slide--on')) return;
                 e.preventDefault();
                 e.stopPropagation();
-                self.go(hero, slide.index());
+                self.go(hero, slide.index() - (track.data('off') || 0));
             }, true);
             // Пауза, пока мышь над слайдером
             hero.on('mouseenter', function () { clearTimeout(self.timer); hero.addClass('holding'); });
@@ -596,6 +616,27 @@
             var count = track.children().length;
             if (!count) return;
 
+            // Компьютер: слайдер бесконечный — за последним снова первый. Едем к копии слайда
+            // за краем, а после анимации незаметно встаём на настоящий
+            if (Desk.on()) {
+                var n = (hero.data('items') || []).length || count;
+                if (index < 0 || index >= n) {
+                    var real = ((index % n) + n) % n;
+                    var self = this;
+                    this.position(track, index, 0);
+                    this.select(hero, real, hero.data('items') || []);
+                    this.schedule(hero);
+                    clearTimeout(hero.data('snap'));
+                    hero.data('snap', setTimeout(function () {
+                        track.addClass('dragging');
+                        self.position(track, real, 0);
+                        void track[0].offsetWidth;
+                        track.removeClass('dragging');
+                    }, 480));
+                    return;
+                }
+            }
+
             index = Math.max(0, Math.min(count - 1, index));
 
             this.position(track, index, 0);
@@ -626,8 +667,8 @@
                     return self.schedule(hero);
                 }
 
-                var count = hero.find('.mobui-hero__slide').length;
-                var next = ((hero.data('index') || 0) + 1) % count;
+                var count = (hero.data('items') || []).length || hero.find('.mobui-hero__slide').length;
+                var next = Desk.on() ? (hero.data('index') || 0) + 1 : ((hero.data('index') || 0) + 1) % count;
                 self.go(hero, next);
             }, SLIDE_TIME);
         },

@@ -36,7 +36,7 @@
                             '<div class="mobui-dbtn mobui-head__search">' + icon('tab-search') + '</div>' +
                             '<div class="mobui-dbtn mobui-head__bell">' + icon('bell-dot') + '</div>' +
                             '<div class="mobui-dbtn mobui-head__settings">' + icon('tab-settings') + '</div>' +
-                            '<div class="mobui-dbtn mobui-head__full">' + icon('maximize') + '</div>' +
+                            '<div class="mobui-dbtn mobui-head__full">' + icon('fullscreen') + '</div>' +
                             '<div class="mobui-avatar mobui-head__avatar"></div>' +
                         '</div>' +
                     '</div>'
